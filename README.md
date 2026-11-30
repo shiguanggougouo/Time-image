@@ -1,6 +1,6 @@
 # Time image
 
-Time image 是一个包含 **八个 ComfyUI 节点** 的小套装，当前版本 **2.6.5**。下面按顺序介绍提示词、图像与分辨率节点、图像和遮罩对齐节点、全景图查看器、缓存清理器、偏移修复、完成提示音、专用 GGUF 模型加载器，以及文字标签。
+Time image 是一个包含 **九个 ComfyUI 节点** 的小套装（已发布版本 **2.6.5**）。整套节点默认使用统一的深绿色系，也可以在画布上单独调整某个节点的颜色。下面按顺序介绍提示词、图像与分辨率节点、图像和遮罩对齐节点、全景图查看器、缓存清理器、偏移修复、完成提示音、专用 GGUF 模型加载器、文字标签，以及图像存在布尔判断节点。
 
 | 顺序 | 节点 | 适合做什么 |
 | --- | --- | --- |
@@ -12,6 +12,7 @@ Time image 是一个包含 **八个 ComfyUI 节点** 的小套装，当前版本
 | 6 | **Time・Play Sound**（中文界面：Time・播放声音） | 工作流运行到此节点时，在浏览器播放短提示音，并可调节音量。 |
 | 7 | **Time・GGUF UNET Loader** | 使用已安装的 GGUF Loader 加载 GGUF UNET。 |
 | 8 | **Time・文字标签** | 在画布直接显示说明文字；双击编辑，右键设置字号和颜色。 |
+| 9 | **Time・存在布尔**（英文界面：Time・Image Exists） | 判断图像输入是否有内容，输出布尔值并透传图像。 |
 
 这些节点不需要下载模型或模型权重。图像合成器使用 OpenCV；当前 ComfyUI 环境已提供，无需另行安装。如果移植到没有 OpenCV 的环境，需要在该 ComfyUI 的 Python 环境安装 `opencv-python`。
 
@@ -168,6 +169,25 @@ Time image 是一个包含 **八个 ComfyUI 节点** 的小套装，当前版本
 
 这是一个只在画布显示的说明标签，没有输入、输出或计算功能。双击文字可编辑内容（支持换行）；右键节点并选择 **文字属性…**，可以设置字号和文字颜色。文字和样式会随工作流保存。
 
+## 9. Time・存在布尔
+
+![存在布尔节点：有图输出 True，无图输出 False；整套节点共用深绿色系](docs/image-exists.png)
+
+参考「万能是否存在」的轻量判断节点：把图像接到 **图像**，运行时 **布尔** 输出口会给出判断结果——有图像输出 `True`（是），没有图像输出 `False`（否）。图像同时原样透传到 **图像** 输出口，可以一边判断一边继续把图接给后面的节点。
+
+- **图像** 输入是可选的：不连线、上游输出为空（例如停用的 `图像 N`）、或传入空张量，都会输出 `False`，节点本身不会报错。
+- 默认只判断「图像是否存在」。勾选 **纯黑图视为无** 后，整张图全为 0（纯黑或全透明）也会输出 `False`。
+- 没有图像时，图像输出口给出 1×1 空白图，避免下游节点因收到空值而中断；布尔输出始终是本次判断结果。
+
+常见用法：把布尔输出接到需要布尔值的开关 / 条件节点，用来判断某条分支是否拿到了图像。
+
+### 输出
+
+| 输出 | 类型 | 内容 |
+| --- | --- | --- |
+| `图像`（`image`） | `IMAGE` | 原样透传输入图像；无图像时为 1×1 空白图。 |
+| `布尔`（`boolean`） | `BOOLEAN` | 有内容 `True`，没有 `False`。 |
+
 ## License
 
 MIT，见 [`LICENSE`](LICENSE)。全部为原创代码，未捆绑第三方代码或模型权重，可商用。
@@ -176,7 +196,7 @@ MIT，见 [`LICENSE`](LICENSE)。全部为原创代码，未捆绑第三方代�
 
 # English
 
-Time image is a small pack of **eight ComfyUI nodes**, currently at version **2.6.5**. The nodes are described in order below: prompt, images and resolution; image-and-mask alignment; panorama viewer; cache cleaner; AI edit compositing; a completion chime; a dedicated GGUF loader; and a text label.
+Time image is a small pack of **nine ComfyUI nodes** (latest published version **2.6.5**). All nodes share a default green palette, which can still be changed per node on the canvas. The nodes are described in order below: prompt, images and resolution; image-and-mask alignment; panorama viewer; cache cleaner; AI edit compositing; a completion chime; a dedicated GGUF loader; a text label; and an image-exists BOOLEAN check.
 
 | Order | Node | What it is for |
 | --- | --- | --- |
@@ -188,6 +208,7 @@ Time image is a small pack of **eight ComfyUI nodes**, currently at version **2.
 | 6 | **Time・Play Sound** (Chinese UI: Time・播放声音) | Play an adjustable-volume completion chime when the workflow reaches this node. |
 | 7 | **Time・GGUF UNET Loader** | Load GGUF UNETs through the installed GGUF Loader extension. |
 | 8 | **Time・Text Label** (Chinese UI: Time・文字标签) | Show text on the canvas; double-click to edit and right-click to set its size and color. |
+| 9 | **Time・Image Exists** (Chinese UI: Time・存在布尔) | Report whether an IMAGE input has content as a BOOLEAN and pass the image through. |
 
 These nodes do not download models or model weights. The image compositing node uses OpenCV, which is already available in this ComfyUI environment. If you move it to an installation without OpenCV, install `opencv-python` in that ComfyUI Python environment.
 
@@ -343,6 +364,25 @@ Loads only `.gguf` files through the installed **GGUF Loader** extension. Instal
 ![Text label: canvas caption with its edit dialog](docs/text-label.png)
 
 This is a canvas-only label with no inputs, outputs, or execution logic. Double-click the text to edit it (line breaks are supported). Right-click the node and choose **Text properties…** to adjust the font size and text color. The text and style are saved with the workflow.
+
+## 9. Time・Image Exists
+
+![Image Exists node: True with an image, False without one; the pack shares a green palette](docs/image-exists.png)
+
+A lightweight "does it exist?" check: connect an image to **Image** and the **Boolean** output reports `True` (yes) when an image is present and `False` (no) when it is not. The image is also passed straight through to the **Image** output, so you can keep wiring it downstream while branching on the boolean.
+
+- The **Image** input is optional: leaving it unconnected, receiving an empty value from an upstream node (for example a disabled `image_N` output), or receiving an empty tensor all produce `False` without an error.
+- By default only presence is checked. Enable **Blank image counts as empty** to also treat an all-zero (pure black / fully transparent) frame as `False`.
+- When there is no image, the image output returns a 1x1 blank frame so downstream nodes never receive `None`; the boolean output always carries the actual result.
+
+Typical use: feed the boolean into a switch or condition node to tell whether a branch actually received an image.
+
+### Outputs
+
+| Output | Type | Notes |
+| --- | --- | --- |
+| `Image` (`image`) | `IMAGE` | The input image unchanged; a 1x1 blank frame when no image is present. |
+| `Boolean` (`boolean`) | `BOOLEAN` | `True` when the image has content, `False` otherwise. |
 
 ## License
 

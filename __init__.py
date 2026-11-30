@@ -11,6 +11,7 @@ from .edit_composite import EditComposite
 from .play_sound import PlaySound
 from .gguf_loader import TimeGGUFLoader
 from .text_label import TimeTextLabel
+from .image_exists import TimeImageExists
 
 
 _RESAMPLING = {
@@ -459,6 +460,7 @@ NODE_CLASS_MAPPINGS = {
     "PlaySound": PlaySound,
     "TimeGGUFLoader": TimeGGUFLoader,
     "TimeTextLabel": TimeTextLabel,
+    "TimeImageExists": TimeImageExists,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
@@ -470,6 +472,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "PlaySound": "Time・Play Sound",
     "TimeGGUFLoader": "Time・GGUF UNET Loader",
     "TimeTextLabel": "Time・文字标签",
+    "TimeImageExists": "Time・存在布尔",
 }
 
 WEB_DIRECTORY = "./web"

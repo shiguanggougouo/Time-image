@@ -212,5 +212,25 @@
         "name": "文字"
       }
     }
+  },
+  "TimeImageExists": {
+    "display_name": "Time・存在布尔",
+    "description": "判断图像输入是否有内容：有图像输出「是」(True)，没有输出「否」(False)；图像原样透传。",
+    "inputs": {
+      "image": {
+        "name": "图像"
+      },
+      "treat_blank_as_empty": {
+        "name": "纯黑图视为无"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像"
+      },
+      "1": {
+        "name": "布尔"
+      }
+    }
   }
 }

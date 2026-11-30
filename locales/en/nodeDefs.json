@@ -212,5 +212,25 @@
         "name": "Text"
       }
     }
+  },
+  "TimeImageExists": {
+    "display_name": "Time・Image Exists",
+    "description": "Report whether an IMAGE input has content (True/False) and pass the image through.",
+    "inputs": {
+      "image": {
+        "name": "Image"
+      },
+      "treat_blank_as_empty": {
+        "name": "Blank image counts as empty"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image"
+      },
+      "1": {
+        "name": "Boolean"
+      }
+    }
   }
 }
