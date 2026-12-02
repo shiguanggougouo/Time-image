@@ -195,15 +195,6 @@
       }
     }
   },
-  "TimeGGUFLoader": {
-    "display_name": "Time・GGUF UNET Loader",
-    "description": "通过已安装的 GGUF Loader 扩展加载 GGUF UNET。",
-    "inputs": {
-      "gguf_name": {
-        "name": "GGUF 模型"
-      }
-    }
-  },
   "TimeTextLabel": {
     "display_name": "Time・文字标签",
     "description": "画布文字标签。双击编辑文字，右键设置文字属性。",
@@ -230,6 +221,35 @@
       },
       "1": {
         "name": "布尔"
+      }
+    }
+  },
+  "TimeCharStudioImageBatch": {
+    "display_name": "Time・空值安全批量图像",
+    "description": "合并最多六路图像输入，自动跳过未连接或为空的通道；全部为空时输出空值。通道尺寸不一致时会缩放到第一路图像的尺寸。",
+    "inputs": {
+      "image0": {
+        "name": "图像 1"
+      },
+      "image1": {
+        "name": "图像 2"
+      },
+      "image2": {
+        "name": "图像 3"
+      },
+      "image3": {
+        "name": "图像 4"
+      },
+      "image4": {
+        "name": "图像 5"
+      },
+      "image5": {
+        "name": "图像 6"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像"
       }
     }
   }

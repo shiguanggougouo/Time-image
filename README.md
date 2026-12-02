@@ -1,6 +1,6 @@
 # Time image
 
-Time image 是一个包含 **九个 ComfyUI 节点** 的小套装（已发布版本 **2.6.5**）。整套节点默认使用统一的深绿色系，也可以在画布上单独调整某个节点的颜色。下面按顺序介绍提示词、图像与分辨率节点、图像和遮罩对齐节点、全景图查看器、缓存清理器、偏移修复、完成提示音、专用 GGUF 模型加载器、文字标签，以及图像存在布尔判断节点。
+Time image 是一个包含 **九个 ComfyUI 节点** 的小套装（已发布版本 **2.6.6**）。整套节点默认使用统一的深绿色系，也可以在画布上单独调整某个节点的颜色。下面按顺序介绍提示词、图像与分辨率节点、图像和遮罩对齐节点、全景图查看器、缓存清理器、偏移修复、完成提示音、文字标签、图像存在布尔判断节点，以及空值安全批量图像节点。
 
 | 顺序 | 节点 | 适合做什么 |
 | --- | --- | --- |
@@ -10,9 +10,9 @@ Time image 是一个包含 **九个 ComfyUI 节点** 的小套装（已发布版
 | 4 | **Time・Cache Cleaner**（中文界面：Time・缓存清理器） | 在工作流完成后，按开关清理模型或节点执行缓存。 |
 | 5 | **Time・Offset Repair**（中文界面：Time・偏移修复） | 自动识别 AI 编辑后的变化，只把改动合成回原图并尽量保留背景。 |
 | 6 | **Time・Play Sound**（中文界面：Time・播放声音） | 工作流运行到此节点时，在浏览器播放短提示音，并可调节音量。 |
-| 7 | **Time・GGUF UNET Loader** | 使用已安装的 GGUF Loader 加载 GGUF UNET。 |
-| 8 | **Time・文字标签** | 在画布直接显示说明文字；双击编辑，右键设置字号和颜色。 |
-| 9 | **Time・存在布尔**（英文界面：Time・Image Exists） | 判断图像输入是否有内容，输出布尔值并透传图像。 |
+| 7 | **Time・文字标签** | 在画布直接显示说明文字；双击编辑，右键设置字号和颜色。 |
+| 8 | **Time・存在布尔**（英文界面：Time・Image Exists） | 判断图像输入是否有内容，输出布尔值并透传图像。 |
+| 9 | **Time・空值安全批量图像**（节点类型 `TimeCharStudioImageBatch`，原属 Time・角色工坊包；旧工作流需重新加载此节点） | 合并最多六路图像输入，自动跳过未连接或为空的通道；全部为空时输出空值。可用于合并角色工坊的六路输出。 |
 
 这些节点不需要下载模型或模型权重。图像合成器使用 OpenCV；当前 ComfyUI 环境已提供，无需另行安装。如果移植到没有 OpenCV 的环境，需要在该 ComfyUI 的 Python 环境安装 `opencv-python`。
 
@@ -159,17 +159,13 @@ Time image 是一个包含 **九个 ComfyUI 节点** 的小套装（已发布版
 
 把最终图像（例如 **保存图像** 节点的 `images` 输出）接到 **触发图像**。工作流运行到此节点时，ComfyUI 页面会播放一声短促清脆的提示音；可用 **音量** 滑块调节音量。
 
-## 7. Time・GGUF UNET Loader
-
-仅加载 `.gguf` 文件，并直接使用已安装的 **GGUF Loader** 扩展。需要先安装并启用提供 `LoaderGGUF` 的 GGUF 节点。
-
-## 8. Time・文字标签
+## 7. Time・文字标签
 
 ![文字标签：画布说明文字与编辑面板](docs/text-label.png)
 
 这是一个只在画布显示的说明标签，没有输入、输出或计算功能。双击文字可编辑内容（支持换行）；右键节点并选择 **文字属性…**，可以设置字号和文字颜色。文字和样式会随工作流保存。
 
-## 9. Time・存在布尔
+## 8. Time・存在布尔
 
 ![存在布尔节点：有图输出 True，无图输出 False；整套节点共用深绿色系](docs/image-exists.png)
 
@@ -196,7 +192,7 @@ MIT，见 [`LICENSE`](LICENSE)。全部为原创代码，未捆绑第三方代�
 
 # English
 
-Time image is a small pack of **nine ComfyUI nodes** (latest published version **2.6.5**). All nodes share a default green palette, which can still be changed per node on the canvas. The nodes are described in order below: prompt, images and resolution; image-and-mask alignment; panorama viewer; cache cleaner; AI edit compositing; a completion chime; a dedicated GGUF loader; a text label; and an image-exists BOOLEAN check.
+Time image is a small pack of **nine ComfyUI nodes** (latest published version **2.6.5**). All nodes share a default green palette, which can still be changed per node on the canvas. The nodes are described in order below: prompt, images and resolution; image-and-mask alignment; panorama viewer; cache cleaner; AI edit compositing; a completion chime; a text label; an image-exists BOOLEAN check; and a null-safe batch image node.
 
 | Order | Node | What it is for |
 | --- | --- | --- |
@@ -206,9 +202,9 @@ Time image is a small pack of **nine ComfyUI nodes** (latest published version *
 | 4 | **Time・Cache Cleaner** (Chinese UI: Time・缓存清理器) | Clear model or node execution caches after the workflow finishes. |
 | 5 | **Time・Offset Repair** (Chinese UI: Time・偏移修复) | Detect changes in an AI edit, composite them into the original, and preserve the background where possible. |
 | 6 | **Time・Play Sound** (Chinese UI: Time・播放声音) | Play an adjustable-volume completion chime when the workflow reaches this node. |
-| 7 | **Time・GGUF UNET Loader** | Load GGUF UNETs through the installed GGUF Loader extension. |
-| 8 | **Time・Text Label** (Chinese UI: Time・文字标签) | Show text on the canvas; double-click to edit and right-click to set its size and color. |
-| 9 | **Time・Image Exists** (Chinese UI: Time・存在布尔) | Report whether an IMAGE input has content as a BOOLEAN and pass the image through. |
+| 7 | **Time・Text Label** (Chinese UI: Time・文字标签) | Show text on the canvas; double-click to edit and right-click to set its size and color. |
+| 8 | **Time・Image Exists** (Chinese UI: Time・存在布尔) | Report whether an IMAGE input has content as a BOOLEAN and pass the image through. |
+| 9 | **Time・空值安全批量图像** (node type `TimeCharStudioImageBatch`, moved from the Time CharStudio pack; re-add this node in old workflows) | Batch up to six image inputs, skipping disconnected or empty lanes; returns null when all are empty. Useful for merging the six workbench outputs. |
 
 These nodes do not download models or model weights. The image compositing node uses OpenCV, which is already available in this ComfyUI environment. If you move it to an installation without OpenCV, install `opencv-python` in that ComfyUI Python environment.
 
@@ -355,17 +351,13 @@ It works best for local edits, such as changing a person or object while keeping
 
 Connect the final image, such as the `images` output of **Save Image**, to **Trigger image**. When the workflow reaches this node, the ComfyUI browser plays a short, bright chime. Adjust its loudness with the **Volume** slider.
 
-## 7. Time・GGUF UNET Loader
-
-Loads only `.gguf` files through the installed **GGUF Loader** extension. Install and enable a GGUF node that provides `LoaderGGUF` first.
-
-## 8. Time・Text Label
+## 7. Time・Text Label
 
 ![Text label: canvas caption with its edit dialog](docs/text-label.png)
 
 This is a canvas-only label with no inputs, outputs, or execution logic. Double-click the text to edit it (line breaks are supported). Right-click the node and choose **Text properties…** to adjust the font size and text color. The text and style are saved with the workflow.
 
-## 9. Time・Image Exists
+## 8. Time・Image Exists
 
 ![Image Exists node: True with an image, False without one; the pack shares a green palette](docs/image-exists.png)
 

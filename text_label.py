@@ -11,7 +11,7 @@ class TimeTextLabel:
 
     RETURN_TYPES = ()
     FUNCTION = "keep_label"
-    CATEGORY = "Time AI/工具"
+    CATEGORY = "Time image/工具"
     DESCRIPTION = "A canvas label. Double-click the text to edit it; right-click for font properties."
 
     def keep_label(self, text):

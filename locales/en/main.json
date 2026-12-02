@@ -1,10 +1,8 @@
 {
   "nodeCategories": {
     "图像": "Images",
-    "Time AI/图像": "Time AI/Images",
+    "Time image/图像": "Time image/Images",
     "工具": "Tools",
-    "Time AI/工具": "Time AI/Tools",
-    "模型加载": "Model Loading",
-    "Time AI/模型加载": "Time AI/Model Loading"
+    "Time image/工具": "Time image/Tools"
   }
 }

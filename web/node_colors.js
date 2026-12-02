@@ -8,7 +8,6 @@ const NODE_CLASSES = new Set([
   "CacheCleaner",
   "EditComposite",
   "PlaySound",
-  "TimeGGUFLoader",
   "TimeTextLabel",
   "TimeImageExists",
 ]);

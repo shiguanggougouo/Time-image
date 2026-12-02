@@ -355,7 +355,7 @@ class EditComposite:
     RETURN_TYPES = ("IMAGE", "MASK")
     RETURN_NAMES = ("composited_image", "change_mask")
     FUNCTION = "composite_edit"
-    CATEGORY = "Time AI/图像"
+    CATEGORY = "Time image/图像"
     DESCRIPTION = "Align an AI edit, preserve unchanged areas, and optionally feather the control mask."
     SEARCH_ALIASES = ["offset repair", "edit composite", "preserve background", "change mask", "偏移修复", "图像编辑合成", "保留背景"]
 

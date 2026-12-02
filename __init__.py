@@ -9,9 +9,9 @@ from PIL import Image
 import nodes
 from .edit_composite import EditComposite
 from .play_sound import PlaySound
-from .gguf_loader import TimeGGUFLoader
 from .text_label import TimeTextLabel
 from .image_exists import TimeImageExists
+from .image_batch import TimeCharStudioImageBatch
 
 
 _RESAMPLING = {
@@ -87,7 +87,7 @@ class ImageMaskResolutionFixer:
     RETURN_TYPES = ("IMAGE", "MASK", "INT", "INT")
     RETURN_NAMES = ("image", "mask", "width", "height")
     FUNCTION = "resize_image_mask"
-    CATEGORY = "Time AI/图像"
+    CATEGORY = "Time image/图像"
 
     def resize_image_mask(self, image, fit, method, round_to_multiple, mask=None):
         if image.ndim != 4 or image.shape[-1] not in (1, 3, 4):
@@ -202,7 +202,7 @@ class PromptImageResolution:
     RETURN_TYPES = ("INT", "INT", "STRING") + ("IMAGE",) * 10
     RETURN_NAMES = ("width", "height", "prompt") + tuple(f"image_{i}" for i in range(1, 11))
     FUNCTION = "build"
-    CATEGORY = "Time AI/图像"
+    CATEGORY = "Time image/图像"
 
     def build(self, prompt, aspect_ratio, edge_limit, edge_resolution,
               resolution_mode="边长像素", megapixels=1.0, round_to_multiple=32,
@@ -355,7 +355,7 @@ class PanoramaViewer:
     RETURN_TYPES = ("IMAGE",)
     RETURN_NAMES = ("image",)
     FUNCTION = "view_panorama"
-    CATEGORY = "Time AI/图像"
+    CATEGORY = "Time image/图像"
     OUTPUT_NODE = True
     DESCRIPTION = "View a panorama and output the current camera view or one of four selectable directions."
     SEARCH_ALIASES = ["panorama", "360 panorama", "equirectangular", "multi view", "全景图", "多视角"]
@@ -420,7 +420,7 @@ class CacheCleaner:
     RETURN_TYPES = ("STRING",)
     RETURN_NAMES = ("status",)
     FUNCTION = "clean_cache"
-    CATEGORY = "Time AI/工具"
+    CATEGORY = "Time image/工具"
     OUTPUT_NODE = True
     DESCRIPTION = "Schedule model or node execution-cache cleanup after the current workflow finishes."
     SEARCH_ALIASES = ["cache cleaner", "clear cache", "清理缓存", "缓存清理"]
@@ -458,9 +458,9 @@ NODE_CLASS_MAPPINGS = {
     "CacheCleaner": CacheCleaner,
     "EditComposite": EditComposite,
     "PlaySound": PlaySound,
-    "TimeGGUFLoader": TimeGGUFLoader,
     "TimeTextLabel": TimeTextLabel,
     "TimeImageExists": TimeImageExists,
+    "TimeCharStudioImageBatch": TimeCharStudioImageBatch,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
@@ -470,9 +470,9 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "CacheCleaner": "Time・Cache Cleaner",
     "EditComposite": "Time・Offset Repair",
     "PlaySound": "Time・Play Sound",
-    "TimeGGUFLoader": "Time・GGUF UNET Loader",
     "TimeTextLabel": "Time・文字标签",
     "TimeImageExists": "Time・存在布尔",
+    "TimeCharStudioImageBatch": "Time・空值安全批量图像",
 }
 
 WEB_DIRECTORY = "./web"

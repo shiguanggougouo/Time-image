@@ -195,15 +195,6 @@
       }
     }
   },
-  "TimeGGUFLoader": {
-    "display_name": "Time・GGUF UNET Loader",
-    "description": "Load a GGUF UNET through the installed GGUF Loader extension.",
-    "inputs": {
-      "gguf_name": {
-        "name": "GGUF UNET"
-      }
-    }
-  },
   "TimeTextLabel": {
     "display_name": "Time・Text Label",
     "description": "Canvas text label. Double-click to edit; right-click for text properties.",
@@ -230,6 +221,35 @@
       },
       "1": {
         "name": "Boolean"
+      }
+    }
+  },
+  "TimeCharStudioImageBatch": {
+    "display_name": "Time・Null-safe Batch Image",
+    "description": "Batch up to six image inputs, skipping disconnected or empty lanes; returns null when all are empty. Inputs are resized to the first image when dimensions differ.",
+    "inputs": {
+      "image0": {
+        "name": "Image 1"
+      },
+      "image1": {
+        "name": "Image 2"
+      },
+      "image2": {
+        "name": "Image 3"
+      },
+      "image3": {
+        "name": "Image 4"
+      },
+      "image4": {
+        "name": "Image 5"
+      },
+      "image5": {
+        "name": "Image 6"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image"
       }
     }
   }

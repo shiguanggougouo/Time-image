@@ -12,7 +12,7 @@ class PlaySound:
 
     RETURN_TYPES = ()
     FUNCTION = "play_sound"
-    CATEGORY = "Time AI/工具"
+    CATEGORY = "Time image/工具"
     OUTPUT_NODE = True
     DESCRIPTION = "Play a short completion chime in the ComfyUI browser."
     SEARCH_ALIASES = ["play sound", "completion sound", "notification sound", "播放声音", "完成提示音"]

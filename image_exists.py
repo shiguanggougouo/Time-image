@@ -22,7 +22,7 @@ class TimeImageExists:
     RETURN_TYPES = ("IMAGE", "BOOLEAN")
     RETURN_NAMES = ("image", "boolean")
     FUNCTION = "check_image_exists"
-    CATEGORY = "Time AI/工具"
+    CATEGORY = "Time image/工具"
     DESCRIPTION = "Check whether an IMAGE input has content; output a BOOLEAN and pass the image through."
     SEARCH_ALIASES = [
         "time 存在布尔", "存在布尔", "图像是否存在", "判断图像", "是否有图像",
