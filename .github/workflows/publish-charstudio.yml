@@ -1,0 +1,30 @@
+name: Publish Time CharStudio to Comfy registry
+
+on:
+  workflow_dispatch:
+
+jobs:
+  publish-charstudio:
+    name: Publish Time CharStudio to Registry
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Time-CharStudio
+        uses: actions/checkout@v4
+        with:
+          repository: shiguanggougouo/Time-CharStudio
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install comfy-cli
+        run: pip install comfy-cli
+
+      - name: Publish Node
+        env:
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_ACCESS_TOKEN }}
+        run: |
+          comfy --skip-prompt --no-enable-telemetry env
+          comfy node publish --token "$REGISTRY_TOKEN"
