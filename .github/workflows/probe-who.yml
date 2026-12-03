@@ -1,0 +1,20 @@
+name: Probe who owns registry token
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Identify token owner
+        env:
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_ACCESS_TOKEN }}
+        run: |
+          echo "=== /users ==="
+          curl -sS -H "Authorization: Bearer $REGISTRY_TOKEN" https://api.comfy.org/users
+          echo ""
+          echo "=== publishers for user ==="
+          curl -sS -H "Authorization: Bearer $REGISTRY_TOKEN" \
+            "https://api.comfy.org/publishers/user"
+          echo ""
