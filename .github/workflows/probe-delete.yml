@@ -1,0 +1,23 @@
+name: Probe registry token and delete node
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check token and delete node
+        env:
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_ACCESS_TOKEN }}
+        run: |
+          echo "Token length: ${#REGISTRY_TOKEN}"
+          echo "Token prefix: ${REGISTRY_TOKEN:0:9}"
+          CODE=$(curl -sS -o /tmp/resp.json -w "%{http_code}" -X DELETE \
+            -H "Authorization: Bearer $REGISTRY_TOKEN" \
+            -H "Accept: application/json" \
+            "https://api.comfy.org/publishers/timeai1024/nodes/time-charstudio")
+          echo "HTTP_CODE=$CODE"
+          echo "BODY:"
+          cat /tmp/resp.json
+          echo ""
