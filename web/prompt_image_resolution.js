@@ -124,18 +124,24 @@ app.registerExtension({
     const resolutionModeBar = document.createElement("div");
     resolutionModeBar.style.cssText = "display:flex;gap:4px;margin:4px 0;padding:3px;background:#191a1c;border:1px solid #303236;border-radius:8px";
     const ratioControls = document.createElement("div");
-    ratioControls.style.cssText = "display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:5px;margin-top:5px;padding:6px;background:#191a1c;border:1px solid #303236;border-radius:8px";
+    ratioControls.style.cssText = "display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:5px;margin-top:5px;padding:6px;background:#191a1c;border:1px solid #303236;border-radius:8px;box-sizing:border-box;height:58px";
+    // All three mode variants occupy the SAME grid cell.  Switching a mode
+    // only toggles visibility/pointer-events, never display, so the node's
+    // measured height (and therefore its size) cannot change when switching.
+    const controlStack = document.createElement("div");
+    controlStack.style.cssText = "display:grid;margin-top:5px";
+    const modeRowStyle = "grid-area:1/1;display:grid;grid-template-columns:1fr 1fr 30px;align-items:end;gap:5px;padding:6px;background:#191a1c;border:1px solid #303236;border-radius:8px;box-sizing:border-box;height:58px;visibility:hidden;pointer-events:none";
     const edgeControls = document.createElement("div");
-    edgeControls.style.cssText = "display:grid;grid-template-columns:1fr 1fr 30px;align-items:end;gap:5px;margin-top:5px;padding:6px;background:#191a1c;border:1px solid #303236;border-radius:8px";
-    const mpControl = document.createElement("label");
-    mpControl.style.cssText = "display:grid;grid-template-columns:1fr 1fr 30px;align-items:end;gap:10px;margin-top:5px;padding:6px;background:#191a1c;border:1px solid #303236;border-radius:8px;color:#aeb2b8;font-size:11px";
+    edgeControls.style.cssText = modeRowStyle;
+    const mpControl = document.createElement("div");
+    mpControl.style.cssText = modeRowStyle + ";gap:10px;color:#aeb2b8;font-size:11px";
     const mpInput = document.createElement("input");
     mpInput.type = "number"; mpInput.min = "0.1"; mpInput.max = "32"; mpInput.step = "0.1";
     mpInput.style.cssText = "width:112px;box-sizing:border-box;padding:5px 8px;background:#292a2e;color:#29d6a5;border:1px solid #414349;border-radius:6px;font-size:12px;font-weight:600";
     const mpValue = document.createElement("span");
     mpValue.style.cssText = "color:#29d6a5;font-size:11px;align-self:center;white-space:nowrap;padding:5px 3px 1px;font-weight:600";
     const customDimensionControls = document.createElement("div");
-    customDimensionControls.style.cssText = "display:grid;grid-template-columns:1fr 1fr 30px;align-items:end;gap:5px;margin-top:5px;padding:6px;background:#191a1c;border:1px solid #303236;border-radius:8px";
+    customDimensionControls.style.cssText = modeRowStyle;
     const image1MPValue = document.createElement("span");
     image1MPValue.style.cssText = mpValue.style.cssText;
     const picker = document.createElement("input");
@@ -216,6 +222,13 @@ app.registerExtension({
       presetMenu.style.display = "block";
     }
     function makePresetButton() {
+      // Wrap in a label-height spacer so the button's control row lines up with
+      // the neighbour selects/inputs, which each have a 9px caption above them.
+      const slot = document.createElement("div");
+      slot.style.cssText = "min-width:0;display:flex;flex-direction:column;gap:3px;align-self:end;height:45px;box-sizing:border-box";
+      const spacer = document.createElement("span");
+      spacer.style.cssText = "font-size:9px;line-height:14px;visibility:hidden;white-space:nowrap;flex:0 0 14px";
+      spacer.textContent = "\u00a0";
       const button = document.createElement("button");
       button.type = "button"; button.className = "time-image-preset-button";
       const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -227,11 +240,12 @@ app.registerExtension({
       button.append(icon);
       const tip = t("presetButton");
       button.title = tip; button.setAttribute("aria-label", tip); button.dataset.tiTitle = "presetButton";
-      button.style.cssText = "flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;background:#292a2e;color:#29d6a5;border:1px solid #08b88a;border-radius:5px;cursor:pointer;vertical-align:middle";
+      button.style.cssText = "flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:22px;height:28px;padding:0;background:#292a2e;color:#29d6a5;border:1px solid #08b88a;border-radius:5px;cursor:pointer;vertical-align:middle;box-sizing:border-box";
       button.onclick = (event) => { event.preventDefault(); event.stopPropagation(); showPresetMenu(button); };
       button.onfocus = () => { button.style.background = "#12382e"; };
       button.onblur = () => { button.style.background = "#292a2e"; };
-      return button;
+      slot.append(spacer, button);
+      return slot;
     }
     // Capture phase: ComfyUI's canvas stops pointerdown bubbling, so a bubbling
     // listener never sees clicks on blank canvas and the menu would stay open.
@@ -531,13 +545,21 @@ app.registerExtension({
       const mode = widgetValue("resolution_mode");
       const megapixelMode = mode === "百万像素";
       const customMode = mode === "自定义宽高";
-      edgeControls.style.display = megapixelMode || customMode ? "none" : "flex";
-      mpControl.style.display = megapixelMode ? "flex" : "none";
-      customDimensionControls.style.display = customMode ? "flex" : "none";
-      // Keep the two-column grid geometry stable: hide the ratio cell instead
-      // of removing it, so the align-multiple select and everything below stay
-      // at exactly the same position when switching modes.
-      if (aspectRatioControl) aspectRatioControl.style.visibility = customMode ? "hidden" : "visible";
+      // Same-size grid cells stacked on top of each other: only visibility
+      // changes, so the measured row height is constant in every mode.
+      const showRow = (row, visible) => {
+        row.style.visibility = visible ? "visible" : "hidden";
+        row.style.pointerEvents = visible ? "auto" : "none";
+      };
+      showRow(edgeControls, !megapixelMode && !customMode);
+      showRow(mpControl, megapixelMode);
+      showRow(customDimensionControls, customMode);
+      // Hide the ratio control's contents (not the cell) so the align-multiple
+      // select keeps the exact same column and position in every mode.
+      if (aspectRatioControl) {
+        aspectRatioControl.style.visibility = customMode ? "hidden" : "visible";
+        aspectRatioControl.style.pointerEvents = customMode ? "none" : "auto";
+      }
       resolutionModeBar.replaceChildren();
       for (const mode of ["边长像素", "自定义宽高", "百万像素"]) {
         const button = document.createElement("button");
@@ -758,7 +780,8 @@ app.registerExtension({
     customDimensionControls.append(makePresetButton());
     const mpLabel = document.createElement("span"); mpLabel.textContent = t("megapixelsTarget"); mpLabel.dataset.tiLabel = "megapixelsTarget";
     mpControl.append(mpLabel, mpInput);
-    customResolution.append(resolutionModeBar, ratioControls, edgeControls, mpControl, customDimensionControls, mpValue);
+    controlStack.append(edgeControls, mpControl, customDimensionControls);
+    customResolution.append(resolutionModeBar, ratioControls, controlStack, mpValue);
     image1Resolution.append(image1MPValue);
     sizeSection.append(modeRow, customResolution, image1Resolution);
     updateCustomResolutionControls();
