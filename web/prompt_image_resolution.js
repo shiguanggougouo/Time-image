@@ -26,6 +26,7 @@ const UI_TEXT = {
     customWidth: "Width (px)", customHeight: "Height (px)", edgeMin: "Shortest edge", edgeMax: "Longest edge",
     waitingImage1: "Waiting for image 1", result: "Result {mp} MP · {size}",
     edgeUploadError: "Image upload failed: {name}", imageLabel: "Image {n}",
+    presetButton: "Resolution presets - H3 Image / Qwen 2.1 common sizes", presetH3: "MiniMax H3 Image · 4-16 MP recommended", presetQwen: "Qwen Image 2.1 · official recommended sizes",
   },
   zh: {
     promptPlaceholder: "提示词… 输入 @ 引用已导入图片",
@@ -40,6 +41,7 @@ const UI_TEXT = {
     customWidth: "宽度（像素）", customHeight: "高度（像素）", edgeMin: "最小边", edgeMax: "最大边",
     waitingImage1: "等待图像 1", result: "结果 {mp} MP · {size}",
     edgeUploadError: "图片上传失败：{name}", imageLabel: "图像 {n}",
+    presetButton: "分辨率预设 · H3 Image / Qwen 2.1 常用尺寸", presetH3: "MiniMax H3 Image · 推荐 4-16MP", presetQwen: "Qwen Image 2.1 · 官方推荐尺寸",
   },
 };
 
@@ -133,7 +135,7 @@ app.registerExtension({
     const mpValue = document.createElement("span");
     mpValue.style.cssText = "color:#29d6a5;font-size:11px;align-self:center;white-space:nowrap;padding:5px 3px 1px;font-weight:600";
     const customDimensionControls = document.createElement("div");
-    customDimensionControls.style.cssText = "display:flex;gap:5px;margin-top:5px;padding:6px;background:#191a1c;border:1px solid #303236;border-radius:8px";
+    customDimensionControls.style.cssText = "display:flex;align-items:center;gap:5px;margin-top:5px;padding:6px;background:#191a1c;border:1px solid #303236;border-radius:8px";
     const image1MPValue = document.createElement("span");
     image1MPValue.style.cssText = mpValue.style.cssText;
     const picker = document.createElement("input");
@@ -147,6 +149,101 @@ app.registerExtension({
     document.body.append(preview);
 
     const widgetValue = (name) => controls[name]?.value;
+
+    // Official recommended sizes. H3 Image: 4-16MP, every edge a multiple of 32.
+    // Qwen Image 2.1: the seven 2K aspect ratios from the model card.
+    const RESOLUTION_PRESETS = [
+      { title: "presetH3", items: [
+        { label: "1:1   4096 × 4096", w: 4096, h: 4096 },
+        { label: "4:3   4736 × 3552", w: 4736, h: 3552 },
+        { label: "3:4   3552 × 4736", w: 3552, h: 4736 },
+        { label: "3:2   5024 × 3360", w: 5024, h: 3360 },
+        { label: "2:3   3360 × 5024", w: 3360, h: 5024 },
+        { label: "16:9  5472 × 3072", w: 5472, h: 3072 },
+        { label: "9:16  3072 × 5472", w: 3072, h: 5472 },
+        { label: "21:9  6272 × 2688", w: 6272, h: 2688 },
+      ]},
+      { title: "presetQwen", items: [
+        { label: "1:1   2048 × 2048", w: 2048, h: 2048 },
+        { label: "4:3   2400 × 1792", w: 2400, h: 1792 },
+        { label: "3:4   1792 × 2400", w: 1792, h: 2400 },
+        { label: "3:2   2528 × 1696", w: 2528, h: 1696 },
+        { label: "2:3   1696 × 2528", w: 1696, h: 2528 },
+        { label: "16:9  2752 × 1536", w: 2752, h: 1536 },
+        { label: "9:16  1536 × 2752", w: 1536, h: 2752 },
+      ]},
+    ];
+    const presetMenu = document.createElement("div");
+    presetMenu.style.cssText = "display:none;position:fixed;z-index:100001;max-height:70vh;overflow:auto;min-width:250px;background:#202124;border:1px solid #08b88a;border-radius:9px;padding:6px;box-shadow:0 12px 35px #0009;color:#f1f2f4;font:12px sans-serif";
+    document.body.append(presetMenu);
+    function closePresetMenu() { presetMenu.style.display = "none"; }
+    function applyResolutionPreset(item) {
+      const assign = (name, value) => {
+        const widget = controls[name];
+        if (!widget) return;
+        widget.value = value; widget.callback?.(value);
+      };
+      assign("resolution_mode", "自定义宽高");
+      assign("custom_width", item.w);
+      assign("custom_height", item.h);
+      updateCustomResolutionControls();
+      syncValueState();
+      updateMP();
+      resizeToFit();
+      closePresetMenu();
+      app.graph.setDirtyCanvas(true, true);
+    }
+    function showPresetMenu(anchor) {
+      presetMenu.replaceChildren();
+      for (const group of RESOLUTION_PRESETS) {
+        const title = document.createElement("div");
+        title.textContent = t(group.title);
+        title.style.cssText = "padding:5px 8px 3px;color:#29d6a5;font-size:10px;font-weight:600;letter-spacing:.02em";
+        presetMenu.append(title);
+        for (const item of group.items) {
+          const row = document.createElement("button");
+          row.type = "button"; row.textContent = item.label;
+          row.style.cssText = "display:block;width:100%;text-align:left;padding:5px 8px;border:0;border-radius:6px;background:transparent;color:#e8eaed;font:11px/1.4 monospace;cursor:pointer";
+          row.onmouseenter = () => { row.style.background = "#173c34"; };
+          row.onmouseleave = () => { row.style.background = "transparent"; };
+          row.onclick = (event) => { event.preventDefault(); event.stopPropagation(); applyResolutionPreset(item); };
+          presetMenu.append(row);
+        }
+      }
+      const rect = anchor.getBoundingClientRect();
+      presetMenu.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - 270))}px`;
+      presetMenu.style.top = `${Math.max(8, Math.min(rect.bottom + 4, window.innerHeight - 360))}px`;
+      presetMenu.style.display = "block";
+    }
+    function makePresetButton() {
+      const button = document.createElement("button");
+      button.type = "button"; button.className = "time-image-preset-button";
+      const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      icon.setAttribute("viewBox", "0 0 16 16");
+      icon.setAttribute("width", "13"); icon.setAttribute("height", "13");
+      icon.setAttribute("aria-hidden", "true");
+      icon.style.cssText = "display:block;fill:currentColor";
+      icon.innerHTML = '<rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/>';
+      button.append(icon);
+      const tip = t("presetButton");
+      button.title = tip; button.setAttribute("aria-label", tip); button.dataset.tiTitle = "presetButton";
+      button.style.cssText = "flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;background:#292a2e;color:#29d6a5;border:1px solid #08b88a;border-radius:5px;cursor:pointer;vertical-align:middle";
+      button.onclick = (event) => { event.preventDefault(); event.stopPropagation(); showPresetMenu(button); };
+      button.onfocus = () => { button.style.background = "#12382e"; };
+      button.onblur = () => { button.style.background = "#292a2e"; };
+      return button;
+    }
+    // Capture phase: ComfyUI's canvas stops pointerdown bubbling, so a bubbling
+    // listener never sees clicks on blank canvas and the menu would stay open.
+    document.addEventListener("pointerdown", (event) => {
+      if (presetMenu.style.display !== "block") return;
+      if (presetMenu.contains(event.target) || event.target?.closest?.(".time-image-preset-button")) return;
+      closePresetMenu();
+    }, true);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && presetMenu.style.display === "block") closePresetMenu();
+    }, true);
+
     function selectFor(name, label, target = ratioControls) {
       const widget = controls[name]; if (!widget) return;
       const wrap = document.createElement("label");
@@ -155,17 +252,12 @@ app.registerExtension({
       wrap.append(document.createTextNode(t(label)));
       if (name === "edge_resolution") {
         const combo = document.createElement("div");
-        combo.style.cssText = "position:relative;width:100%";
-        const datalist = document.createElement("datalist");
-        datalist.id = `time-image-edge-values-${node.id}`;
-        for (const value of widget.options?.values || [512, 640, 768, 896, 1024, 1152, 1280, 1536, 1792, 2048, 2560, 3072, 4096]) {
-          const option = document.createElement("option"); option.value = String(value); datalist.append(option);
-        }
+        combo.style.cssText = "display:flex;align-items:center;gap:4px;width:100%;min-width:0";
         const input = document.createElement("input");
         input.type = "number"; input.min = "64"; input.max = "16384"; input.step = "1";
         input.className = "time-image-edge-input";
-        input.value = String(widget.value); input.setAttribute("list", datalist.id);
-        input.style.cssText = "width:100%;box-sizing:border-box;background:#292a2e;color:#f4f4f5;border:1px solid #414349;border-radius:6px;padding:6px 7px;font-size:11px;accent-color:#08b88a";
+        input.value = String(widget.value);
+        input.style.cssText = "flex:1;min-width:0;box-sizing:border-box;background:#292a2e;color:#f4f4f5;border:1px solid #414349;border-radius:6px;padding:6px 7px;font-size:11px;accent-color:#08b88a";
         const update = () => {
           const value = Number(input.value);
           if (!Number.isInteger(value) || value < 64 || value > 16384) return;
@@ -181,7 +273,7 @@ app.registerExtension({
         });
         input.onfocus = () => { input.style.borderColor = "#08b88a"; };
         input.onblur = () => { input.style.borderColor = "#414349"; };
-        combo.append(input, datalist); wrap.append(combo); target.append(wrap);
+        combo.append(input, makePresetButton()); wrap.append(combo); target.append(wrap);
         return wrap;
       }
       const select = document.createElement("select");
@@ -619,6 +711,10 @@ app.registerExtension({
         if (element.tagName === "LABEL" && element.firstChild?.nodeType === Node.TEXT_NODE) element.firstChild.nodeValue = t(key);
         else element.textContent = t(key);
       }
+      for (const element of root.querySelectorAll("[data-ti-title]")) {
+        const value = t(element.dataset.tiTitle);
+        element.title = value; element.setAttribute("aria-label", value);
+      }
       for (const select of root.querySelectorAll("select[data-ti-widget]")) {
         for (const option of select.options) option.textContent = optionText(select.dataset.tiWidget, option.value);
       }
@@ -653,6 +749,7 @@ app.registerExtension({
     ]) {
       if (input) customDimensionControls.append(input);
     }
+    customDimensionControls.append(makePresetButton());
     const mpLabel = document.createElement("span"); mpLabel.textContent = t("megapixelsTarget"); mpLabel.dataset.tiLabel = "megapixelsTarget";
     mpControl.append(mpLabel, mpInput);
     customResolution.append(resolutionModeBar, ratioControls, edgeControls, mpControl, customDimensionControls, mpValue);

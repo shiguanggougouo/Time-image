@@ -2,7 +2,7 @@
 
 > **授权声明 / License**：本项目采用[专有个人使用许可](LICENSE)——**允许自由安装和使用，用本节点创作的图像可用于商业用途；但未经作者书面许可，不得修改源码 / 前端资源 / 目录数据后重新分发，不得打包进其他节点或插件，也不得以其他名称发布衍生版本。** 唯一官方渠道为 ComfyUI Manager / Registry（`time-image`、`time-charstudio`）及作者 GitHub 仓库。
 
-Time image 是一个包含 **九个 ComfyUI 节点** 的小套装（已发布版本 **2.6.6**）。整套节点默认使用统一的深绿色系，也可以在画布上单独调整某个节点的颜色。下面按顺序介绍提示词、图像与分辨率节点、图像和遮罩对齐节点、全景图查看器、缓存清理器、偏移修复、完成提示音、文字标签、图像存在布尔判断节点，以及空值安全批量图像节点。
+Time image 是一个包含 **九个 ComfyUI 节点** 的小套装（已发布版本 **2.7.0**）。整套节点默认使用统一的深绿色系，也可以在画布上单独调整某个节点的颜色。下面按顺序介绍提示词、图像与分辨率节点、图像和遮罩对齐节点、全景图查看器、缓存清理器、偏移修复、完成提示音、文字标签、图像存在布尔判断节点，以及空值安全批量图像节点。
 
 | 顺序 | 节点 | 适合做什么 |
 | --- | --- | --- |
@@ -188,7 +188,7 @@ Time image 是一个包含 **九个 ComfyUI 节点** 的小套装（已发布版
 
 ## License
 
-MIT，见 [`LICENSE`](LICENSE)。全部为原创代码，未捆绑第三方代码或模型权重，可商用。
+专有个人使用许可，见 [`LICENSE`](LICENSE)。全部为原创代码，未捆绑第三方代码或模型权重；允许自由安装使用、创作图像可商用，但未经书面许可不得修改后重新分发或以其他名称发布。
 
 ---
 
@@ -380,4 +380,4 @@ Typical use: feed the boolean into a switch or condition node to tell whether a 
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE). This package contains only original code, with no third-party code or model weights bundled, and may be used commercially.
+Proprietary personal-use license — see [`LICENSE`](LICENSE). This package contains only original code, with no third-party code or model weights bundled. Installation and use are free, and images made with it may be used commercially, but modifying and redistributing it or publishing it under another name without written permission is prohibited.
