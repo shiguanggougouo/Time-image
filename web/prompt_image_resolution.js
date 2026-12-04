@@ -271,7 +271,7 @@ app.registerExtension({
         input.type = "number"; input.min = "64"; input.max = "16384"; input.step = "1";
         input.className = "time-image-edge-input";
         input.value = String(widget.value);
-        input.style.cssText = "flex:1;min-width:0;box-sizing:border-box;background:#292a2e;color:#f4f4f5;border:1px solid #414349;border-radius:6px;padding:6px 7px;font-size:11px;accent-color:#08b88a";
+        input.style.cssText = "flex:1;min-width:0;box-sizing:border-box;height:28px;background:#292a2e;color:#f4f4f5;border:1px solid #414349;border-radius:6px;padding:5px 7px;font-size:11px;accent-color:#08b88a";
         const update = () => {
           const value = Number(input.value);
           if (!Number.isInteger(value) || value < 64 || value > 16384) return;
@@ -292,7 +292,7 @@ app.registerExtension({
       }
       const select = document.createElement("select");
       select.dataset.tiWidget = name;
-      select.style.cssText = "width:100%;min-width:0;background:#292a2e;color:#f4f4f5;border:1px solid #414349;border-radius:6px;padding:5px 7px;font-size:11px;accent-color:#08b88a";
+      select.style.cssText = "width:100%;min-width:0;box-sizing:border-box;height:28px;background:#292a2e;color:#f4f4f5;border:1px solid #414349;border-radius:6px;padding:5px 7px;font-size:11px;accent-color:#08b88a";
       select.onfocus = () => { select.style.borderColor = "#08b88a"; };
       select.onblur = () => { select.style.borderColor = "#414349"; };
       for (const value of widget.options?.values || []) {
@@ -317,7 +317,7 @@ app.registerExtension({
       input.type = "number"; input.min = "1"; input.max = "32768"; input.step = "1";
       input.className = "time-image-edge-input";
       input.value = String(widget.value ?? 1024);
-      input.style.cssText = "width:100%;box-sizing:border-box;background:#292a2e;color:#f4f4f5;border:1px solid #414349;border-radius:6px;padding:6px 7px;font-size:11px";
+      input.style.cssText = "width:100%;box-sizing:border-box;height:28px;background:#292a2e;color:#f4f4f5;border:1px solid #414349;border-radius:6px;padding:5px 7px;font-size:11px";
       const commit = (finalize = false) => {
         let value = Number(input.value);
         if (finalize) {
