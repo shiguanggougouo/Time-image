@@ -24,7 +24,7 @@ const UI_TEXT = {
     edgePixels: "Edge pixels", megapixelsTarget: "Megapixel target",
     aspectRatioMode: "Aspect Ratio", megapixelMode: "Megapixels", customSizeMode: "Custom size",
     customWidth: "Width (px)", customHeight: "Height (px)", edgeMin: "Shortest edge", edgeMax: "Longest edge",
-    waitingImage1: "Waiting for image 1", result: "Result {mp} MP · {size}",
+    waitingImage1: "Waiting for image 1", result: "Result {mp} MP · {size} · {ratio}",
     edgeUploadError: "Image upload failed: {name}", imageLabel: "Image {n}",
     presetButton: "Resolution presets - H3 Image / Qwen 2.1 common sizes", presetH3: "MiniMax H3 Image · 4-16 MP recommended", presetQwen: "Qwen Image 2.1 · official recommended sizes",
   },
@@ -39,7 +39,7 @@ const UI_TEXT = {
     edgePixels: "边长像素", megapixelsTarget: "百万像素目标",
     aspectRatioMode: "宽高比", megapixelMode: "百万像素", customSizeMode: "自定宽高",
     customWidth: "宽度（像素）", customHeight: "高度（像素）", edgeMin: "最小边", edgeMax: "最大边",
-    waitingImage1: "等待图像 1", result: "结果 {mp} MP · {size}",
+    waitingImage1: "等待图像 1", result: "结果 {mp} MP · {size} · {ratio}",
     edgeUploadError: "图片上传失败：{name}", imageLabel: "图像 {n}",
     presetButton: "分辨率预设 · H3 Image / Qwen 2.1 常用尺寸", presetH3: "MiniMax H3 Image · 推荐 4-16MP", presetQwen: "Qwen Image 2.1 · 官方推荐尺寸",
   },
@@ -493,6 +493,27 @@ app.registerExtension({
       }
     }
 
+    // Derive a readable ratio from the final (aligned) pixel size.  Exact gcd
+    // reduction handles clean sizes (1024x1024 -> 1:1), while a nearest-common-
+    // ratio fallback keeps 32px-aligned sizes like 1792x2400 as "3:4" instead
+    // of an ugly "56:75".
+    const COMMON_RATIOS = ["1:1", "4:3", "3:4", "3:2", "2:3", "16:9", "9:16", "21:9", "9:21", "2:1", "1:2", "5:4", "4:5"];
+    function ratioLabel(width, height) {
+      const w = Math.max(1, Math.round(width)), h = Math.max(1, Math.round(height));
+      const target = w / h;
+      // Prefer a well-known ratio when the size is within 1.5% of it.  This
+      // keeps 32px-aligned sizes (1792x2400, 5472x3072 ...) readable.
+      let best = null, bestDiff = Infinity;
+      for (const candidate of COMMON_RATIOS) {
+        const [cw, ch] = candidate.split(":").map(Number);
+        const diff = Math.abs(cw / ch - target);
+        if (diff < bestDiff) { bestDiff = diff; best = candidate; }
+      }
+      if (bestDiff <= 0.015 * target) return best;
+      const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+      const divisor = gcd(w, h);
+      return `${w / divisor}:${h / divisor}`;
+    }
     function updateMP() {
       if (controls.use_image1_resolution?.value) {
         const first = strip.querySelector("img");
@@ -510,7 +531,7 @@ app.registerExtension({
           width = Math.ceil(width / snap) * snap;
           height = Math.ceil(height / snap) * snap;
         }
-        mpValue.textContent = image1MPValue.textContent = `${(width * height / 1e6).toFixed(2)} MP · ${width} × ${height}`;
+        mpValue.textContent = image1MPValue.textContent = `${(width * height / 1e6).toFixed(2)} MP · ${width} × ${height} · ${ratioLabel(width, height)}`;
         return;
       }
       const mode = widgetValue("resolution_mode");
@@ -537,7 +558,8 @@ app.registerExtension({
         width = Math.max(multiple, Math.round(width / multiple) * multiple);
         height = Math.max(multiple, Math.round(height / multiple) * multiple);
       }
-      mpValue.textContent = t("result", { mp: (width * height / 1e6).toFixed(2), size: `${width} × ${height}` });
+      const ratioText = mode === "自定义宽高" ? ratioLabel(width, height) : String(widgetValue("aspect_ratio") || ratioLabel(width, height));
+      mpValue.textContent = t("result", { mp: (width * height / 1e6).toFixed(2), size: `${width} × ${height}`, ratio: ratioText });
       if (document.activeElement !== mpInput) mpInput.value = Number(widgetValue("megapixels") || 1).toFixed(1);
     }
 
