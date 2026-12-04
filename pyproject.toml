@@ -8,7 +8,7 @@ requires-python = ">=3.10"
 # error if another installation does not provide cv2.
 # Never list torch here: pip may replace ComfyUI's CUDA build with a CPU wheel.
 dependencies = []
-# The whole package is original code under MIT; no third-party code is bundled.
+# The whole package is original code under the bundled personal-use LICENSE; no third-party code is bundled.
 license = { file = "LICENSE" }
 
 [project.urls]

@@ -1,3 +1,9 @@
+# Copyright (c) 2026 shiguanggougouo
+# Licensed under the Time image / Time CharStudio Personal Use License (see LICENSE).
+# Use is permitted; modifying or redistributing as another node/package
+# without prior written permission is prohibited.
+# https://github.com/shiguanggougouo/Time-image
+
 """Null-safe six-input image batch node.
 
 Moved here from the Time CharStudio (Time-CharStudio) custom node package so the
