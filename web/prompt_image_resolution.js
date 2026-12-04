@@ -124,18 +124,18 @@ app.registerExtension({
     const resolutionModeBar = document.createElement("div");
     resolutionModeBar.style.cssText = "display:flex;gap:4px;margin:4px 0;padding:3px;background:#191a1c;border:1px solid #303236;border-radius:8px";
     const ratioControls = document.createElement("div");
-    ratioControls.style.cssText = "display:flex;gap:5px;margin-top:5px;padding:6px;background:#191a1c;border:1px solid #303236;border-radius:8px";
+    ratioControls.style.cssText = "display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:5px;margin-top:5px;padding:6px;background:#191a1c;border:1px solid #303236;border-radius:8px";
     const edgeControls = document.createElement("div");
-    edgeControls.style.cssText = "display:flex;gap:5px;margin-top:5px;padding:6px;background:#191a1c;border:1px solid #303236;border-radius:8px";
+    edgeControls.style.cssText = "display:grid;grid-template-columns:1fr 1fr 30px;align-items:end;gap:5px;margin-top:5px;padding:6px;background:#191a1c;border:1px solid #303236;border-radius:8px";
     const mpControl = document.createElement("label");
-    mpControl.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:5px;padding:7px;background:#191a1c;border:1px solid #303236;border-radius:8px;color:#aeb2b8;font-size:11px";
+    mpControl.style.cssText = "display:grid;grid-template-columns:1fr 1fr 30px;align-items:end;gap:10px;margin-top:5px;padding:6px;background:#191a1c;border:1px solid #303236;border-radius:8px;color:#aeb2b8;font-size:11px";
     const mpInput = document.createElement("input");
     mpInput.type = "number"; mpInput.min = "0.1"; mpInput.max = "32"; mpInput.step = "0.1";
     mpInput.style.cssText = "width:112px;box-sizing:border-box;padding:5px 8px;background:#292a2e;color:#29d6a5;border:1px solid #414349;border-radius:6px;font-size:12px;font-weight:600";
     const mpValue = document.createElement("span");
     mpValue.style.cssText = "color:#29d6a5;font-size:11px;align-self:center;white-space:nowrap;padding:5px 3px 1px;font-weight:600";
     const customDimensionControls = document.createElement("div");
-    customDimensionControls.style.cssText = "display:flex;align-items:center;gap:5px;margin-top:5px;padding:6px;background:#191a1c;border:1px solid #303236;border-radius:8px";
+    customDimensionControls.style.cssText = "display:grid;grid-template-columns:1fr 1fr 30px;align-items:end;gap:5px;margin-top:5px;padding:6px;background:#191a1c;border:1px solid #303236;border-radius:8px";
     const image1MPValue = document.createElement("span");
     image1MPValue.style.cssText = mpValue.style.cssText;
     const picker = document.createElement("input");
@@ -273,7 +273,7 @@ app.registerExtension({
         });
         input.onfocus = () => { input.style.borderColor = "#08b88a"; };
         input.onblur = () => { input.style.borderColor = "#414349"; };
-        combo.append(input, makePresetButton()); wrap.append(combo); target.append(wrap);
+        combo.append(input); wrap.append(combo); target.append(wrap);
         return wrap;
       }
       const select = document.createElement("select");
@@ -534,7 +534,10 @@ app.registerExtension({
       edgeControls.style.display = megapixelMode || customMode ? "none" : "flex";
       mpControl.style.display = megapixelMode ? "flex" : "none";
       customDimensionControls.style.display = customMode ? "flex" : "none";
-      if (aspectRatioControl) aspectRatioControl.style.display = customMode ? "none" : "flex";
+      // Keep the two-column grid geometry stable: hide the ratio cell instead
+      // of removing it, so the align-multiple select and everything below stay
+      // at exactly the same position when switching modes.
+      if (aspectRatioControl) aspectRatioControl.style.visibility = customMode ? "hidden" : "visible";
       resolutionModeBar.replaceChildren();
       for (const mode of ["边长像素", "自定义宽高", "百万像素"]) {
         const button = document.createElement("button");
@@ -743,6 +746,9 @@ app.registerExtension({
     selectFor("round_to_multiple", "alignMultiple", ratioControls);
     selectFor("edge_limit", "edgeRule", edgeControls);
     selectFor("edge_resolution", "edgePixels", edgeControls);
+    // Shared preset button slot: both row-2 variants place it in the same
+    // third grid column, so it never jumps between modes.
+    edgeControls.append(makePresetButton());
     for (const input of [
       dimensionInputFor("custom_width", "customWidth"),
       dimensionInputFor("custom_height", "customHeight"),
