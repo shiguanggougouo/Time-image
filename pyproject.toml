@@ -1,7 +1,7 @@
 [project]
 name = "time-image"
-version = "2.7.1"
-description = "Nine ComfyUI utility nodes: prompt + images + resolution, image/mask alignment, panorama viewer, cache cleaner, AI-edit compositing, completion sound, canvas text label, image-exists check, and null-safe batch image."
+version = "2.7.2"
+description = "Eleven ComfyUI utility nodes: prompt + images + resolution, image/mask alignment, aspect-preserving image scale, null-safe image gate, panorama viewer, cache cleaner, AI-edit compositing, completion sound, canvas text label, image-exists check, and null-safe batch image."
 requires-python = ">=3.10"
 # NumPy, torch and Pillow are provided by ComfyUI. OpenCV is optional at import
 # time and is available in the target runtime; the new node reports a clear

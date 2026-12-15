@@ -18,14 +18,24 @@ const NODE_CLASSES = new Set([
   "PlaySound",
   "TimeTextLabel",
   "TimeImageExists",
+  "TimeCharStudioImageBatch",
+  "TimeImageScale",
+  "TimeImageGate",
 ]);
 
 // Title bar and body colours sampled from the pack's green theme.
 const TITLE_COLOR = "#223322";
 const BODY_COLOR = "#335533";
 
+function isTimeNode(node) {
+  const cls = node?.comfyClass || "";
+  // Explicit list plus any future "Time..." node, so newly added nodes are
+  // green by default and none are missed.
+  return NODE_CLASSES.has(cls) || cls.startsWith("Time");
+}
+
 function applyTheme(node) {
-  if (!node || !NODE_CLASSES.has(node.comfyClass)) return;
+  if (!isTimeNode(node)) return;
   node.color = TITLE_COLOR;
   node.bgcolor = BODY_COLOR;
 }
