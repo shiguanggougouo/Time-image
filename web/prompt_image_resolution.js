@@ -17,6 +17,7 @@ const UI_TEXT = {
     promptPlaceholder: "Prompt… Type @ to mention an imported image",
     images: "Images", resolution: "Resolution", image: "Image {n}", replaceImage: "Replace Image {n}",
     previewImage: "Click to preview", dropReplaceImage: "Drop a local image here to replace", enableImage: "Enable this image", deleteImage: "Delete image", addImage: "Add image",
+    externalInput: "Connected", imageSlot: "Image {n}",
     imageCount: "{count} / {max} images · Drop images here",
     limitImageMaxEdge: "Limit image max edge", imageSnapMultiple: "Align all images to multiple of",
     imageMaxEdge: "Max edge (px)", useImage1Resolution: "Use Image 1 resolution",
@@ -32,6 +33,7 @@ const UI_TEXT = {
     promptPlaceholder: "提示词… 输入 @ 引用已导入图片",
     images: "图片", resolution: "分辨率", image: "图像 {n}", replaceImage: "替换图{n}",
     previewImage: "点击放大预览", dropReplaceImage: "拖入本地图片即可替换", enableImage: "启用此图像", deleteImage: "删除图像", addImage: "添加图片",
+    externalInput: "已输入", imageSlot: "图像槽 {n}",
     imageCount: "{count} / {max} 张 · 可拖入图片",
     limitImageMaxEdge: "限制图像最大边", imageSnapMultiple: "所有图像对齐倍数",
     imageMaxEdge: "最大边像素", useImage1Resolution: "使用图像 1 分辨率",
@@ -90,6 +92,7 @@ app.registerExtension({
       list.callback?.(list.value);
       render();
       if (promptEditor && prompt) renderPrompt(prompt.value || "");
+      syncImageInputs();
       syncPorts();
       app.graph.setDirtyCanvas(true, true);
     };
@@ -124,7 +127,7 @@ app.registerExtension({
     const resolutionModeBar = document.createElement("div");
     resolutionModeBar.style.cssText = "display:flex;gap:4px;margin:4px 0;padding:3px;background:#191a1c;border:1px solid #303236;border-radius:8px";
     const ratioControls = document.createElement("div");
-    ratioControls.style.cssText = "display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:5px;margin-top:5px;padding:6px;background:#191a1c;border:1px solid #303236;border-radius:8px;box-sizing:border-box;height:58px";
+    ratioControls.style.cssText = "display:grid;grid-template-columns:1fr 1fr 30px;align-items:end;gap:5px;margin-top:5px;padding:6px;background:#191a1c;border:1px solid #303236;border-radius:8px;box-sizing:border-box;height:58px";
     // All three mode variants occupy the SAME grid cell.  Switching a mode
     // only toggles visibility/pointer-events, never display, so the node's
     // measured height (and therefore its size) cannot change when switching.
@@ -134,10 +137,10 @@ app.registerExtension({
     const edgeControls = document.createElement("div");
     edgeControls.style.cssText = modeRowStyle;
     const mpControl = document.createElement("div");
-    mpControl.style.cssText = modeRowStyle + ";gap:10px;color:#aeb2b8;font-size:11px";
+    mpControl.style.cssText = modeRowStyle + ";color:#aeb2b8;font-size:11px";
     const mpInput = document.createElement("input");
     mpInput.type = "number"; mpInput.min = "0.1"; mpInput.max = "32"; mpInput.step = "0.1";
-    mpInput.style.cssText = "width:112px;box-sizing:border-box;padding:5px 8px;background:#292a2e;color:#29d6a5;border:1px solid #414349;border-radius:6px;font-size:12px;font-weight:600";
+    mpInput.style.cssText = "width:100%;box-sizing:border-box;height:28px;padding:5px 7px;background:#292a2e;color:#29d6a5;border:1px solid #414349;border-radius:6px;font-size:12px;font-weight:600";
     const mpValue = document.createElement("span");
     mpValue.style.cssText = "color:#29d6a5;font-size:11px;align-self:center;white-space:nowrap;padding:5px 3px 1px;font-weight:600";
     const customDimensionControls = document.createElement("div");
@@ -479,7 +482,14 @@ app.registerExtension({
       wrap.style.cssText = "display:flex;align-items:center;gap:5px;color:#eee;font-size:11px;cursor:pointer";
       const checkbox = document.createElement("input"); checkbox.type = "checkbox"; checkbox.checked = Boolean(widget.value);
       checkbox.style.accentColor = "#08b88a";
-      checkbox.onchange = () => { widget.value = checkbox.checked; widget.callback?.(widget.value); section.style.display = checkbox.checked ? "block" : "none"; syncPorts(); if (name === "enable_images") updateMP(); app.graph.setDirtyCanvas(true, true); };
+      checkbox.onchange = () => {
+        widget.value = checkbox.checked; widget.callback?.(widget.value);
+        section.style.display = checkbox.checked ? "block" : "none";
+        if (name === "enable_images") { syncImageInputs(); render(); updateResolutionMode(); }
+        syncPorts();
+        if (name === "enable_images") updateMP();
+        app.graph.setDirtyCanvas(true, true);
+      };
       const text = document.createElement("span"); text.textContent = t(label); text.dataset.tiLabel = label;
       wrap.append(checkbox, text); toggles.append(wrap);
       toggleBindings.set(name, { checkbox, section });
@@ -491,6 +501,7 @@ app.registerExtension({
         binding.checkbox.checked = checked;
         binding.section.style.display = checked ? "block" : "none";
       }
+      updateResolutionMode();
     }
 
     // Derive a readable ratio from the final (aligned) pixel size.  Exact gcd
@@ -672,44 +683,102 @@ app.registerExtension({
       const parts = name.split("/");
       return api.apiURL(`/view?filename=${encodeURIComponent(parts.pop())}&subfolder=${encodeURIComponent(parts.join("/"))}&type=input`);
     }
+    function connectedImageInputIndices() {
+      const connected = new Set();
+      for (const input of node.inputs || []) {
+        const match = /^image_(\d+)$/.exec(String(input?.name || ""));
+        if (!match) continue;
+        if (input.link === null || input.link === undefined || input.link === -1) continue;
+        connected.add(Number(match[1]) - 1);
+      }
+      return connected;
+    }
+    function visibleImageSlotCount() {
+      const items = read();
+      const boxes = controls.enable_images?.value ? items.length + (items.length < MAX_IMAGES ? 1 : 0) : 0;
+      const connected = connectedImageInputIndices();
+      const linked = connected.size ? Math.max(...connected) + 1 : 0;
+      return Math.min(MAX_IMAGES, Math.max(boxes, linked));
+    }
+    function syncImageInputs() {
+      if (!node.inputs) node.inputs = [];
+      const wantedCount = visibleImageSlotCount();
+      const wanted = new Set(Array.from({ length: wantedCount }, (_, index) => `image_${index + 1}`));
+      for (let index = node.inputs.length - 1; index >= 0; index -= 1) {
+        const input = node.inputs[index];
+        if (!/^image_\d+$/.test(String(input?.name || ""))) continue;
+        const hasLink = input.link !== null && input.link !== undefined && input.link !== -1;
+        if (!wanted.has(input.name) && !hasLink) node.removeInput(index);
+      }
+      for (const name of wanted) {
+        if (!node.inputs.some((input) => input?.name === name)) node.addInput(name, "IMAGE");
+      }
+    }
     function render() {
       strip.replaceChildren();
       const items = read();
-      for (const [index, item] of items.entries()) {
+      const external = connectedImageInputIndices();
+      const slotCount = visibleImageSlotCount();
+      for (let index = 0; index < slotCount; index += 1) {
+        const item = items[index];
+        const controlled = external.has(index);
         const tile = document.createElement("div");
         tile.style.cssText = "position:relative;width:78px;flex:0 0 78px;text-align:center";
-        const img = document.createElement("img"); img.src = imageURL(item.name); img.title = t("previewImage");
-        img.draggable = false;
-        img.onload = updateMP;
-        img.style.cssText = `width:62px;height:62px;object-fit:cover;border:1px solid ${item.enabled ? "#08b88a" : "#45474b"};border-radius:7px;cursor:zoom-in;background:#333;${item.enabled ? "" : "filter:grayscale(1);opacity:.45"}`;
-        bindReplacementDrop(img, index);
-        img.onclick = () => { previewImage.src = imageURL(item.name); preview.style.display = "flex"; };
-        const footer = document.createElement("div"); footer.style.cssText = "display:flex;align-items:center;justify-content:center;gap:4px;margin-top:3px;white-space:nowrap";
-        const enable = document.createElement("input"); enable.type = "checkbox"; enable.checked = item.enabled !== false; enable.title = t("enableImage"); enable.style.cssText = "margin:0;flex:0 0 auto";
-        enable.style.accentColor = "#08b88a";
-        enable.onchange = () => { const next = read(); next[index].enabled = enable.checked; write(next); };
-        const replace = document.createElement("button"); replace.type = "button"; replace.textContent = t("replaceImage", { n: index + 1 }); replace.title = t("replaceImage", { n: index + 1 });
-        replace.style.cssText = "flex:0 0 auto;padding:2px 3px;border:1px solid #087c62;border-radius:4px;background:#12382e;color:#29d6a5;font-size:9px;line-height:13px;cursor:pointer";
-        replace.onmouseenter = () => { replace.style.background = "#18513f"; replace.style.borderColor = "#08b88a"; };
-        replace.onmouseleave = () => { replace.style.background = "#12382e"; replace.style.borderColor = "#087c62"; };
-        replace.onclick = () => { replaceIndex = index; picker.multiple = false; picker.click(); };
-        const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "×"; remove.title = t("deleteImage");
-        remove.style.cssText = "position:absolute;right:3px;top:3px;width:18px;height:18px;padding:0;border:0;border-radius:50%;background:#111c;color:#fff;font-size:14px;line-height:18px;cursor:pointer";
-        remove.onclick = () => write(read().filter((_, i) => i !== index));
-        footer.append(enable, replace); tile.append(img, remove, footer); strip.append(tile);
-      }
-      if (items.length < MAX_IMAGES) {
-        const plus = document.createElement("button"); plus.textContent = "+"; plus.title = t("addImage");
-        plus.style.cssText = "width:62px;height:62px;flex:0 0 62px;border:1px dashed #62656b;border-radius:7px;background:#191a1c;color:#b7bbc2;font-size:22px;cursor:pointer";
-        plus.onmouseenter = () => { plus.style.color = "#08b88a"; plus.style.borderColor = "#08b88a"; };
-        plus.onmouseleave = () => { plus.style.color = "#b7bbc2"; plus.style.borderColor = "#62656b"; };
-        plus.onclick = () => { replaceIndex = null; picker.multiple = true; picker.click(); }; strip.append(plus);
+        if (item) {
+          const img = document.createElement("img"); img.src = imageURL(item.name); img.title = t("previewImage");
+          img.draggable = false;
+          img.onload = updateMP;
+          img.style.cssText = `width:62px;height:62px;object-fit:cover;border:1px solid ${controlled ? "#f0b429" : item.enabled ? "#08b88a" : "#45474b"};border-radius:7px;cursor:zoom-in;background:#333;${controlled || item.enabled ? "" : "filter:grayscale(1);opacity:.45"}`;
+          bindReplacementDrop(img, index);
+          img.onclick = () => { previewImage.src = imageURL(item.name); preview.style.display = "flex"; };
+          const footer = document.createElement("div"); footer.style.cssText = "display:flex;align-items:center;justify-content:center;gap:4px;margin-top:3px;white-space:nowrap";
+          const enable = document.createElement("input"); enable.type = "checkbox"; enable.checked = item.enabled !== false; enable.title = t("enableImage"); enable.style.cssText = "margin:0;flex:0 0 auto";
+          enable.style.accentColor = "#08b88a";
+          enable.onchange = () => { const next = read(); next[index].enabled = enable.checked; write(next); };
+          const replace = document.createElement("button"); replace.type = "button";
+          if (controlled) {
+            replace.textContent = t("externalInput"); replace.title = t("externalInput");
+            replace.style.cssText = "flex:0 0 auto;padding:2px 3px;border:1px solid #f0b429;border-radius:4px;background:#2a2418;color:#ffd36e;font-size:9px;line-height:13px;cursor:default;font-weight:700";
+          } else {
+            replace.textContent = t("replaceImage", { n: index + 1 }); replace.title = t("replaceImage", { n: index + 1 });
+            replace.style.cssText = "flex:0 0 auto;padding:2px 3px;border:1px solid #087c62;border-radius:4px;background:#12382e;color:#29d6a5;font-size:9px;line-height:13px;cursor:pointer";
+            replace.onmouseenter = () => { replace.style.background = "#18513f"; replace.style.borderColor = "#08b88a"; };
+            replace.onmouseleave = () => { replace.style.background = "#12382e"; replace.style.borderColor = "#087c62"; };
+            replace.onclick = () => { replaceIndex = index; picker.multiple = false; picker.click(); };
+          }
+          const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "×"; remove.title = t("deleteImage");
+          remove.style.cssText = "position:absolute;right:3px;top:3px;width:18px;height:18px;padding:0;border:0;border-radius:50%;background:#111c;color:#fff;font-size:14px;line-height:18px;cursor:pointer";
+          remove.onclick = () => write(read().filter((_, i) => i !== index));
+          footer.append(enable, replace); tile.append(img, remove, footer);
+        } else if (controlled) {
+          const box = document.createElement("div");
+          box.textContent = t("externalInput");
+          box.style.cssText = "width:62px;height:62px;display:flex;align-items:center;justify-content:center;padding:4px;box-sizing:border-box;border:2px solid #f0b429;border-radius:7px;background:#2a2418;color:#ffd36e;font-size:9px;line-height:1.25;font-weight:700;cursor:default";
+          const caption = document.createElement("div"); caption.textContent = t("imageSlot", { n: index + 1 });
+          caption.style.cssText = "margin-top:3px;color:#ffd36e;font-size:9px;white-space:nowrap";
+          tile.append(box, caption);
+        } else if (index === items.length) {
+          const plus = document.createElement("button"); plus.textContent = "+"; plus.title = t("addImage");
+          plus.style.cssText = "width:62px;height:62px;flex:0 0 62px;border:1px dashed #62656b;border-radius:7px;background:#191a1c;color:#b7bbc2;font-size:22px;cursor:pointer";
+          plus.onmouseenter = () => { plus.style.color = "#08b88a"; plus.style.borderColor = "#08b88a"; };
+          plus.onmouseleave = () => { plus.style.color = "#b7bbc2"; plus.style.borderColor = "#62656b"; };
+          plus.onclick = () => { replaceIndex = null; picker.multiple = true; picker.click(); }; tile.append(plus);
+        } else {
+          const empty = document.createElement("div");
+          empty.textContent = t("imageSlot", { n: index + 1 });
+          empty.style.cssText = "width:62px;height:62px;display:flex;align-items:center;justify-content:center;padding:4px;box-sizing:border-box;border:1px dashed #45474b;border-radius:7px;background:#191a1c;color:#6b6f76;font-size:9px;line-height:1.25";
+          tile.append(empty);
+        }
+        strip.append(tile);
       }
       hint.textContent = t("imageCount", { count: items.length, max: MAX_IMAGES });
     }
     function syncPorts() {
-      const count = controls.enable_images?.value ? read().length : 0;
-      const wanted = 3 + count;
+      const items = read();
+      const connected = connectedImageInputIndices();
+      const linked = connected.size ? Math.max(...connected) + 1 : 0;
+      const imageCount = controls.enable_images?.value ? items.length : 0;
+      const wanted = 3 + Math.min(MAX_IMAGES, Math.max(imageCount, linked));
       while (node.outputs.length > wanted) {
         const index = node.outputs.length - 1;
         if (node.outputs[index].links?.length) break;
@@ -744,7 +813,12 @@ app.registerExtension({
       for (const sync of valueBindings.values()) sync();
     }
     function updateResolutionMode() {
-      const fromImage1 = Boolean(controls.use_image1_resolution?.value);
+      const imagesOn = Boolean(controls.enable_images?.value);
+      const resolutionOn = Boolean(controls.enable_resolution?.value);
+      // “Use Image 1 resolution” belongs to the image group: it must never be
+      // visible while the image switch is off, even if resolution is enabled.
+      modeRow.style.display = imagesOn && resolutionOn ? "flex" : "none";
+      const fromImage1 = imagesOn && resolutionOn && Boolean(controls.use_image1_resolution?.value);
       customResolution.style.display = fromImage1 ? "none" : "block";
       image1Resolution.style.display = fromImage1 ? "block" : "none";
       updateCustomResolutionControls(); updateMP(); resizeToFit();
@@ -788,6 +862,9 @@ app.registerExtension({
     checkboxRow("use_image1_resolution", "useImage1Resolution", modeRow, updateResolutionMode);
     const aspectRatioControl = selectFor("aspect_ratio", "ratioValue", ratioControls);
     selectFor("round_to_multiple", "alignMultiple", ratioControls);
+    const ratioSpacer = document.createElement("div");
+    ratioSpacer.style.cssText = "height:45px;box-sizing:border-box";
+    ratioControls.append(ratioSpacer);
     selectFor("edge_limit", "edgeRule", edgeControls);
     selectFor("edge_resolution", "edgePixels", edgeControls);
     // Shared preset button slot: both row-2 variants place it in the same
@@ -801,7 +878,10 @@ app.registerExtension({
     }
     customDimensionControls.append(makePresetButton());
     const mpLabel = document.createElement("span"); mpLabel.textContent = t("megapixelsTarget"); mpLabel.dataset.tiLabel = "megapixelsTarget";
-    mpControl.append(mpLabel, mpInput);
+    mpLabel.style.cssText = "color:#979ba2;font-size:9px;line-height:14px;white-space:nowrap;align-self:end;letter-spacing:.02em";
+    const mpSpacer = document.createElement("div");
+    mpSpacer.style.cssText = "height:45px;box-sizing:border-box";
+    mpControl.append(mpLabel, mpInput, mpSpacer);
     controlStack.append(edgeControls, mpControl, customDimensionControls);
     customResolution.append(resolutionModeBar, ratioControls, controlStack, mpValue);
     image1Resolution.append(image1MPValue);
@@ -926,10 +1006,25 @@ app.registerExtension({
         if (!this._timeManualWidth && this.size?.[0] > MIN_NODE_WIDTH) this._timeManualWidth = this.size[0];
         renderPrompt(prompt?.value || ""); render();
         syncToggleState(); syncValueState(); syncCheckboxState();
-        syncPorts(); updateResolutionMode(); resizeToFit();
+        syncImageInputs(); syncPorts(); updateResolutionMode(); resizeToFit();
       }, 0);
       return result;
     };
-    render(); updateResolutionMode(); syncPorts(); resizeToFit();
+    let syncingConnections = false;
+    const priorConnectionsChange = node.onConnectionsChange;
+    node.onConnectionsChange = function () {
+      const result = priorConnectionsChange?.apply(this, arguments);
+      if (!syncingConnections) {
+        syncingConnections = true;
+        try {
+          syncImageInputs(); syncPorts(); render(); updateMP(); resizeToFit();
+        } finally {
+          syncingConnections = false;
+        }
+      }
+      app.graph.setDirtyCanvas(true, true);
+      return result;
+    };
+    render(); updateResolutionMode(); syncImageInputs(); syncPorts(); resizeToFit();
   },
 });

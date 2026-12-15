@@ -18,6 +18,8 @@ from .play_sound import PlaySound
 from .text_label import TimeTextLabel
 from .image_exists import TimeImageExists
 from .image_batch import TimeCharStudioImageBatch
+from .image_scale import TimeImageScale
+from .image_gate import TimeImageGate
 
 
 _RESAMPLING = {
@@ -203,6 +205,20 @@ class PromptImageResolution:
                 "custom_width": ("INT", {"default": 1024, "min": 1, "max": 32768, "step": 1}),
                 "custom_height": ("INT", {"default": 1024, "min": 1, "max": 32768, "step": 1}),
             },
+            # External image inputs. The front-end only shows as many sockets as
+            # there are visible image boxes; unconnected slots remain optional.
+            "optional": {
+                "image_1": ("IMAGE",),
+                "image_2": ("IMAGE",),
+                "image_3": ("IMAGE",),
+                "image_4": ("IMAGE",),
+                "image_5": ("IMAGE",),
+                "image_6": ("IMAGE",),
+                "image_7": ("IMAGE",),
+                "image_8": ("IMAGE",),
+                "image_9": ("IMAGE",),
+                "image_10": ("IMAGE",),
+            },
         }
 
     RETURN_TYPES = ("INT", "INT", "STRING") + ("IMAGE",) * 10
@@ -215,7 +231,9 @@ class PromptImageResolution:
               enable_images=False, limit_image_max_edge=False,
               image_max_edge=2048, enable_resolution=False,
               use_image1_resolution=False, image_snap_multiple="OFF", images="",
-              custom_width=1024, custom_height=1024):
+              custom_width=1024, custom_height=1024,
+              image_1=None, image_2=None, image_3=None, image_4=None, image_5=None,
+              image_6=None, image_7=None, image_8=None, image_9=None, image_10=None):
         if aspect_ratio not in _ASPECTS:
             raise ValueError(f"Unknown aspect ratio: {aspect_ratio}")
         if resolution_mode not in ("边长像素", "百万像素", "自定义宽高"):
@@ -227,29 +245,36 @@ class PromptImageResolution:
         except (TypeError, json.JSONDecodeError):
             image_items = [{"name": name, "enabled": True} for name in images.splitlines() if name.strip()]
         image_items = image_items[:10]
+        external_images = (image_1, image_2, image_3, image_4, image_5,
+                           image_6, image_7, image_8, image_9, image_10)
+        snap = None
+        if image_snap_multiple != "OFF":
+            snap = int(image_snap_multiple)
+            if snap not in (8, 16, 32, 64):
+                raise ValueError("图像对齐倍数必须是 OFF、8、16、32 或 64。")
+
         loaded = []
         first_image = None
-        for index, item in enumerate(image_items):
-            enabled = bool(item.get("enabled", True))
-            needs_for_resolution = enable_resolution and use_image1_resolution and index == 0
+        for index, external in enumerate(external_images):
             tensor = None
-            if (enable_images and enabled) or needs_for_resolution:
-                tensor, _mask = nodes.LoadImage().load_image(item["name"])
-                if limit_image_max_edge and enable_images:
-                    tensor = self._limit_long_edge(tensor, int(image_max_edge))
-                if enable_images and image_snap_multiple != "OFF":
-                    snap = int(image_snap_multiple)
-                    if snap not in (8, 16, 32, 64):
-                        raise ValueError("图像对齐倍数必须是 OFF、8、16、32 或 64。")
-                    tensor, _mask, _, _ = ImageMaskResolutionFixer().resize_image_mask(
-                        tensor, fit="smart_fill", method="lanczos", round_to_multiple=snap,
-                    )
+            if external is not None:
+                # A connected socket always controls its matching output slot.
+                tensor = external
+                if enable_images:
+                    tensor = self._apply_image_options(tensor, limit_image_max_edge, image_max_edge, snap)
+            elif index < len(image_items):
+                item = image_items[index]
+                enabled = bool(item.get("enabled", True))
+                needs_for_resolution = enable_resolution and enable_images and use_image1_resolution and index == 0
+                if (enable_images and enabled) or needs_for_resolution:
+                    tensor, _mask = nodes.LoadImage().load_image(item["name"])
+                    if enable_images:
+                        tensor = self._apply_image_options(tensor, limit_image_max_edge, image_max_edge, snap)
             if index == 0:
-                first_image = tensor
-            if enable_images:
-                loaded.append(tensor if enabled else None)
+                first_image = tensor if (enable_images or external is not None) else None
+            loaded.append(tensor if (enable_images or external is not None) else None)
 
-        if enable_resolution and use_image1_resolution:
+        if enable_resolution and enable_images and use_image1_resolution:
             if first_image is None:
                 raise ValueError("启用‘使用图像 1 分辨率’时，请先导入图像 1。")
             height, width = first_image.shape[1:3]
@@ -280,6 +305,16 @@ class PromptImageResolution:
         prompt = re.sub(r"@图(?:像)?\s*(\d+)", r"<Picture \1>", prompt)
         # Outputs keep stable slot positions; unused image outputs are None.
         return (width, height, prompt, *(loaded + [None] * (10 - len(loaded))))
+
+    @staticmethod
+    def _apply_image_options(tensor, limit_image_max_edge, image_max_edge, snap):
+        if limit_image_max_edge:
+            tensor = PromptImageResolution._limit_long_edge(tensor, int(image_max_edge))
+        if snap:
+            tensor, _mask, _, _ = ImageMaskResolutionFixer().resize_image_mask(
+                tensor, fit="smart_fill", method="lanczos", round_to_multiple=snap,
+            )
+        return tensor
 
     @staticmethod
     def _limit_long_edge(image, max_edge):
@@ -467,6 +502,8 @@ NODE_CLASS_MAPPINGS = {
     "TimeTextLabel": TimeTextLabel,
     "TimeImageExists": TimeImageExists,
     "TimeCharStudioImageBatch": TimeCharStudioImageBatch,
+    "TimeImageScale": TimeImageScale,
+    "TimeImageGate": TimeImageGate,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
@@ -479,6 +516,8 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "TimeTextLabel": "Time・文字标签",
     "TimeImageExists": "Time・存在布尔",
     "TimeCharStudioImageBatch": "Time・空值安全批量图像",
+    "TimeImageScale": "Time・图像缩放",
+    "TimeImageGate": "Time・图像传输",
 }
 
 WEB_DIRECTORY = "./web"

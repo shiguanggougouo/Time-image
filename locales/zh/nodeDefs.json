@@ -64,7 +64,17 @@
       },
       "custom_height": {
         "name": "自定义高度"
-      }
+      },
+      "image_1": { "name": "图像 1" },
+      "image_2": { "name": "图像 2" },
+      "image_3": { "name": "图像 3" },
+      "image_4": { "name": "图像 4" },
+      "image_5": { "name": "图像 5" },
+      "image_6": { "name": "图像 6" },
+      "image_7": { "name": "图像 7" },
+      "image_8": { "name": "图像 8" },
+      "image_9": { "name": "图像 9" },
+      "image_10": { "name": "图像 10" }
     },
     "outputs": {
       "0": {

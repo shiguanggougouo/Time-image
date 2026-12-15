@@ -64,7 +64,17 @@
       },
       "custom_height": {
         "name": "Custom height"
-      }
+      },
+      "image_1": { "name": "Image 1" },
+      "image_2": { "name": "Image 2" },
+      "image_3": { "name": "Image 3" },
+      "image_4": { "name": "Image 4" },
+      "image_5": { "name": "Image 5" },
+      "image_6": { "name": "Image 6" },
+      "image_7": { "name": "Image 7" },
+      "image_8": { "name": "Image 8" },
+      "image_9": { "name": "Image 9" },
+      "image_10": { "name": "Image 10" }
     },
     "outputs": {
       "0": {
