@@ -184,19 +184,24 @@ def _perceptual_difference(reference_rgb, edited_rgb):
     return np.sqrt(delta_l * delta_l + delta_a * delta_a + delta_b * delta_b)
 
 
-def _remove_small_components(mask):
+def _remove_small_components(mask, minimum_area=None):
     count, labels, stats, _centroids = cv2.connectedComponentsWithStats(mask.astype(np.uint8), connectivity=8)
-    minimum_area = max(12, int(mask.size * 0.000006))
+    if minimum_area is None:
+        minimum_area = max(12, int(mask.size * 0.000006))
     keep = np.zeros(count, dtype=np.uint8)
     keep[0] = 0
     for label in range(1, count):
-        if stats[label, cv2.CC_STAT_AREA] >= minimum_area:
+        if stats[label, cv2.CC_STAT_AREA] >= int(minimum_area):
             keep[label] = 1
     return keep[labels].astype(np.uint8)
 
 
 def _make_change_mask(reference_rgb, corrected_rgb, structural):
     delta = _perceptual_difference(reference_rgb, corrected_rgb)
+    # Hair, lace and water textures produce isolated high-delta pixels. A 3x3
+    # median removes those speckles without smearing edit boundaries the way a
+    # Gaussian low-pass would (a low-pass actually *spreads* speckles).
+    delta = cv2.medianBlur(np.clip(delta, 0, 255).astype(np.uint8), 3).astype(np.float32)
     stable = _background_candidates(structural)
     stable_delta = delta[stable]
     if stable_delta.size:
@@ -206,11 +211,18 @@ def _make_change_mask(reference_rgb, corrected_rgb, structural):
         median, mad = 0.0, 0.0
     color_threshold = float(np.clip(median + 5.0 * mad, 7.5, 18.0))
 
-    changed = (delta > color_threshold) | ((structural > 0.30) & (delta > 3.5))
+    changed = (delta > color_threshold) | ((structural > 0.30) & (delta > 4.0))
     binary = changed.astype(np.uint8)
-    binary = cv2.morphologyEx(binary, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
-    binary = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
-    binary = _remove_small_components(binary)
+    binary = cv2.morphologyEx(
+        binary, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
+    )
+    binary = cv2.morphologyEx(
+        binary, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
+    )
+    # Drop tiny floating islands that survive the open/close; they are the
+    # visible uneven speckles on textured fabric in the automatic result.
+    minimum_area = max(24, int(binary.size * 0.000025))
+    binary = _remove_small_components(binary, minimum_area)
 
     # Expand slightly before feathering, so the edited edge is not left as a
     # visible seam against the preserved original background.
@@ -220,6 +232,54 @@ def _make_change_mask(reference_rgb, corrected_rgb, structural):
     sigma = max(0.8, max(reference_rgb.shape[:2]) / 1100.0)
     alpha = cv2.GaussianBlur(binary.astype(np.float32), (0, 0), sigmaX=sigma, sigmaY=sigma)
     return np.clip(alpha, 0.0, 1.0)
+
+
+def _feather_protection(protection, feather_px):
+    """Feather the protection zone with a solid morphological core + Gaussian halo.
+
+    Independent implementation for v1: a Gaussian halo softens the boundary,
+    while an eroded core guarantees that
+    the interior of a painted region stays fully opaque. The parameter is the
+    approximate halo width in pixels, not a Gaussian sigma, so 80 px no longer
+    washes out the whole protected area.
+    """
+    feather_px = float(feather_px or 0.0)
+    protection = np.clip(np.asarray(protection, dtype=np.float32), 0.0, 1.0)
+    if feather_px <= 0:
+        return protection
+    binary = (protection >= 0.5).astype(np.uint8)
+    if not binary.any():
+        return protection
+
+    # Halo: Gaussian spread gives a gradual fade outside the painted edge.
+    sigma = max(0.8, feather_px / 3.0)
+    halo = cv2.GaussianBlur(
+        binary.astype(np.float32), (0, 0), sigmaX=sigma, sigmaY=sigma
+    )
+
+    # Core: erode the painted region so its interior is guaranteed full strength.
+    core_radius = max(1, int(round(feather_px * 0.4)))
+    kernel_size = core_radius * 2 + 1
+    core = cv2.erode(
+        binary,
+        cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kernel_size, kernel_size)),
+        iterations=1,
+    ).astype(np.float32)
+
+    alpha = np.maximum(halo, core)
+    # A thin brush stroke may have no eroded core; never dilute it away.
+    alpha = np.where(binary > 0, np.maximum(alpha, 0.9), alpha)
+    # Keep whatever softness the user painted; the feather only adds strength.
+    return np.clip(np.maximum(alpha, protection), 0.0, 1.0)
+
+
+def _mask_iou(candidate, reference):
+    """Overlap of two soft masks after thresholding; used for polarity checks."""
+    left = np.asarray(candidate) > 0.5
+    right = np.asarray(reference) > 0.5
+    intersection = np.count_nonzero(left & right)
+    union = np.count_nonzero(left | right)
+    return float(intersection) / float(max(1, union))
 
 
 def _fallback_transform(source_size, target_size):
@@ -281,54 +341,59 @@ def _composite_pair(reference_tensor, edited_tensor, control_mask=None, mask_fea
     aligned_work = _resize_for_analysis(aligned)
     structural = _structural_difference(ref_work, aligned_work)
     stable = _background_candidates(structural)
-    corrected_work, match = _robust_lab_match(ref_work, aligned_work, stable)
+    corrected_work, _match = _robust_lab_match(ref_work, aligned_work, stable)
 
-    # Apply the same robust color transform to the full-resolution image.
-    ref_centers, edit_centers, scale = match
-    aligned_lab = cv2.cvtColor(aligned, cv2.COLOR_RGB2LAB).astype(np.float32)
-    offset = ref_centers - edit_centers * scale
-    corrected_lab = aligned_lab * scale.reshape(1, 1, 3) + offset.reshape(1, 1, 3)
-    corrected_lab = np.clip(corrected_lab, 0, 255).astype(np.uint8)
-    corrected = cv2.cvtColor(corrected_lab, cv2.COLOR_LAB2RGB)
-
+    # Color matching is only used to find the edited region. It must not be
+    # painted onto the final image: a global background-derived transform
+    # shifts clothes/fabric colors and creates blotches on the edited subject.
     alpha_work = _make_change_mask(ref_work, corrected_work, structural)
+
     alpha = cv2.resize(alpha_work, (target_w, target_h), interpolation=cv2.INTER_LINEAR)
     alpha = np.clip(alpha, 0.0, 1.0) * valid.astype(np.float32)
 
     base = reference_rgb.astype(np.float32) / 255.0
-    edit = corrected.astype(np.float32) / 255.0
-    repaired_rgb = base * (1.0 - alpha[..., None]) + edit * alpha[..., None]
-    change_mask = alpha
+    # Keep the edited image's own colors in the edit region. Outside it, the
+    # original image is used directly, so background consistency is exact.
+    edit = aligned.astype(np.float32) / 255.0
+    edit = np.where(valid[..., None], edit, base)
 
     if control_mask is not None:
-        # White selects where to apply the repair; black passes through the
-        # geometrically aligned edited image instead of falling back to original.
-        repair_region = np.clip(
+        # "Effect protection zone": white forcibly uses the effect image. It is
+        # UNIONED with the automatic result, so areas outside the painted zone
+        # keep their normal automatic behaviour. White always means effect
+        # image here — there is deliberately no polarity flip.
+        protection = np.clip(
             control_mask.detach().to(device="cpu", dtype=torch.float32).numpy(), 0.0, 1.0
         )
-        if repair_region.shape != (target_h, target_w):
-            repair_region = cv2.resize(
-                repair_region, (target_w, target_h), interpolation=cv2.INTER_LINEAR
+        if protection.shape != (target_h, target_w):
+            protection = cv2.resize(
+                protection, (target_w, target_h), interpolation=cv2.INTER_LINEAR
             )
-        feather_px = max(0, int(mask_feather))
-        if feather_px > 0:
-            repair_region = cv2.GaussianBlur(
-                repair_region,
-                (0, 0),
-                sigmaX=float(feather_px),
-                sigmaY=float(feather_px),
-            )
-        repair_region = np.clip(repair_region, 0.0, 1.0)
 
-        edited_passthrough = aligned.astype(np.float32) / 255.0
-        edited_passthrough = np.where(valid[..., None], edited_passthrough, base)
-        composite_rgb = (
-            edited_passthrough * (1.0 - repair_region[..., None])
-            + repaired_rgb * repair_region[..., None]
-        )
-        change_mask = alpha * repair_region
+        # Feather still applies only to the protection mask. A morphological
+        # core keeps the painted interior at full strength while a Gaussian
+        # halo softens the edge, even at the 80 px default.
+        feather_px = max(0, int(mask_feather))
+        protection = _feather_protection(protection, feather_px)
+
+        # Force effect-image pixels inside the protected zone, including areas
+        # the homography could not cover (use the unaligned effect image there).
+        forced = protection >= 0.5
+        if forced.any():
+            raw_edit = edited.astype(np.float32)
+            if raw_edit.shape[:2] != (target_h, target_w):
+                raw_edit = cv2.resize(
+                    raw_edit, (target_w, target_h), interpolation=cv2.INTER_LINEAR
+                )
+            edit = np.where(
+                forced[..., None] & ~valid[..., None], raw_edit, edit
+            )
+        # Automatic result is the baseline; the protection zone is unioned on top.
+        change_mask = np.maximum(alpha, protection)
+        composite_rgb = base * (1.0 - change_mask[..., None]) + edit * change_mask[..., None]
     else:
-        composite_rgb = repaired_rgb
+        change_mask = alpha
+        composite_rgb = base * (1.0 - alpha[..., None]) + edit * alpha[..., None]
 
     composite_rgb = np.clip(composite_rgb, 0.0, 1.0)
 
@@ -349,12 +414,33 @@ class EditComposite:
     def INPUT_TYPES(cls):
         return {
             "required": {
-                "mask_feather": ("INT", {"default": 0, "min": 0, "max": 256, "step": 1}),
+                "mask_feather": (
+                    "INT",
+                    {
+                        "default": 80, "min": 0, "max": 256, "step": 1,
+                        "tooltip": "遮罩边缘羽化(像素)：对“效果图保护区”边缘做高斯柔化，并用形态学实心核心保证内部满强度，数值约为边缘过渡宽度；默认 80；0=硬边。仅在接入保护区时生效。/ Mask edge feather (px): Gaussian halo on the protection-zone edge with a morphological solid core that keeps the interior opaque; the value is the approximate transition width in pixels. Default 80; 0 = hard edge. Only applies when a protection mask is connected.",
+                    },
+                ),
             },
             "optional": {
-                "edited_image": ("IMAGE",),
-                "original_image": ("IMAGE",),
-                "mask": ("MASK",),
+                "edited_image": (
+                    "IMAGE",
+                    {
+                        "tooltip": "效果图：AI 编辑/换装后的图，作为改动区的内容来源。/ Effect image: the AI-edited image, used as the content source for changed areas.",
+                    },
+                ),
+                "original_image": (
+                    "IMAGE",
+                    {
+                        "tooltip": "原图：作为背景基准；未检测到改动的地方保留原图内容。/ Original image: the background reference; unchanged areas keep this image's content.",
+                    },
+                ),
+                "mask": (
+                    "MASK",
+                    {
+                        "tooltip": "效果图保护区(可选)：白色区域强制使用效果图，并与自动检测结果合并；其余区域继续自动检测。/ Effect protection zone (optional): white areas forcibly use the effect image and are unioned with the automatic change mask.",
+                    },
+                ),
             },
         }
 
@@ -362,10 +448,20 @@ class EditComposite:
     RETURN_NAMES = ("composited_image", "change_mask")
     FUNCTION = "composite_edit"
     CATEGORY = "Time image/图像"
-    DESCRIPTION = "Align an AI edit, preserve unchanged areas, and optionally feather the control mask."
-    SEARCH_ALIASES = ["offset repair", "edit composite", "preserve background", "change mask", "偏移修复", "图像编辑合成", "保留背景"]
+    DESCRIPTION = (
+        "Align an AI edit and keep unchanged areas from the original. An "
+        "effect protection mask forcibly uses the effect image in painted "
+        "white areas and unions with the automatic change mask; untouched "
+        "areas stay automatic. Edge feather uses a Gaussian halo with a "
+        "morphological solid core, applied to the protection mask only "
+        "(default 80 px)."
+    )
+    SEARCH_ALIASES = [
+        "offset repair", "edit composite", "preserve background", "change mask",
+        "effect protection zone", "偏移修复", "图像编辑合成", "保留背景", "效果图保护区",
+    ]
 
-    def composite_edit(self, original_image=None, edited_image=None, mask_feather=0, mask=None):
+    def composite_edit(self, original_image=None, edited_image=None, mask_feather=80, mask=None):
         # Allow this node to remain in a workflow with disconnected image inputs.
         # Pass through whichever image is available; return a 1x1 blank image if
         # both are disconnected so downstream nodes receive valid IMAGE/MASK data.
