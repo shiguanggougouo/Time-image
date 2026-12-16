@@ -15,12 +15,20 @@ const NODE_CLASSES = new Set([
   "PanoramaViewer",
   "CacheCleaner",
   "EditComposite",
+  "EditCompositeV2",
+  "EditCompositeV3",
+  "EditCompositeV4",
   "PlaySound",
   "TimeTextLabel",
   "TimeImageExists",
   "TimeCharStudioImageBatch",
   "TimeImageScale",
   "TimeImageGate",
+  "TimeRandomSeed",
+  "TimeDisplayAny",
+  "TimeImageCompare",
+  "TimeMultiImageCompare",
+  "TimeMultiImageLayout",
 ]);
 
 // Title bar and body colours sampled from the pack's green theme.
@@ -29,6 +37,10 @@ const BODY_COLOR = "#335533";
 
 function isTimeNode(node) {
   const cls = node?.comfyClass || "";
+  // These two are display/annotation nodes that look better in ComfyUI's
+  // native dark theme (like rgthree's Display Any). TimeImageCompare uses the
+  // pack's green node theme; only its image area stays dark for readability.
+  if (cls === "TimeTextLabel" || cls === "TimeDisplayAny") return false;
   // Explicit list plus any future "Time..." node, so newly added nodes are
   // green by default and none are missed.
   return NODE_CLASSES.has(cls) || cls.startsWith("Time");
