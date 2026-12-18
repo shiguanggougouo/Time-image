@@ -14,12 +14,27 @@ import torch.nn.functional as F
 from PIL import Image
 import nodes
 from .edit_composite import EditComposite
+from .edit_composite_v2 import EditCompositeV2
+from .edit_composite_v3 import EditCompositeV3
+from .edit_composite_v4 import EditCompositeV4
 from .play_sound import PlaySound
 from .text_label import TimeTextLabel
 from .image_exists import TimeImageExists
 from .image_batch import TimeCharStudioImageBatch
 from .image_scale import TimeImageScale
 from .image_gate import TimeImageGate
+from .random_seed import TimeRandomSeed
+from .display_any import TimeDisplayAny
+from .image_compare import TimeImageCompare
+from .multi_image_compare import TimeMultiImageCompare
+from .multi_image_layout import TimeMultiImageLayout
+
+# Floating image-gallery UI backend: disk-backed records + thumbnails under
+# ComfyUI's output directory. Importing registers its aiohttp routes.
+try:
+    from . import gallery_routes  # noqa: F401
+except Exception:  # pragma: no cover - gallery UI is optional to the nodes
+    pass
 
 
 _RESAMPLING = {
@@ -302,6 +317,13 @@ class PromptImageResolution:
                 multiple = int(multiple)
                 width = max(multiple, int(math.floor(width / multiple + 0.5)) * multiple)
                 height = max(multiple, int(math.floor(height / multiple + 0.5)) * multiple)
+        # Normalize Windows CRLF/CR to LF before anything else consumes the prompt.
+        # The custom contentEditable editor (web/prompt_image_resolution.js) can
+        # capture \r from a Windows clipboard paste into widget_values; downstream
+        # tokenizers treat "\r\n" and "\n" as different token sequences, which can
+        # change self-correction decisions. This is the authoritative cleanup so
+        # even workflows saved with dirty text are normalized at execution time.
+        prompt = prompt.replace("\r\n", "\n").replace("\r", "\n")
         prompt = re.sub(r"@图(?:像)?\s*(\d+)", r"<Picture \1>", prompt)
         # Outputs keep stable slot positions; unused image outputs are None.
         return (width, height, prompt, *(loaded + [None] * (10 - len(loaded))))
@@ -498,12 +520,20 @@ NODE_CLASS_MAPPINGS = {
     "PanoramaViewer": PanoramaViewer,
     "CacheCleaner": CacheCleaner,
     "EditComposite": EditComposite,
+    "EditCompositeV2": EditCompositeV2,
+    "EditCompositeV3": EditCompositeV3,
+    "EditCompositeV4": EditCompositeV4,
     "PlaySound": PlaySound,
     "TimeTextLabel": TimeTextLabel,
     "TimeImageExists": TimeImageExists,
     "TimeCharStudioImageBatch": TimeCharStudioImageBatch,
     "TimeImageScale": TimeImageScale,
     "TimeImageGate": TimeImageGate,
+    "TimeRandomSeed": TimeRandomSeed,
+    "TimeDisplayAny": TimeDisplayAny,
+    "TimeImageCompare": TimeImageCompare,
+    "TimeMultiImageCompare": TimeMultiImageCompare,
+    "TimeMultiImageLayout": TimeMultiImageLayout,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
@@ -512,12 +542,20 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "PanoramaViewer": "Time・Panorama Viewer",
     "CacheCleaner": "Time・Cache Cleaner",
     "EditComposite": "Time・Offset Repair",
+    "EditCompositeV2": "Time・偏移修复 v2",
+    "EditCompositeV3": "Time・偏移修复 v3",
+    "EditCompositeV4": "Time・偏移修复 v4",
     "PlaySound": "Time・Play Sound",
     "TimeTextLabel": "Time・文字标签",
     "TimeImageExists": "Time・存在布尔",
     "TimeCharStudioImageBatch": "Time・空值安全批量图像",
     "TimeImageScale": "Time・图像缩放",
     "TimeImageGate": "Time・图像传输",
+    "TimeRandomSeed": "Time・随机种",
+    "TimeDisplayAny": "Time・显示任意",
+    "TimeImageCompare": "Time・图像对比",
+    "TimeMultiImageCompare": "Time・多图对比",
+    "TimeMultiImageLayout": "Time・多图排版",
 }
 
 WEB_DIRECTORY = "./web"

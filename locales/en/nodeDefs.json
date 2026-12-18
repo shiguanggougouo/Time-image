@@ -65,16 +65,36 @@
       "custom_height": {
         "name": "Custom height"
       },
-      "image_1": { "name": "Image 1" },
-      "image_2": { "name": "Image 2" },
-      "image_3": { "name": "Image 3" },
-      "image_4": { "name": "Image 4" },
-      "image_5": { "name": "Image 5" },
-      "image_6": { "name": "Image 6" },
-      "image_7": { "name": "Image 7" },
-      "image_8": { "name": "Image 8" },
-      "image_9": { "name": "Image 9" },
-      "image_10": { "name": "Image 10" }
+      "image_1": {
+        "name": "Image 1"
+      },
+      "image_2": {
+        "name": "Image 2"
+      },
+      "image_3": {
+        "name": "Image 3"
+      },
+      "image_4": {
+        "name": "Image 4"
+      },
+      "image_5": {
+        "name": "Image 5"
+      },
+      "image_6": {
+        "name": "Image 6"
+      },
+      "image_7": {
+        "name": "Image 7"
+      },
+      "image_8": {
+        "name": "Image 8"
+      },
+      "image_9": {
+        "name": "Image 9"
+      },
+      "image_10": {
+        "name": "Image 10"
+      }
     },
     "outputs": {
       "0": {
@@ -169,19 +189,90 @@
   },
   "EditComposite": {
     "display_name": "Time・Offset Repair",
-    "description": "Automatically align an AI edit, preserve unchanged areas, and optionally feather the control mask.",
+    "description": "Align the effect image with the original: edit areas keep effect-image colours, the background uses the original. Connect the \"Effect protection zone\" to force white areas to use the effect image (unioned with the automatic result). Texture speckles in automatic detection are suppressed; feather uses a Gaussian halo with a morphological solid core on the protection mask only (default 80 px) and has no effect when disconnected.",
     "inputs": {
       "edited_image": {
-        "name": "Edited image"
+        "name": "Effect image",
+        "tooltip": "Effect image: the AI-edited image, used as the content source for changed areas."
       },
       "original_image": {
-        "name": "Original image"
+        "name": "Original image",
+        "tooltip": "Original image: background reference; unchanged areas keep this image's content."
       },
       "mask_feather": {
-        "name": "Mask feather (px)"
+        "name": "Mask edge feather (px)",
+        "tooltip": "Mask edge feather (px): Gaussian halo on the protection-zone edge with a morphological solid core that keeps the interior opaque; the value is the approximate transition width in pixels. Default 80; no effect when no protection mask is connected. 0 = hard edge."
       },
       "mask": {
-        "name": "Local composite mask"
+        "name": "Effect protection zone",
+        "tooltip": "Effect protection zone (optional): white = force the effect image and union with the automatic change mask."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Composited image"
+      },
+      "1": {
+        "name": "Change mask"
+      }
+    }
+  },
+  "EditCompositeV2": {
+    "display_name": "Time・Offset Repair v2",
+    "description": "Generic edit compositing (Klein-style): two-pass SIFT + optical flow alignment with automatic, softly feathered change detection. Connect the \"Effect protection zone\": white areas forcibly use the effect image and are unioned with the automatic result, while everything else stays automatic. Includes colour matching and Poisson blending; not limited to clothing.",
+    "inputs": {
+      "edited_image": {
+        "name": "Effect image",
+        "tooltip": "Effect image: the AI-edited image, used as the content source for changed areas."
+      },
+      "original_image": {
+        "name": "Original image",
+        "tooltip": "Original image: background reference; unchanged areas keep this image's content."
+      },
+      "delta_e_threshold": {
+        "name": "Diff threshold (-1 auto)",
+        "tooltip": "Diff threshold: -1 = automatic (MAD-based, recommended); higher = more conservative, keeping only stronger differences."
+      },
+      "flow_quality": {
+        "name": "Flow quality",
+        "options": {
+          "medium": "Medium",
+          "fast": "Fast",
+          "ultrafast": "Ultrafast"
+        },
+        "tooltip": "Optical-flow quality: medium = balanced (default); fast/ultrafast are quicker with slightly coarser residual alignment."
+      },
+      "use_occlusion": {
+        "name": "Occlusion check",
+        "tooltip": "Occlusion check: uses bidirectional flow to add occluded areas; more complete but costs an extra flow pass."
+      },
+      "grow_mask_pct": {
+        "name": "Mask grow (%)",
+        "tooltip": "Mask grow (%): positive expands the change region, negative shrinks it; relative to the image diagonal."
+      },
+      "mask_feather_pct": {
+        "name": "Mask feather (%)",
+        "tooltip": "Mask feather (%): edge-softness width as a % of the diagonal. 2.0 gives the softest complete edge; 0 = hard edge."
+      },
+      "fill_holes": {
+        "name": "Fill holes",
+        "tooltip": "Fill holes: patch small interior gaps in the change region (e.g. between thighs) to avoid cut-outs."
+      },
+      "fill_borders": {
+        "name": "Fill borders",
+        "tooltip": "Fill borders: extrapolate the mask into warp-invalid edges to avoid untouched background residue."
+      },
+      "color_match_blend": {
+        "name": "Colour match strength",
+        "tooltip": "Colour-match strength: align the effect image's tone to the original using unchanged background. 1 = full match, 0 = original colours."
+      },
+      "poisson_blend_edges": {
+        "name": "Poisson edge blend",
+        "tooltip": "Poisson edge blend: smoother boundary lighting, nicer edges but slower; off by default."
+      },
+      "mask": {
+        "name": "Effect protection zone",
+        "tooltip": "Effect protection zone (optional): white = force the effect image and union with auto detection; leave empty for fully automatic."
       }
     },
     "outputs": {
@@ -260,6 +351,216 @@
     "outputs": {
       "0": {
         "name": "Image"
+      }
+    }
+  },
+  "TimeRandomSeed": {
+    "display_name": "Time・Random Seed",
+    "description": "Output one reusable seed. Use the generation-control dropdown for fixed/increment/decrement/randomize, or press the button to roll a new seed.",
+    "inputs": {
+      "seed": {
+        "name": "Seed"
+      },
+      "control_after_generate": {
+        "name": "Control"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Seed"
+      }
+    }
+  },
+  "TimeDisplayAny": {
+    "display_name": "Time・Display Any",
+    "description": "Show any connected value as text on the node, handy for debugging wires.",
+    "inputs": {
+      "input": {
+        "name": "Input"
+      }
+    }
+  },
+  "TimeImageCompare": {
+    "display_name": "Time・Image Compare",
+    "description": "Compare two connected images. Classic canvas: drag the slider or view side by side without running. Nodes 2.0 shows a compact notice.",
+    "inputs": {
+      "image_a": {
+        "name": "Image A"
+      },
+      "image_b": {
+        "name": "Image B"
+      }
+    }
+  },
+  "TimeMultiImageLayout": {
+    "display_name": "Time・Multi Image Layout",
+    "description": "Arrange connected images horizontally. Each image has its own caption; choose one shared font, font size, image gap, background colour and alignment (height by default). Image sockets appear as you connect them.",
+    "inputs": {
+      "font": {
+        "name": "Font",
+        "options": {
+          "自动": "Auto",
+          "Arial": "Arial",
+          "微软雅黑": "Microsoft YaHei",
+          "黑体": "SimHei",
+          "宋体": "SimSun",
+          "DejaVuSans": "DejaVuSans"
+        }
+      },
+      "font_size": {
+        "name": "Font size"
+      },
+      "background_color": {
+        "name": "Background colour"
+      },
+      "image_gap": {
+        "name": "Image gap"
+      },
+      "align_mode": {
+        "name": "Alignment",
+        "options": {
+          "高度对齐": "Align height",
+          "宽度对齐": "Align width",
+          "原始尺寸": "Original size"
+        }
+      },
+      "caption_1": {
+        "name": "Caption 1"
+      },
+      "caption_2": {
+        "name": "Caption 2"
+      },
+      "caption_3": {
+        "name": "Caption 3"
+      },
+      "caption_4": {
+        "name": "Caption 4"
+      },
+      "caption_5": {
+        "name": "Caption 5"
+      },
+      "caption_6": {
+        "name": "Caption 6"
+      },
+      "caption_7": {
+        "name": "Caption 7"
+      },
+      "caption_8": {
+        "name": "Caption 8"
+      },
+      "caption_9": {
+        "name": "Caption 9"
+      },
+      "caption_10": {
+        "name": "Caption 10"
+      },
+      "caption_11": {
+        "name": "Caption 11"
+      },
+      "caption_12": {
+        "name": "Caption 12"
+      },
+      "image_1": {
+        "name": "Image 1"
+      },
+      "image_2": {
+        "name": "Image 2"
+      },
+      "image_3": {
+        "name": "Image 3"
+      },
+      "image_4": {
+        "name": "Image 4"
+      },
+      "image_5": {
+        "name": "Image 5"
+      },
+      "image_6": {
+        "name": "Image 6"
+      },
+      "image_7": {
+        "name": "Image 7"
+      },
+      "image_8": {
+        "name": "Image 8"
+      },
+      "image_9": {
+        "name": "Image 9"
+      },
+      "image_10": {
+        "name": "Image 10"
+      },
+      "image_11": {
+        "name": "Image 11"
+      },
+      "image_12": {
+        "name": "Image 12"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Comparison image"
+      }
+    }
+  },
+  "TimeMultiImageCompare": {
+    "display_name": "Time・Multi Image Compare",
+    "description": "Result-only viewer: connect the IMAGE from Time・Multi Image Layout. No extra inputs or widgets; uses ComfyUI's native image preview in both canvases.",
+    "inputs": {
+      "image": {
+        "name": "Comparison image"
+      }
+    }
+  },
+  "EditCompositeV3": {
+    "display_name": "Time・Offset Repair v3",
+    "description": "Fast pixel-shift + colour-shift repair: aligns the edit to the original, uses generated content only where structure really changed, and keeps the original unconditionally wherever structure is unchanged, however large the colour or brightness difference. No mask input; the edit split is automatic and only a feather parameter remains.",
+    "inputs": {
+      "edited_image": {
+        "name": "Effect image",
+        "tooltip": "Effect image: the AI-edited image, used as the content source for genuinely changed areas."
+      },
+      "original_image": {
+        "name": "Original image",
+        "tooltip": "Original image: alignment and repair reference; kept wherever structure is unchanged, including pixel shift, colour shift, or no real edit."
+      },
+      "feather_pct": {
+        "name": "Mask feather (%)",
+        "tooltip": "Mask feather (% of image diagonal): softens edit edges. Default 2.0 is the natural sweet spot; 0 = hard edge."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Composited image"
+      },
+      "1": {
+        "name": "Change mask"
+      }
+    }
+  },
+  "EditCompositeV4": {
+    "display_name": "Time・Offset Repair v4",
+    "description": "Automatically aligns the edit, uses generated content only where structure changed, and restores original pixels where only colour drifted.",
+    "inputs": {
+      "feather_pct": {
+        "name": "Edge feather",
+        "tooltip": "Softens boundaries around detected edits. Default 0.75 preserves garment and fine detail edges; 0 disables feathering."
+      },
+      "edited_image": {
+        "name": "Edited image",
+        "tooltip": "AI-edited result."
+      },
+      "original_image": {
+        "name": "Original image",
+        "tooltip": "Reference for alignment and colour restoration."
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Composited image"
+      },
+      "1": {
+        "name": "Change mask"
       }
     }
   }

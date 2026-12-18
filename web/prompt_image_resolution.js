@@ -110,7 +110,7 @@ app.registerExtension({
     const imageSettings = document.createElement("div");
     imageSettings.style.cssText = "display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:7px;padding:9px;background:#191a1c;border:1px solid #303236;border-radius:8px;box-sizing:border-box";
     const maxEdgeChoices = document.createElement("div");
-    maxEdgeChoices.style.cssText = "flex:1 1 100%;min-width:170px";
+    maxEdgeChoices.style.cssText = "flex:1 1 100%;min-width:0;max-width:150px";
     const strip = document.createElement("div");
     // In the empty state the add tile is 62px tall; image tiles grow naturally
     // to include their footer, so a larger fixed minimum only creates dead space.
@@ -386,7 +386,11 @@ app.registerExtension({
         const value = [...node.childNodes].map(walk).join("");
         return ["DIV", "P"].includes(node.tagName) ? `${value}\n` : value;
       };
-      return [...promptEditor.childNodes].map(walk).join("").replace(/\n$/, "");
+      const text = [...promptEditor.childNodes].map(walk).join("");
+      // Normalize Windows CRLF/CR to LF. A custom contentEditable editor bypasses
+      // the native textarea's implicit newline normalization, so pasting from a
+      // Windows clipboard can silently embed \r into the serialized workflow.
+      return text.replace(/\r\n?/g, "\n").replace(/\n$/, "");
     }
     function syncPrompt() {
       prompt.value = promptText();
@@ -723,50 +727,56 @@ app.registerExtension({
         const item = items[index];
         const controlled = external.has(index);
         const tile = document.createElement("div");
-        tile.style.cssText = "position:relative;width:78px;flex:0 0 78px;text-align:center";
+        tile.style.cssText = "width:78px;flex:0 0 78px;text-align:center";
         if (item) {
+          // Thumbnail wrapper is exactly the image size so the × sits INSIDE
+          // the image frame and every row below shares the same 62px column.
+          const thumb = document.createElement("div");
+          thumb.style.cssText = "position:relative;width:62px;height:62px;margin:0 auto";
           const img = document.createElement("img"); img.src = imageURL(item.name); img.title = t("previewImage");
           img.draggable = false;
           img.onload = updateMP;
-          img.style.cssText = `width:62px;height:62px;object-fit:cover;border:1px solid ${controlled ? "#f0b429" : item.enabled ? "#08b88a" : "#45474b"};border-radius:7px;cursor:zoom-in;background:#333;${controlled || item.enabled ? "" : "filter:grayscale(1);opacity:.45"}`;
+          img.style.cssText = `display:block;width:62px;height:62px;object-fit:cover;border:1px solid ${controlled ? "#f0b429" : item.enabled ? "#08b88a" : "#45474b"};border-radius:7px;cursor:zoom-in;background:#333;box-sizing:border-box;${controlled || item.enabled ? "" : "filter:grayscale(1);opacity:.45"}`;
           bindReplacementDrop(img, index);
           img.onclick = () => { previewImage.src = imageURL(item.name); preview.style.display = "flex"; };
-          const footer = document.createElement("div"); footer.style.cssText = "display:flex;align-items:center;justify-content:center;gap:4px;margin-top:3px;white-space:nowrap";
+          const footer = document.createElement("div"); footer.style.cssText = "display:flex;align-items:center;justify-content:center;gap:3px;width:62px;max-width:62px;margin:3px auto 0;box-sizing:border-box;overflow:hidden;white-space:nowrap";
           const enable = document.createElement("input"); enable.type = "checkbox"; enable.checked = item.enabled !== false; enable.title = t("enableImage"); enable.style.cssText = "margin:0;flex:0 0 auto";
           enable.style.accentColor = "#08b88a";
           enable.onchange = () => { const next = read(); next[index].enabled = enable.checked; write(next); };
           const replace = document.createElement("button"); replace.type = "button";
+          const buttonBase = "flex:0 1 auto;min-width:0;max-width:46px;padding:2px 2px;border-radius:4px;font-size:9px;line-height:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
           if (controlled) {
             replace.textContent = t("externalInput"); replace.title = t("externalInput");
-            replace.style.cssText = "flex:0 0 auto;padding:2px 3px;border:1px solid #f0b429;border-radius:4px;background:#2a2418;color:#ffd36e;font-size:9px;line-height:13px;cursor:default;font-weight:700";
+            replace.style.cssText = `${buttonBase};border:1px solid #f0b429;background:#2a2418;color:#ffd36e;cursor:default;font-weight:700`;
           } else {
             replace.textContent = t("replaceImage", { n: index + 1 }); replace.title = t("replaceImage", { n: index + 1 });
-            replace.style.cssText = "flex:0 0 auto;padding:2px 3px;border:1px solid #087c62;border-radius:4px;background:#12382e;color:#29d6a5;font-size:9px;line-height:13px;cursor:pointer";
+            replace.style.cssText = `${buttonBase};border:1px solid #087c62;background:#12382e;color:#29d6a5;cursor:pointer`;
             replace.onmouseenter = () => { replace.style.background = "#18513f"; replace.style.borderColor = "#08b88a"; };
             replace.onmouseleave = () => { replace.style.background = "#12382e"; replace.style.borderColor = "#087c62"; };
             replace.onclick = () => { replaceIndex = index; picker.multiple = false; picker.click(); };
           }
           const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "×"; remove.title = t("deleteImage");
-          remove.style.cssText = "position:absolute;right:3px;top:3px;width:18px;height:18px;padding:0;border:0;border-radius:50%;background:#111c;color:#fff;font-size:14px;line-height:18px;cursor:pointer";
+          remove.style.cssText = "position:absolute;right:4px;top:4px;width:18px;height:18px;padding:0;border:0;border-radius:50%;background:#111c;color:#fff;font-size:14px;line-height:18px;cursor:pointer";
           remove.onclick = () => write(read().filter((_, i) => i !== index));
-          footer.append(enable, replace); tile.append(img, remove, footer);
+          thumb.append(img, remove);
+          footer.append(enable, replace); tile.append(thumb, footer);
         } else if (controlled) {
           const box = document.createElement("div");
           box.textContent = t("externalInput");
-          box.style.cssText = "width:62px;height:62px;display:flex;align-items:center;justify-content:center;padding:4px;box-sizing:border-box;border:2px solid #f0b429;border-radius:7px;background:#2a2418;color:#ffd36e;font-size:9px;line-height:1.25;font-weight:700;cursor:default";
+          box.style.cssText = "width:62px;height:62px;margin:0 auto;display:flex;align-items:center;justify-content:center;padding:4px;box-sizing:border-box;border:2px solid #f0b429;border-radius:7px;background:#2a2418;color:#ffd36e;font-size:9px;line-height:1.25;font-weight:700;cursor:default";
           const caption = document.createElement("div"); caption.textContent = t("imageSlot", { n: index + 1 });
-          caption.style.cssText = "margin-top:3px;color:#ffd36e;font-size:9px;white-space:nowrap";
+          caption.style.cssText = "width:62px;margin:3px auto 0;color:#ffd36e;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
           tile.append(box, caption);
         } else if (index === items.length) {
           const plus = document.createElement("button"); plus.textContent = "+"; plus.title = t("addImage");
-          plus.style.cssText = "width:62px;height:62px;flex:0 0 62px;border:1px dashed #62656b;border-radius:7px;background:#191a1c;color:#b7bbc2;font-size:22px;cursor:pointer";
+          plus.style.cssText = "display:block;width:62px;height:62px;margin:0 auto;border:1px dashed #62656b;border-radius:7px;background:#191a1c;color:#b7bbc2;font-size:22px;cursor:pointer;box-sizing:border-box";
           plus.onmouseenter = () => { plus.style.color = "#08b88a"; plus.style.borderColor = "#08b88a"; };
           plus.onmouseleave = () => { plus.style.color = "#b7bbc2"; plus.style.borderColor = "#62656b"; };
           plus.onclick = () => { replaceIndex = null; picker.multiple = true; picker.click(); }; tile.append(plus);
         } else {
           const empty = document.createElement("div");
           empty.textContent = t("imageSlot", { n: index + 1 });
-          empty.style.cssText = "width:62px;height:62px;display:flex;align-items:center;justify-content:center;padding:4px;box-sizing:border-box;border:1px dashed #45474b;border-radius:7px;background:#191a1c;color:#6b6f76;font-size:9px;line-height:1.25";
+          empty.style.cssText = "width:62px;height:62px;margin:0 auto;display:flex;align-items:center;justify-content:center;padding:4px;box-sizing:border-box;border:1px dashed #45474b;border-radius:7px;background:#191a1c;color:#6b6f76;font-size:9px;line-height:1.25";
           tile.append(empty);
         }
         strip.append(tile);
@@ -855,7 +865,9 @@ app.registerExtension({
     });
     selectFor("image_snap_multiple", "imageSnapMultiple", imageSettings);
     selectFor("image_max_edge", "imageMaxEdge", maxEdgeChoices);
-    maxEdgeChoices.style.cssText = "flex:1;min-width:170px";
+    // Keep this combo narrower so the neighbouring "align multiple" select on
+    // its left has room to show its value instead of collapsing to a colon.
+    maxEdgeChoices.style.cssText = "flex:1 1 0;min-width:0;max-width:150px";
     maxEdgeChoices.style.display = controls.limit_image_max_edge?.value ? "flex" : "none";
     imageSettings.append(maxEdgeChoices);
     imageSection.append(imageSettings, picker);
@@ -904,6 +916,20 @@ app.registerExtension({
     root.ondragover = (event) => { event.preventDefault(); root.style.outline = "1px solid #08b88a"; };
     root.ondragleave = () => { root.style.outline = ""; };
     root.ondrop = async (event) => { event.preventDefault(); root.style.outline = ""; if (controls.enable_images?.value) try { await addFiles(event.dataTransfer.files); } catch (error) { console.error(error); } };
+    // Last height produced by a REAL content change (add/remove image, toggle,
+    // load workflow). Used only to reject the transient inflated reading that
+    // occurs while a hidden workflow tab is being re-attached during a switch:
+    // that reading briefly stretches the node, then snaps back = visible flash.
+    let settledHeight = 0;
+    // A node panned out of the viewport gets its DOM widget detached/hidden.
+    // Any height sampled in that state is fake (0 or an allocated placeholder)
+    // and must never be written into the settled height.
+    function rootIsLive() {
+      if (!root?.isConnected) return false;
+      if (root.offsetParent === null) return false;
+      const rect = root.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    }
     function measuredRootHeight() {
       const childrenHeight = [...root.children].reduce((total, element) => {
         if (element === promptStyle || getComputedStyle(element).display === "none") return total;
@@ -917,7 +943,36 @@ app.registerExtension({
         .reduce((total, key) => total + (parseFloat(rootStyle[key]) || 0), 0);
       // Measure only content children. root.scrollHeight includes the allocated
       // DOM-widget height on some ComfyUI frontends and creates a growth loop.
-      return Math.ceil(childrenHeight + verticalFrame + 4);
+      const measured = Math.ceil(childrenHeight + verticalFrame + 4);
+      // While the tab is hidden the widget is detached and offsetHeight reads 0.
+      // Report the last real height instead of collapsing the node.
+      if (measured <= 0) return settledHeight || measured;
+      // Panning the node off-canvas detaches this widget. Never learn a height
+      // from a detached/zero-width element - that was the source of the big
+      // empty green area after panning back.
+      if (!rootIsLive()) return settledHeight || measured;
+      // A sharp, unexplained jump while nothing changed is the tab-switch
+      // reflow spike — keep the last real height so the node never stretches.
+      // Legit content changes call markHeightSettled() first, so they are never
+      // mistaken for a spike and the frame always fits its content.
+      if (settledHeight > 0 && measured > settledHeight + 40) return settledHeight;
+      // Accept this reading as the new stable value (covers first mount, where
+      // the widget wasn't attached yet when resizeToFit first ran).
+      settledHeight = measured;
+      return measured;
+    }
+    function markHeightSettled() {
+      const childrenHeight = [...root.children].reduce((total, element) => {
+        if (element === promptStyle || getComputedStyle(element).display === "none") return total;
+        const style = getComputedStyle(element);
+        return total + element.offsetHeight + (parseFloat(style.marginTop) || 0) + (parseFloat(style.marginBottom) || 0);
+      }, 0);
+      const rootStyle = getComputedStyle(root);
+      const verticalFrame = ["paddingTop", "paddingBottom", "borderTopWidth", "borderBottomWidth"]
+        .reduce((total, key) => total + (parseFloat(rootStyle[key]) || 0), 0);
+      const measured = Math.ceil(childrenHeight + verticalFrame + 4);
+      // Never overwrite the settled height with a detached/zero reading.
+      if (measured > 0 && rootIsLive()) settledHeight = measured;
     }
     node.addDOMWidget("image_strip", "div", root, {
       serialize: false,
@@ -942,6 +997,10 @@ app.registerExtension({
     let manualHeight = 0;
     function resizeToFit() {
       if (userResizing) return;
+      // Every real content change reaches resizeToFit. Record the accurate
+      // height NOW (DOM is stable here) so measuredRootHeight can tell a legit
+      // growth apart from a tab-switch reflow spike.
+      markHeightSettled();
       const [minWidth, minHeight] = node.computeSize();
       const width = Math.max(minWidth, Number(node._timeManualWidth) || 0);
       const height = Math.max(minHeight, manualHeight);
@@ -1025,6 +1084,20 @@ app.registerExtension({
       app.graph.setDirtyCanvas(true, true);
       return result;
     };
+    // When the node is panned off-screen ComfyUI detaches this DOM widget.
+    // Re-measure once it becomes visible again so the node frame is rebuilt
+    // from the real content instead of the detached placeholder height.
+    if (typeof IntersectionObserver !== "undefined" && root) {
+      const visibilityObserver = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        setTimeout(() => {
+          if (!rootIsLive()) return;
+          markHeightSettled();
+          resizeToFit();
+        }, 0);
+      });
+      visibilityObserver.observe(root);
+    }
     render(); updateResolutionMode(); syncImageInputs(); syncPorts(); resizeToFit();
   },
 });

@@ -65,16 +65,36 @@
       "custom_height": {
         "name": "自定义高度"
       },
-      "image_1": { "name": "图像 1" },
-      "image_2": { "name": "图像 2" },
-      "image_3": { "name": "图像 3" },
-      "image_4": { "name": "图像 4" },
-      "image_5": { "name": "图像 5" },
-      "image_6": { "name": "图像 6" },
-      "image_7": { "name": "图像 7" },
-      "image_8": { "name": "图像 8" },
-      "image_9": { "name": "图像 9" },
-      "image_10": { "name": "图像 10" }
+      "image_1": {
+        "name": "图像 1"
+      },
+      "image_2": {
+        "name": "图像 2"
+      },
+      "image_3": {
+        "name": "图像 3"
+      },
+      "image_4": {
+        "name": "图像 4"
+      },
+      "image_5": {
+        "name": "图像 5"
+      },
+      "image_6": {
+        "name": "图像 6"
+      },
+      "image_7": {
+        "name": "图像 7"
+      },
+      "image_8": {
+        "name": "图像 8"
+      },
+      "image_9": {
+        "name": "图像 9"
+      },
+      "image_10": {
+        "name": "图像 10"
+      }
     },
     "outputs": {
       "0": {
@@ -169,19 +189,90 @@
   },
   "EditComposite": {
     "display_name": "Time・偏移修复",
-    "description": "自动对齐 AI 编辑图与原图，只合成改动区域并保留原图背景；可设置遮罩羽化。",
+    "description": "自动对齐效果图与原图：改动区保留效果图原色、背景使用原图；可接“效果图保护区”强制白色区域用效果图并与自动结果合并，其余区域自动检测。自动检测已抑制纹理斑点；羽化只作用于保护区遮罩边缘（高斯光晕 + 形态学实心核心，默认 80 像素），不接保护区时无效。",
     "inputs": {
       "edited_image": {
-        "name": "编辑后图像"
+        "name": "效果图",
+        "tooltip": "效果图：AI 编辑后的图，改动区用它做内容来源。"
       },
       "original_image": {
-        "name": "原图"
+        "name": "原图",
+        "tooltip": "原图：背景基准，未改动区域保留原图。"
       },
       "mask_feather": {
-        "name": "遮罩羽化（像素）"
+        "name": "遮罩边缘羽化（像素）",
+        "tooltip": "遮罩边缘羽化(像素)：对“效果图保护区”边缘做高斯柔化，并用形态学实心核心保证内部满强度，数值约为过渡宽度；默认 80；不接保护区时无效；0=硬边。"
       },
       "mask": {
-        "name": "局部合成遮罩"
+        "name": "效果图保护区",
+        "tooltip": "效果图保护区(可选)：白色=强制用效果图并与自动检测合并；其余区域自动判断。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "合成图像"
+      },
+      "1": {
+        "name": "改动遮罩"
+      }
+    }
+  },
+  "EditCompositeV2": {
+    "display_name": "Time・偏移修复 v2",
+    "description": "通用版编辑合成（参考 Klein Edit Composite）：两阶段 SIFT + 光流消除偏移，自动检测变化区域并柔和羽化。可接\"效果图保护区\"：白色区域强制使用效果图并与自动结果合并，其余区域继续自动检测；另有颜色匹配、泊松融合等参数，不限于换衣服。",
+    "inputs": {
+      "edited_image": {
+        "name": "效果图",
+        "tooltip": "效果图：AI 编辑后的图，改动区用它做内容来源。"
+      },
+      "original_image": {
+        "name": "原图",
+        "tooltip": "原图：背景基准，未改动区域保留原图。"
+      },
+      "delta_e_threshold": {
+        "name": "差异阈值（-1自动）",
+        "tooltip": "差异阈值：-1=自动(按背景统计自适应，推荐)；越大越保守，只保留更明显的差异。"
+      },
+      "flow_quality": {
+        "name": "光流质量",
+        "options": {
+          "medium": "中",
+          "fast": "快",
+          "ultrafast": "极快"
+        },
+        "tooltip": "光流质量：medium=均衡(默认)；fast/ultrafast=更快，残余偏移修正略粗。"
+      },
+      "use_occlusion": {
+        "name": "遮挡检测",
+        "tooltip": "遮挡检测：双向光流补遮挡区，更完整但多一次光流计算；默认关。"
+      },
+      "grow_mask_pct": {
+        "name": "遮罩扩张（%）",
+        "tooltip": "遮罩扩张(%)：正值扩大改动区、负值收缩；按图像对角线百分比计。"
+      },
+      "mask_feather_pct": {
+        "name": "遮罩羽化（%）",
+        "tooltip": "遮罩羽化(%)：边缘柔化宽度(对角线百分比)。实测2.0最柔和完整；0=硬边。"
+      },
+      "fill_holes": {
+        "name": "填充内部空洞",
+        "tooltip": "填充内部空洞：补上改动区内的小洞(如大腿缝隙)，避免效果图缺口。"
+      },
+      "fill_borders": {
+        "name": "修复对齐边界",
+        "tooltip": "修复对齐边界：把遮罩延伸到对齐无效的图像边缘，避免边缘残留原图。"
+      },
+      "color_match_blend": {
+        "name": "颜色匹配强度",
+        "tooltip": "颜色匹配强度：用未改动背景把效果图色调对齐原图。1=完全匹配，0=保留原色。"
+      },
+      "poisson_blend_edges": {
+        "name": "泊松边缘融合",
+        "tooltip": "泊松边缘融合：让边界光照更连续，边缘更自然但更耗时；默认关。"
+      },
+      "mask": {
+        "name": "效果图保护区",
+        "tooltip": "效果图保护区(可选)：白色=强制用效果图并与自动检测合并；不接则全自动。"
       }
     },
     "outputs": {
@@ -260,6 +351,216 @@
     "outputs": {
       "0": {
         "name": "图像"
+      }
+    }
+  },
+  "TimeRandomSeed": {
+    "display_name": "Time・随机种",
+    "description": "输出一个可复用的随机种子。用「生成控制」下拉选择固定/递增/递减/随机，或点按钮立即摇一个新种子。",
+    "inputs": {
+      "seed": {
+        "name": "随机种子"
+      },
+      "control_after_generate": {
+        "name": "生成控制"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "随机种"
+      }
+    }
+  },
+  "TimeDisplayAny": {
+    "display_name": "Time・显示任意",
+    "description": "把接入的任意类型数据显示为节点上的文字，方便调试连线。",
+    "inputs": {
+      "input": {
+        "name": "输入"
+      }
+    }
+  },
+  "TimeImageCompare": {
+    "display_name": "Time・图像对比",
+    "description": "在节点上对比两张图像：经典画布可拖动分割线或并排显示，连接后无需运行；Nodes 2.0 下显示简版提示。",
+    "inputs": {
+      "image_a": {
+        "name": "图像 A"
+      },
+      "image_b": {
+        "name": "图像 B"
+      }
+    }
+  },
+  "TimeMultiImageLayout": {
+    "display_name": "Time・多图排版",
+    "description": "把已连接图像横向排列。每张图有独立说明文字；可统一设置字体、字号、图像间距、背景颜色和图片对齐方式（默认高度对齐）。图像接口会在连接后逐个出现。",
+    "inputs": {
+      "font": {
+        "name": "文字字体",
+        "options": {
+          "自动": "自动",
+          "Arial": "Arial",
+          "微软雅黑": "微软雅黑",
+          "黑体": "黑体",
+          "宋体": "宋体",
+          "DejaVuSans": "DejaVuSans"
+        }
+      },
+      "font_size": {
+        "name": "文字大小"
+      },
+      "background_color": {
+        "name": "背景颜色"
+      },
+      "image_gap": {
+        "name": "图像间距"
+      },
+      "align_mode": {
+        "name": "对齐方式",
+        "options": {
+          "高度对齐": "高度对齐",
+          "宽度对齐": "宽度对齐",
+          "原始尺寸": "原始尺寸"
+        }
+      },
+      "caption_1": {
+        "name": "说明文字 1"
+      },
+      "caption_2": {
+        "name": "说明文字 2"
+      },
+      "caption_3": {
+        "name": "说明文字 3"
+      },
+      "caption_4": {
+        "name": "说明文字 4"
+      },
+      "caption_5": {
+        "name": "说明文字 5"
+      },
+      "caption_6": {
+        "name": "说明文字 6"
+      },
+      "caption_7": {
+        "name": "说明文字 7"
+      },
+      "caption_8": {
+        "name": "说明文字 8"
+      },
+      "caption_9": {
+        "name": "说明文字 9"
+      },
+      "caption_10": {
+        "name": "说明文字 10"
+      },
+      "caption_11": {
+        "name": "说明文字 11"
+      },
+      "caption_12": {
+        "name": "说明文字 12"
+      },
+      "image_1": {
+        "name": "图像 1"
+      },
+      "image_2": {
+        "name": "图像 2"
+      },
+      "image_3": {
+        "name": "图像 3"
+      },
+      "image_4": {
+        "name": "图像 4"
+      },
+      "image_5": {
+        "name": "图像 5"
+      },
+      "image_6": {
+        "name": "图像 6"
+      },
+      "image_7": {
+        "name": "图像 7"
+      },
+      "image_8": {
+        "name": "图像 8"
+      },
+      "image_9": {
+        "name": "图像 9"
+      },
+      "image_10": {
+        "name": "图像 10"
+      },
+      "image_11": {
+        "name": "图像 11"
+      },
+      "image_12": {
+        "name": "图像 12"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "横向对比图"
+      }
+    }
+  },
+  "TimeMultiImageCompare": {
+    "display_name": "Time・多图对比",
+    "description": "只显示结果：把 Time・多图排版 输出的 IMAGE 接进来即可。没有多余参数和图像输入，经典画布与 Nodes 2.0 都使用 ComfyUI 原生图像预览。",
+    "inputs": {
+      "image": {
+        "name": "对比图"
+      }
+    }
+  },
+  "EditCompositeV3": {
+    "display_name": "Time・偏移修复 v3",
+    "description": "快速修复像素偏移与颜色偏移：把效果图对齐到原图，仅在结构真正改变的地方使用效果图内容；结构没变的地方一律保留原图，亮度/颜色差异再大也无条件修复。无遮罩输入，只有一个羽化参数，内容变化自动判定。",
+    "inputs": {
+      "edited_image": {
+        "name": "效果图",
+        "tooltip": "效果图：AI 编辑/换装后的图，作为真实改动区的内容来源。"
+      },
+      "original_image": {
+        "name": "原图",
+        "tooltip": "原图：对齐与修复基准；结构未变、像素偏移、颜色偏移、未改动区都保留原图。"
+      },
+      "feather_pct": {
+        "name": "边缘羽化（%）",
+        "tooltip": "边缘羽化(%)：按图像对角线百分比柔化编辑区边缘。默认2.0最自然；0=硬边。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "合成图像"
+      },
+      "1": {
+        "name": "变化遮罩"
+      }
+    }
+  },
+  "EditCompositeV4": {
+    "display_name": "Time・偏移修复 v4",
+    "description": "自动修复像素偏移与颜色偏移：对齐效果图后，仅在结构确实改变的区域使用效果图；颜色发生变化但结构未变的区域自动保留原图颜色。",
+    "inputs": {
+      "feather_pct": {
+        "name": "边缘羽化",
+        "tooltip": "编辑区域边缘柔化程度。默认 0.75，尽量保留衣物和细节边缘；0 为硬边，数值越大过渡越宽。"
+      },
+      "edited_image": {
+        "name": "效果图",
+        "tooltip": "AI 编辑后的效果图。"
+      },
+      "original_image": {
+        "name": "原图",
+        "tooltip": "用于对齐并恢复颜色的基准图像。"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "合成图像"
+      },
+      "1": {
+        "name": "变化遮罩"
       }
     }
   }

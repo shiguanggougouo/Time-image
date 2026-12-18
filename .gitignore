@@ -17,3 +17,5 @@ Thumbs.db
 
 # Local rollback copies; never publish or commit.
 *.bak*
+# Removed node kept locally as a rollback source; must not ship.
+*.removed-*.*js
