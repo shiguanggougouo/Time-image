@@ -15,14 +15,17 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 | 7 | **Time・Cache Cleaner**（中文界面：Time・缓存清理器） | 在工作流完成后，按开关清理模型或节点执行缓存。 |
 | 8 | **Time・Offset Repair**（中文界面：Time・偏移修复） | 自动对齐效果图与原图，编辑区域保留效果图原色、背景用原图；可接「效果图保护区」强制白色区域使用效果图，其余区域自动检测。 |
 | 9 | **Time・Offset Repair v2**（中文界面：Time・偏移修复 v2） | 参考 Klein Edit Composite 的通用编辑合成：两阶段配准 + 光流、局部自适应变化检测，「效果图保护区」强制白色区域使用效果图并与自动结果合并；另有背景颜色匹配与泊松融合，不限于换衣服。 |
-| 10 | **偏移修复 v3**（Offset Repair v3） | 专注修复像素偏移与颜色偏移：SIFT 对齐 + 结构差异 + LAB 颜色匹配，颜色漂移区保留原图颜色、真实改动用效果图。无遮罩输入、仅三个参数、速度最快。 |
-| 11 | **Time・Play Sound**（中文界面：Time・播放声音） | 工作流运行到此节点时，在浏览器播放短提示音，并可调节音量。 |
-| 12 | **Time・随机种** | 输出一个可复用的随机种子。用「生成控制」下拉设置固定 / 递增 / 递减 / 随机，或点 `🎲 Manual Random Seed` 按钮立即摇一个新种子。 |
-| 13 | **Time・显示任意** | 把接入的任意类型数据显示为节点上的文字，方便调试连线。 |
-| 14 | **Time・图像对比** | 连接两张图像即对比，可拖动分割线或并排显示；经典画布连接后无需运行工作流，Nodes 2.0 下显示简版提示。 |
-| 15 | **Time・多图排版** | 图像横向排列，默认高度对齐，也可选宽度对齐或原始尺寸；接口逐个出现，每张图独立说明文字，统一字体/字号/背景色/图像间距。 |
-| 16 | **Time・多图对比** | 只看结果：接收多图排版输出的 IMAGE，用 ComfyUI 原生预览显示，不堆叠输入和参数。 |
-| 17 | **Time・空值安全批量图像**（节点类型 `TimeCharStudioImageBatch`，原属 Time・角色工坊包；旧工作流需重新加载此节点） | 合并最多六路图像输入，自动跳过未连接或为空的通道；全部为空时输出空值。可用于合并角色工坊的六路输出。 |
+| 10 | **Time・偏移修复 v3** | 专注修复像素偏移与颜色偏移：SIFT 对齐 + 结构差异 + LAB 颜色匹配，颜色漂移区保留原图颜色、真实改动用效果图。无遮罩输入、仅一个参数、速度最快。 |
+| 11 | **Time・偏移修复 v4** | 有界全局对齐 + 结构差异检测 + 颜色漂移抑制 + 向内羽化：未变区域保留原图像素，只在结构确实改变处合成效果图。无遮罩输入、仅一个羽化参数。 |
+| 12 | **Time・Play Sound**（中文界面：Time・播放声音） | 工作流运行到此节点时，在浏览器播放短提示音，并可调节音量。 |
+| 13 | **Time・随机种** | 输出一个可复用的随机种子。用「生成控制」下拉设置固定 / 递增 / 递减 / 随机，或点 `🎲 Manual Random Seed` 按钮立即摇一个新种子。 |
+| 14 | **Time・显示任意** | 把接入的任意类型数据显示为节点上的文字，方便调试连线。 |
+| 15 | **Time・图像对比** | 连接两张图像即对比，可拖动分割线或并排显示；经典画布连接后无需运行工作流，Nodes 2.0 下显示简版提示。 |
+| 16 | **Time・多图排版** | 图像横向排列，默认高度对齐，也可选宽度对齐或原始尺寸；接口逐个出现，每张图独立说明文字，统一字体/字号/背景色/图像间距。 |
+| 17 | **Time・多图对比** | 只看结果：接收多图排版输出的 IMAGE，用 ComfyUI 原生预览显示，不堆叠输入和参数。 |
+| 18 | **Time・图像缩放** | 按图片自身宽高比缩放图像与可选遮罩：按最短边 / 最长边像素或百万像素定尺寸，可对齐倍数；空输入保持为空。 |
+| 19 | **Time・图像传输** | IMAGE / MASK 透传；图像为空时输出一张极小的空白图，让下游节点照常运行、工作流不中断。 |
+| 20 | **Time・空值安全批量图像**（节点类型 `TimeCharStudioImageBatch`，原属 Time・角色工坊包；旧工作流需重新加载此节点） | 合并最多六路图像输入，自动跳过未连接或为空的通道；全部为空时输出空值。可用于合并角色工坊的六路输出。 |
 
 这些节点不需要下载模型或模型权重。图像合成器使用 OpenCV；当前 ComfyUI 环境已提供，无需另行安装。如果移植到没有 OpenCV 的环境，需要在该 ComfyUI 的 Python 环境安装 `opencv-python`。
 
@@ -96,6 +99,8 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 - **备注**：可就地添加，`＋ 添加备注` 为占位提示。
 - 所有时长统一 `M:SS s` 格式（15 秒显示为 `0:15 s`）。
 
+![完整历史记录：卡片头部一排显示分辨率 / 总时长 / 采样器耗时 / 图像名 / 备注，缩略图左上改名收藏、右上删除](docs/gallery-history-info.png)
+
 **缩略图网格**：卡片下方是该次生成的图/视频缩略图。视频带 `▶ 视频` 角标，缩略图由后端自动抽取视频中部画面生成（早期空白的会自动补抽帧）。每张缩略图**左上角**是 `✎`（改名/备注）和红心（收藏），**右上角**是 `✕`（删除单张，立即生效，不影响同组其他图）。鼠标移到某张缩略图上，卡片头部就切换显示它的信息并高亮该图；**默认激活最后一张**。无法生成预览的无效条目（如误记进来的 `.safetensors`）会自动隐藏，不留空格。
 
 **放大查看**：点缩略图进入灯箱，滚轮以光标为中心缩放、按住拖动平移、双击复位适应窗口，底部显示缩放比例；点图片外空白或 `Esc` 关闭。底部有一行完整信息（总时长、各采样器耗时、时间、图像名、视频带 `[视频]`、分辨率）和操作按钮（见功能三、四）。灯箱左右两侧有上一张 / 下一张按钮，也可用 `←` `→` 翻看当前筛选下的所有图像与视频；视频可直接在灯箱里播放（带控制条）。
@@ -107,6 +112,8 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 ### 功能二：素材分类整理
 
 **文件夹**：窗口左侧列出「全部 / ♥ 收藏 / 默认 / 自定义文件夹」，每项右侧数字为该分类的组数。点左下角「+ 新建文件夹」输入名字即可新建；在卡片头部右侧的「移动到」下拉框里把记录归入某文件夹（新生成的图归入当前选中的文件夹，默认「默认」）。删除文件夹不会删除图像，其中的记录会移回「默认」。点「全部」查看所有记录。
+
+![素材分类整理：左侧文件夹列表（全部 / 收藏 / 默认 / 自定义）与底部的「存储路径」「应用路径 / 恢复默认」](docs/gallery-folders-storage.png)
 
 **收藏**：点缩略图左上角的红心收藏 / 取消（红色实心 ♥ 为已收藏，空心 ♡ 为未收藏），「♥ 收藏」单独显示所有收藏图，状态写磁盘、跨重启保留。
 
@@ -120,6 +127,8 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 
 放大一张图（或视频）时，底部先是一行信息——总时长、各采样器耗时（如 `KSamplerSelect 0:00 s, SelfLiftAvatarH3Sampler 2:34 s`）、时间、图像名（视频带 `[视频]`）、分辨率——再是下面几个按钮：
 
+![素材的使用：灯箱底部一行信息，以及设为 A / 设为 B / A-B 对比 / 备注改名 / 发送到画布 / 打开工作流按钮](docs/gallery-viewer-actions.png)
+
 - **备注 / 改名**：点缩略图左上角的 `✎`，或灯箱底部的「备注 / 改名」打开编辑框，设置**显示名称**和**备注**；也可直接改卡片头部的信息行。设置后各处**只显示新名称、不再显示原始文件名**（缩略图标签、卡片头、放大视图、对比标签一致）；写磁盘、跨重启保留，名字留空即恢复原文件名。只改显示文字，不影响原文件和归档副本。
 - **发送到画布（橙按钮）**：把这张图（视频用其缩略帧）复制到 ComfyUI 的 input 目录，并**新建一个「加载图像 / LoadImage」节点**指向它、自动选中。只新增节点，**不改动也不连接现有工作流**，K 采样等连接仍需你手动接。**成功不弹窗**：按钮就地变绿显示「已发送 ✓」约 1.8 秒后恢复，不打断你继续看图；失败才变红并显示原因。
 - **打开工作流（青蓝按钮）**：点击后**直接打开生成这张图的原始工作流**。ComfyUI 生成图片时会把完整工作流嵌进 PNG/WebP 元数据，本功能读取这份内嵌信息并原样恢复当时的整张工作流（节点、连线、参数都在），等同于把这张图拖回画布的效果；视频等没有内嵌元数据的媒体，由 ComfyUI 自动新建工作流并放入对应的加载节点。无需先另存工作流文件。
@@ -130,7 +139,7 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 
 **三种对比模式**（顶部工具栏切换，见下图）：**中缝对比**（A/B 重叠、拖动分缝揭示）、**横向对比**（A/B 左右并排、各自完整显示）、**上下对比**（A/B 上下排列）。后两种可拖动中线调整各占比例；三种模式都支持「交换 A/B」，交换后保留当前模式与比例，交换时视频会**暂停并停在原进度**，不会从头播放。
 
-![A/B 对比：中缝模式，A/B 重叠、可拖动分缝揭示；顶部工具栏可切换模式、交换 A/B、播放/重播、载入本地文件](docs/image-gallery-ab-compare.jpg)
+![A/B 对比：中缝模式，A/B 重叠、可拖动分缝揭示；顶部工具栏可切换模式（中缝 / 横向 / 上下）、交换 A/B、播放 / 重播、本地 → A / 本地 → B](docs/gallery-ab-modes.jpg)
 
 对照上图，对比界面自上而下三部分：**顶部工具栏**（「A/B 对比」→ 中缝 / 横向 / 上下 → 交换 A/B → 播放 → 重播 → 本地 → A → 本地 → B → 关闭）、**对比舞台**（左上 `A · 文件名`、右上 `B · 文件名` 标明两侧来源；中缝模式下左右拖动分缝，`←` `→` 可微调）、**底部提示**（拖动分缝 / `←` `→` 移动 · 空格播放·暂停 · `Esc` 退出）。选模式的原则：中缝适合看同一构图的细微差异，横向适合并排比较不同画面，上下则是纵向排列。
 
@@ -283,7 +292,7 @@ v2 已按 [Klein Edit Composite](https://github.com/supermansundies/comfyui-klei
 
 > 如果只想严格保留背景、其余交给自动判断，用原版即可；如果要通用编辑合成、可控遮罩和颜色/光照衔接，用 v2。
 
-## 10. Time・Offset Repair v3（偏移修复 v3）
+## 10. Time・偏移修复 v3
 
 v3 把「偏移修复」本身做到最简：专注修复两类偏移，**只有一个参数、没有遮罩输入**，速度也是三个版本里最快的。
 
@@ -301,13 +310,29 @@ v3 把「偏移修复」本身做到最简：专注修复两类偏移，**只有
 >
 > 旧工作流里如果还显示「颜色偏移阈值」或「内容变化阈值」，请重新拖一个 v3 节点：这两个参数都已移除，颜色偏移始终无条件修复，内容变化自动判定。
 
-> 选择建议：只需背景保留 + 自动判断用原版；要通用编辑合成、可控遮罩和光照衔接用 v2；只修像素/颜色偏移、追求快与简洁用 v3。
+> 选择建议：只需背景保留 + 自动判断用原版；要通用编辑合成、可控遮罩和光照衔接用 v2；只修像素/颜色偏移、追求快与简洁用 v3；要更稳的全局对齐与更柔和的编辑边缘用 v4。
 
-## 11. Time・Play Sound
+## 11. Time・偏移修复 v4
+
+v4 用**一次有界的全局相似变换**做对齐（ORB 特征 + RANSAC，不做局部弯曲），再用结构差异检测真正改动的位置；颜色漂移区自动保留原图，编辑区向内侧羽化，尽量保住衣物与细节边缘。
+
+- **全局对齐**：只估计一次平移 / 旋转 / 缩放级别的相似变换，背景比逐点扭曲更稳。
+- **结构变化判定**：只有结构确实改变的区域才用效果图；仅颜色变化、结构未变的区域用原图颜色。
+- **向内羽化**：对检测到的编辑区做边缘柔化，默认参数就尽量保留衣物和细节边缘。
+
+输入与输出：
+- **效果图**（可选）：AI 编辑后的结果。
+- **原图**（可选）：对齐与颜色基准；两边都接才做合成，只接一边时原样透传。
+- **边缘羽化(%)**：默认 **0.75**，范围 0–5；`0` 为硬边，数值越大过渡越宽。
+- 输出 `合成图像`（`IMAGE`）与 `变化遮罩`（`MASK`）。
+
+> v4 与 v3 的区别：v3 用 SIFT 单应性、速度最快、参数最少；v4 用有界的全局相似变换 + 向内羽化，对齐更稳、边缘更柔和。两者都是无遮罩输入、自动判定编辑区。
+
+## 12. Time・Play Sound
 
 把最终图像（例如 **保存图像** 节点的 `images` 输出）接到 **触发图像**。工作流运行到此节点时，ComfyUI 页面会播放一声短促清脆的提示音；可用 **音量** 滑块调节音量。
 
-## 12. Time・随机种
+## 13. Time・随机种
 
 一个独立的随机种子节点，把种子集中在一处管理，接到任意采样器的 seed / noise_seed 输入即可多处共用同一个值。
 
@@ -315,7 +340,7 @@ v3 把「偏移修复」本身做到最简：专注修复两类偏移，**只有
 - **🎲 Manual Random Seed** 按钮：点击立即摇一个新的随机种子，无需先运行工作流。
 - **输出 `随机种`**：`INT` 类型，直接接到采样器的种子输入。
 
-## 13. Time・显示任意
+## 14. Time・显示任意
 
 把任意一根连线的值显示成节点上的文字，方便调试。
 
@@ -323,7 +348,7 @@ v3 把「偏移修复」本身做到最简：专注修复两类偏移，**只有
 - 运行后节点正文会显示该值的文本：数字 / 字符串直接显示；图像显示尺寸和数据类型（小张量附带数值预览）；列表 / 字典显示摘要。
 - 没有计算输出，是一个末端显示节点。
 
-## 14. Time・图像对比
+## 15. Time・图像对比
 
 把两张图像接到节点上直接对比，**不需要运行工作流**——只要上游节点已经有图像预览（如「加载图像」节点选好图，或已经跑过的预览节点），连上后立刻就能看到对比。
 
@@ -336,7 +361,7 @@ v3 把「偏移修复」本身做到最简：专注修复两类偏移，**只有
 
 > 说明：如果上游是「KSampler → VAE 解码」这类需要运行才出图的链路，那么任何图像对比节点都要先运行一次才有图可对比；这是数据源决定的，与版本无关。
 
-## 15. Time・多图排版
+## 16. Time・多图排版
 
 这是「中间节点」：所有图像连接和文字参数都放在这里。它把已连接图像**横向排成一张图**，并在每张图下方显示独立说明。默认**高度对齐**：各图等比缩放到同一高度；也可以切换为宽度对齐，或选原始尺寸保持每张图的原宽高。图像接口不会一次全部出现：节点初始只有一个图像口，连上一张后自动出现下一个。
 
@@ -358,7 +383,7 @@ v3 把「偏移修复」本身做到最简：专注修复两类偏移，**只有
 
 > 默认会为对齐而等比缩放图片；如需完全不缩放，请选择「原始尺寸」。拼图需要工作流运行一次；输出是普通 `IMAGE`，节点不会无限长高。
 
-## 16. Time・多图对比
+## 17. Time・多图对比
 
 这是「只看结果」的末端节点。它不再提供十二路图像输入和一堆参数，只接一张来自 **Time・多图排版** 的 `IMAGE`，然后用 ComfyUI 原生图像预览显示。
 
@@ -366,6 +391,24 @@ v3 把「偏移修复」本身做到最简：专注修复两类偏移，**只有
 - 没有任何 widget、右键参数或自定义画布绘制。
 - 经典画布与 Nodes 2.0 都使用 ComfyUI 原生图像预览，行为一致。
 - 没有计算输出，只负责显示。
+
+## 18. Time・图像缩放
+
+按图片自身宽高比缩放图像，可选遮罩同步缩放（最近邻，保持硬边）。两种定尺寸方式：
+
+- **边长像素**：指定**最短边**或**最长边**的目标像素数，另一边按原比例算出。
+- **百万像素**：直接给出目标 MP，节点按原比例换算宽高。
+- **对齐倍数**：可把结果对齐到 2 / 4 / 8 / 16 / 32 / 64 / 128 的倍数；`OFF` 为不强制对齐。
+- **重采样方式**：多种方法可选，默认 `lanczos`。
+- 输出 `image`、`mask`、`width`、`height`；**空输入保持为空**，不报错。
+
+## 19. Time・图像传输
+
+IMAGE / MASK 的透传节点，兼作空值保护：
+
+- 有图像输入时，原样透传 `image` 与 `mask`，不做任何改动。
+- 图像输入为空时，输出一张**极小的空白 IMAGE / MASK**，让下游节点仍拿到合法张量，工作流不会因空值报错而中断。
+- 没有额外参数，是纯工具节点。
 
 ## License
 
@@ -388,14 +431,17 @@ Time image is a small pack of **nineteen ComfyUI nodes** (current version **2.9.
 | 7 | **Time・Cache Cleaner** (Chinese UI: Time・缓存清理器) | Clear model or node execution caches after the workflow finishes. |
 | 8 | **Time・Offset Repair** (Chinese UI: Time・偏移修复) | Align the effect image with the original: edited areas keep effect-image colours, background uses the original. An "Effect protection zone" forces white areas to use the effect image; everything else stays automatic. |
 | 9 | **Time・Offset Repair v2** (Chinese UI: Time・偏移修复 v2) | Generic Klein-style compositing: two-pass alignment, optical flow, local adaptive change detection. An "Effect protection zone" forces white areas to use the effect image and unions with the automatic result; plus background colour matching and Poisson blending. Not limited to clothing. |
-| 10 | **Offset Repair v3** (Chinese UI: 偏移修复 v3) | Fast repair of pixel and colour shift: SIFT alignment + structure difference + LAB colour match. Tone-drift areas keep original colours; real edits use generated content. No mask input, three parameters, fastest. |
-| 11 | **Time・Play Sound** (Chinese UI: Time・播放声音) | Play an adjustable-volume completion chime when the workflow reaches this node. |
-| 12 | **Time・Random Seed** | Output one reusable seed. Use the generation-control dropdown for fixed/increment/decrement/randomize, or press `🎲 Manual Random Seed` to roll a new one. |
-| 13 | **Time・Display Any** | Show any connected value as text on the node, handy for debugging wires. |
-| 14 | **Time・Image Compare** | Compare two connected images with a draggable slider or side by side in the classic canvas; Nodes 2.0 shows a compact notice. |
-| 15 | **Time・Multi Image Layout** | Arrange images horizontally with height alignment by default; width alignment and original size are also available. Sockets appear one by one, with per-image captions and shared font/size/background/gap. |
-| 16 | **Time・Multi Image Compare** | Result-only viewer: takes the IMAGE from Multi Image Layout and shows it with ComfyUI's native preview. |
-| 17 | **Time・空值安全批量图像** (node type `TimeCharStudioImageBatch`, moved from the Time CharStudio pack; re-add this node in old workflows) | Batch up to six image inputs, skipping disconnected or empty lanes; returns null when all are empty. Useful for merging the six workbench outputs. |
+| 10 | **Time・Offset Repair v3** (Chinese UI: Time・偏移修复 v3) | Fast repair of pixel and colour shift: SIFT alignment + structure difference + LAB colour match. Tone-drift areas keep original colours; real edits use generated content. No mask input, one parameter, fastest. |
+| 11 | **Time・Offset Repair v4** (Chinese UI: Time・偏移修复 v4) | Bounded global alignment + structure-difference detection + colour-drift suppression + inward feathering: unchanged areas keep the original pixels; the generated image is used only where structure really changed. No mask input, one feather parameter. |
+| 12 | **Time・Play Sound** (Chinese UI: Time・播放声音) | Play an adjustable-volume completion chime when the workflow reaches this node. |
+| 13 | **Time・Random Seed** | Output one reusable seed. Use the generation-control dropdown for fixed/increment/decrement/randomize, or press `🎲 Manual Random Seed` to roll a new one. |
+| 14 | **Time・Display Any** | Show any connected value as text on the node, handy for debugging wires. |
+| 15 | **Time・Image Compare** | Compare two connected images with a draggable slider or side by side in the classic canvas; Nodes 2.0 shows a compact notice. |
+| 16 | **Time・Multi Image Layout** | Arrange images horizontally with height alignment by default; width alignment and original size are also available. Sockets appear one by one, with per-image captions and shared font/size/background/gap. |
+| 17 | **Time・Multi Image Compare** | Result-only viewer: takes the IMAGE from Multi Image Layout and shows it with ComfyUI's native preview. |
+| 18 | **Time・Image Scale** | Scale an image (and optional mask) by its own aspect ratio: pin the shortest / longest edge in pixels or pick a megapixel target, with optional multiple alignment. Empty input stays empty. |
+| 19 | **Time・Image Gate** | Pass IMAGE / MASK through; when the image is empty, output a tiny blank image so downstream nodes keep running and the workflow does not break. |
+| 20 | **Time・空值安全批量图像** (node type `TimeCharStudioImageBatch`, moved from the Time CharStudio pack; re-add this node in old workflows) | Batch up to six image inputs, skipping disconnected or empty lanes; returns null when all are empty. Useful for merging the six workbench outputs. |
 
 These nodes do not download models or model weights. The image compositing node uses OpenCV, which is already available in this ComfyUI environment. If you move it to an installation without OpenCV, install `opencv-python` in that ComfyUI Python environment.
 
@@ -469,6 +515,8 @@ Each generation is one card, with its key information in a **single header row**
 - **Note** — editable in place, with a `+ Add note` placeholder.
 - All durations use the uniform `M:SS s` format (e.g. 15 seconds shows as `0:15 s`).
 
+![Complete history: a card header showing resolution / total time / sampler time / image name / note on one row, with rename / favourite top-left and delete top-right on thumbnails](docs/gallery-history-info.png)
+
 **Thumbnail grid**: below the header are that run's image/video thumbnails. Videos carry a `▶ Video` badge; the thumbnail is a representative frame extracted automatically by the backend (older blank ones are backfilled automatically). Each thumbnail has `✎` (rename / note) and a heart (favourite) at its **top-left**, and `✕` (delete just this image, immediate, other images in the run unaffected) at its **top-right**. Hovering a thumbnail switches the header to that image's info and highlights its border; **the last image is active by default**. Entries that cannot produce a preview (e.g. a `.safetensors` model file mistakenly recorded) are hidden automatically and leave no empty slot.
 
 **Enlarge**: click a thumbnail to open the lightbox — scroll to zoom around the cursor, drag to pan, double-click to reset to fit, click empty space or press `Esc` to close, with the zoom ratio shown at the bottom. The footer shows one full line of info (total time, per-sampler times, timestamp, image name, `[Video]` for videos, resolution) plus the action buttons (see Functions 3 and 4). Previous / Next arrows sit on both sides of the lightbox; you can also use `←` `→` to page through all images and videos in the current filter. Videos play directly in the lightbox with controls.
@@ -480,6 +528,8 @@ Each generation is one card, with its key information in a **single header row**
 ### Function 2: Folder classification and protection
 
 **Folders**: the left sidebar lists "All / ♥ Favourites / Default / custom folders", each with its run count on the right. Click "+ New folder" at the bottom-left and enter a name to create one; file a run into a folder via the "Move to" dropdown at the card header's top-right (new generations go into the currently selected folder, "Default" by default). Deleting a folder keeps its images and moves its runs back to "Default". Click "All" to see every run.
+
+![Folder classification: the folder list (All / Favourites / Default / custom) on the left, with the Storage path field and Apply / Restore default at the bottom](docs/gallery-folders-storage.png)
 
 **Favourites**: click the heart at a thumbnail's top-left to add/remove a favourite (solid red ♥ = favourited, hollow ♡ = not). "♥ Favourites" shows all favourited images on their own; the state is saved to disk and survives restarts.
 
@@ -493,6 +543,8 @@ Each generation is one card, with its key information in a **single header row**
 
 While an image (or video) is enlarged, the footer first shows one line of info — total time, per-sampler times (e.g. `KSamplerSelect 0:00 s, SelfLiftAvatarH3Sampler 2:34 s`), timestamp, image name (`[Video]` for videos), resolution — followed by these buttons:
 
+![Using assets: the lightbox info line plus the Set as A / Set as B / A-B Compare / Note-Rename / Send to canvas / Open workflow buttons](docs/gallery-viewer-actions.png)
+
 - **Note / Rename**: click the `✎` at a thumbnail's top-left, or "Note / Rename" in the lightbox footer, to open the editor and set a **display name** and a **note**; you can also edit the card header's info row directly. Once set, **only the new name is shown everywhere — the original filename is no longer displayed** (thumbnail tags, card header, enlarged view and compare labels all match). Saved to disk and surviving restarts; leaving the name empty restores the original filename. Only the displayed text changes — the original file and kept copies are untouched.
 - **Send to canvas (orange button)**: copies that image (a video uses its thumbnail frame) into ComfyUI's input directory, then **creates a new built-in Load Image node** pointing at it and selects it. It only adds a node — **the existing workflow is never modified or rewired**; connect K-sampler etc. manually as needed. **No popup on success**: the button itself briefly turns green with "Sent ✓" (restores after ~1.8s), so nothing interrupts your viewing; only a failure turns it red with the reason.
 - **Open workflow (teal button)**: opens the **original workflow that generated this image** — ComfyUI embeds the full workflow into the PNG/WebP metadata when saving, and this feature reads that embedded data and restores the exact workflow from that run (nodes, links and settings intact), just like dragging the image back onto the canvas. Media without embedded metadata (e.g. videos) fall back to ComfyUI creating a new workflow with the matching loader node. **No need to save the workflow file separately**.
@@ -503,7 +555,7 @@ While an image (or video) is enlarged, the footer first shows one line of info �
 
 **Three modes** (switch in the top toolbar, see the image below): **Split wipe** (A/B overlap, drag the divider to reveal), **Horizontal** (A/B side by side, each fully shown), **Vertical** (A/B stacked). In the latter two you can drag the divider to adjust each side's share; all three support "Swap A/B", which keeps the current mode and ratio, and when swapping, videos **pause and hold their current progress** instead of restarting.
 
-![A/B compare: split-wipe mode with A/B overlapping and a draggable divider; the toolbar switches modes, swaps A/B, plays/replays and loads local files](docs/image-gallery-ab-compare.jpg)
+![A/B compare: split-wipe mode with A/B overlapping and a draggable divider; the toolbar switches modes (Split / Horizontal / Vertical), swaps A/B, plays/replays and loads local files into A or B](docs/gallery-ab-modes.jpg)
 
 Referring to the image above, the compare view has three parts: **top toolbar** ("A/B Compare" → Split / Horizontal / Vertical → Swap A/B → Play → Replay → Local → A → Local → B → Close), **compare stage** (`A · filename` at top-left and `B · filename` at top-right identify each side; in split-wipe mode drag the divider left/right, and nudge it with `←` `→`), and **bottom hint** (drag divider / `←` `→` move it · Space play/pause · `Esc` exit). Which mode to pick: split wipe for subtle differences in the same composition, horizontal for side-by-side comparison of different images, vertical for a stacked layout.
 
@@ -672,13 +724,29 @@ Parameters (hover for meaning and suggestions):
 >
 > Existing workflows may still show the removed `Colour threshold (DeltaE)` or `Structure threshold` slots; add a fresh v3 node. Colour shifts are always repaired automatically and the edit split is now computed for you.
 
-> Which one to use: original for strict background restore with automatic detection; v2 for general compositing with controllable masks and lighting transitions; v3 for fast, simple pixel/colour-shift repair.
+> Which one to use: original for strict background restore with automatic detection; v2 for general compositing with controllable masks and lighting transitions; v3 for fast, simple pixel/colour-shift repair; v4 for steadier global alignment and softer edit edges.
 
-## 11. Time・Play Sound
+## 11. Time・Offset Repair v4
+
+v4 uses **one bounded global similarity transform** for alignment (ORB features + RANSAC, no local warping), then detects genuinely changed regions with a structure difference; colour-drift areas keep the original pixels, and edits are feathered inward to preserve garment and fine-detail edges.
+
+- **Global alignment**: a single translation / rotation / scale-level transform, more stable than per-point warping.
+- **Structure-change detection**: only regions whose structure really changed use the generated image; colour-only changes with unchanged structure keep the original colours.
+- **Inward feathering**: softens the boundary of detected edits, with defaults that preserve garment and fine detail edges.
+
+Inputs and outputs:
+- **Edited image** (optional): the AI-edited result.
+- **Original image** (optional): the alignment and colour reference; compositing happens only when both are connected, otherwise the input passes through.
+- **Edge feather (%)**: default **0.75**, range 0–5; `0` means a hard edge, larger values widen the transition.
+- Outputs `composited_image` (`IMAGE`) and `change_mask` (`MASK`).
+
+> v4 vs v3: v3 uses SIFT homography and is the fastest with the fewest parameters; v4 uses a bounded global similarity transform plus inward feathering for steadier alignment and softer edges. Both have no mask input and detect the edit area automatically.
+
+## 12. Time・Play Sound
 
 Connect the final image, such as the `images` output of **Save Image**, to **Trigger image**. When the workflow reaches this node, the ComfyUI browser plays a short, bright chime. Adjust its loudness with the **Volume** slider.
 
-## 12. Time・Random Seed
+## 13. Time・Random Seed
 
 A standalone seed node so one value can drive every sampler in the graph.
 
@@ -686,7 +754,7 @@ A standalone seed node so one value can drive every sampler in the graph.
 - **🎲 Manual Random Seed** button: roll a fresh seed immediately, without running the workflow.
 - **Output `Seed`**: an `INT` you can wire into any sampler's seed / noise_seed input.
 
-## 13. Time・Display Any
+## 14. Time・Display Any
 
 Show the value on any wire as text on the node, useful for debugging.
 
@@ -694,7 +762,7 @@ Show the value on any wire as text on the node, useful for debugging.
 - After a run, the node body shows the value as text: numbers and strings as-is; images as size and dtype (small tensors include a numeric preview); lists and dictionaries as a summary.
 - No computation output; it is a terminal display node.
 
-## 14. Time・Image Compare
+## 15. Time・Image Compare
 
 Compare two images directly on the node, **without running the workflow** — as soon as the upstream node has a preview (for example a loaded image, or an already-executed preview node), connecting it shows the comparison immediately.
 
@@ -707,7 +775,7 @@ Compare two images directly on the node, **without running the workflow** — as
 
 > Note: if the upstream is a chain such as KSampler → VAE Decode that only produces an image when executed, any image compare node needs one run first. That is determined by the data source, not the ComfyUI version.
 
-## 15. Time・Multi Image Layout
+## 16. Time・Multi Image Layout
 
 This is the "middle" node: all image connections and typography settings live here. It arranges connected images in a **single horizontal row**, with a separate caption under each image. **Align height** (default) scales every image proportionally to one height; choose **Align width** to scale to one width, or **Original size** to keep every image untouched. Image sockets are revealed one by one — the node starts with one socket, and connecting it shows the next.
 
@@ -729,7 +797,7 @@ This is the "middle" node: all image connections and typography settings live he
 
 > Images are resized only when an alignment mode requires it; select **Original size** for no scaling at all. Building the strip needs one workflow run. The result is an ordinary `IMAGE` and the node never grows endlessly.
 
-## 16. Time・Multi Image Compare
+## 17. Time・Multi Image Compare
 
 This is the result-only terminal node. It no longer exposes twelve image inputs or a pile of widgets. Connect one `IMAGE` from **Time・Multi Image Layout** and ComfyUI's native image preview shows the result.
 
@@ -737,6 +805,24 @@ This is the result-only terminal node. It no longer exposes twelve image inputs 
 - No widgets, no right-click parameters, no custom canvas painting.
 - Uses ComfyUI's native image preview in both the classic canvas and Nodes 2.0, with identical behaviour.
 - No computation output; display only.
+
+## 18. Time・Image Scale
+
+Scale an image by its own aspect ratio, with an optional mask scaled together (nearest-neighbour, keeping hard edges). Two ways to set the target size:
+
+- **Edge pixels**: pin the **shortest** or **longest** edge to a pixel count; the other side follows the original ratio.
+- **Megapixels**: give a target MP and the node computes width/height from the ratio.
+- **Round to multiple**: snap the result to 2 / 4 / 8 / 16 / 32 / 64 / 128; `OFF` leaves it unrounded.
+- **Resampling method**: several options, default `lanczos`.
+- Outputs `image`, `mask`, `width`, `height`; **empty input stays empty** without errors.
+
+## 19. Time・Image Gate
+
+A pass-through node for IMAGE / MASK that also guards against empty values:
+
+- With an image connected, `image` and `mask` pass through unchanged.
+- When the image input is empty, it outputs a **tiny blank IMAGE / MASK**, so downstream nodes still receive valid tensors and the workflow does not break on null values.
+- No extra parameters — a pure utility node.
 
 ## License
 
