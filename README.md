@@ -112,7 +112,7 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 
 在灯箱把两张图分别「设为 A」「设为 B」再点「A/B 对比」，或直接点窗口顶部「打开对比」。选中 A 蓝、B 橙，实心带 ✓。三种模式：**中缝**（拖动分缝揭示，适合看同一构图的细微差异）、**横向**（左右并排）、**上下**（上下排列）；后两种可拖中线调比例，都能「交换 A/B」。
 
-![A/B 对比：中缝模式与顶部工具栏](docs/gallery-ab-modes.jpg)
+![A/B 对比：中缝模式，拖动分缝揭示 A/B 两张图](docs/image-gallery-ab-compare.jpg)
 
 ![A/B 对比：横向模式左右并排播放两个视频](docs/gallery-ab-horizontal-video.jpg)
 
@@ -496,7 +496,7 @@ With an image enlarged, the footer shows one info line and a few buttons:
 
 In the lightbox set two images as "Set as A" and "Set as B", then click "A/B Compare"; or click "Open compare" in the title bar. A is blue and B orange, both solid with a ✓ when selected. Three modes: **Split wipe** (drag the divider to reveal, best for subtle differences in the same composition), **Horizontal** (side by side) and **Vertical** (stacked); the latter two allow dragging the divider, and all support "Swap A/B".
 
-![A/B compare: split-wipe mode and the top toolbar](docs/gallery-ab-modes.jpg)
+![A/B compare: split-wipe mode, drag the divider to reveal A and B](docs/image-gallery-ab-compare.jpg)
 
 ![A/B compare: horizontal mode with two videos playing side by side](docs/gallery-ab-horizontal-video.jpg)
 
