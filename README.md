@@ -6,18 +6,18 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 
 | 顺序 | 节点 | 适合做什么 |
 | --- | --- | --- |
-| 1 | **Time・Prompt + Images + Resolution**（中文界面：Time・提示词 + 图像 + 分辨率） | 写提示词、放参考图、设置生成尺寸。 |
+| 1 | **Time・提示词 + 图像 + 分辨率** | 写提示词、放参考图、设置生成尺寸。 |
 | 2 | **浮动图像库按钮 T**（全局功能，不是节点；设置里开启后画布出现可拖动的 T 按钮） | 按生成分组保存所有图与视频：历史记录、分类整理与保护归档、发送到画布 / 打开工作流、全能 A/B 对比。 |
 | 3 | **Time・Res Fixer (Img/Mask)** | 将已有图像和可选遮罩对齐到指定倍数的尺寸。 |
-| 4 | **Time・Panorama Viewer**（中文界面：Time・全景图查看器） | 交互查看全景图，并将当前视角或选中的多视角透视图输出。 |
+| 4 | **Time・全景图查看器** | 交互查看全景图，并将当前视角或选中的多视角透视图输出。 |
 | 5 | **Time・文字标签** | 在画布直接显示说明文字；双击编辑，右键设置字号和颜色。 |
-| 6 | **Time・存在布尔**（英文界面：Time・Image Exists） | 判断图像输入是否有内容，输出布尔值并透传图像。 |
-| 7 | **Time・Cache Cleaner**（中文界面：Time・缓存清理器） | 在工作流完成后，按开关清理模型或节点执行缓存。 |
-| 8 | **Time・Offset Repair**（中文界面：Time・偏移修复） | 自动对齐效果图与原图，编辑区域保留效果图原色、背景用原图；可接「效果图保护区」强制白色区域使用效果图，其余区域自动检测。 |
-| 9 | **Time・Offset Repair v2**（中文界面：Time・偏移修复 v2） | 参考 Klein Edit Composite 的通用编辑合成：两阶段配准 + 光流、局部自适应变化检测，「效果图保护区」强制白色区域使用效果图并与自动结果合并；另有背景颜色匹配与泊松融合，不限于换衣服。 |
+| 6 | **Time・存在布尔** | 判断图像输入是否有内容，输出布尔值并透传图像。 |
+| 7 | **Time・缓存清理器** | 在工作流完成后，按开关清理模型或节点执行缓存。 |
+| 8 | **Time・偏移修复** | 自动对齐效果图与原图，编辑区域保留效果图原色、背景用原图；可接「效果图保护区」强制白色区域使用效果图，其余区域自动检测。 |
+| 9 | **Time・偏移修复 v2** | 参考 Klein Edit Composite 的通用编辑合成：两阶段配准 + 光流、局部自适应变化检测，「效果图保护区」强制白色区域使用效果图并与自动结果合并；另有背景颜色匹配与泊松融合，不限于换衣服。 |
 | 10 | **Time・偏移修复 v3** | 专注修复像素偏移与颜色偏移：SIFT 对齐 + 结构差异 + LAB 颜色匹配，颜色漂移区保留原图颜色、真实改动用效果图。无遮罩输入、仅一个参数、速度最快。 |
 | 11 | **Time・偏移修复 v4** | 有界全局对齐 + 结构差异检测 + 颜色漂移抑制 + 向内羽化：未变区域保留原图像素，只在结构确实改变处合成效果图。无遮罩输入、仅一个羽化参数。 |
-| 12 | **Time・Play Sound**（中文界面：Time・播放声音） | 工作流运行到此节点时，在浏览器播放短提示音，并可调节音量。 |
+| 12 | **Time・播放声音** | 工作流运行到此节点时，在浏览器播放短提示音，并可调节音量。 |
 | 13 | **Time・随机种** | 输出一个可复用的随机种子。用「生成控制」下拉设置固定 / 递增 / 递减 / 随机，或点 `🎲 Manual Random Seed` 按钮立即摇一个新种子。 |
 | 14 | **Time・显示任意** | 把接入的任意类型数据显示为节点上的文字，方便调试连线。 |
 | 15 | **Time・图像对比** | 连接两张图像即对比，可拖动分割线或并排显示；经典画布连接后无需运行工作流，Nodes 2.0 下显示简版提示。 |
@@ -36,7 +36,7 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 
 手动安装：把 `Time-image` 文件夹放入 `ComfyUI/custom_nodes/`，然后启动 ComfyUI。
 
-## 1. Time・Prompt + Images + Resolution
+## 1. Time・提示词 + 图像 + 分辨率
 
 ![提示词、图片和分辨率节点](docs/prompt-image-resolution.png)
 
@@ -189,7 +189,7 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 | `mask` | `MASK` | 与图像同步对齐的遮罩；未连接遮罩时输出空白遮罩。 |
 | `width`、`height` | `INT` | 对齐后的画布宽高。 |
 
-## 4. Time・Panorama Viewer
+## 4. Time・全景图查看器
 
 ![全景图查看器：拖动旋转、滚轮缩放与四视角预览](docs/panorama-viewer.jpg)
 
@@ -230,7 +230,7 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 | `图像`（`image`） | `IMAGE` | 原样透传输入图像；无图像时为 1×1 空白图。 |
 | `布尔`（`boolean`） | `BOOLEAN` | 有内容 `True`，没有 `False`。 |
 
-## 7. Time・Cache Cleaner
+## 7. Time・缓存清理器
 
 将节点放入工作流并运行，即会在本轮工作流全部结束后执行所选清理，避免在采样或模型仍被使用时中途卸载。
 
@@ -244,7 +244,7 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 | --- | --- | --- |
 | `状态`（`status`） | `STRING` | 本次缓存清理操作的状态。 |
 
-## 8. Time・Offset Repair
+## 8. Time・偏移修复
 
 当 AI 编辑图与原图大体保持同一构图，但生成结果顺带改变了背景色调时，使用此节点：**背景用原图原色，编辑区域保留编辑图自己的颜色**。适合已经有明确编辑区域、希望背景严格还原的场合。
 
@@ -267,7 +267,7 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 | `合成图像`（`composited_image`） | `IMAGE` | 编辑区域用编辑图、背景用原图的结果。 |
 | `改动遮罩`（`change_mask`） | `MASK` | 软遮罩；显示最终实际使用编辑图的区域。 |
 
-## 9. Time・Offset Repair v2
+## 9. Time・偏移修复 v2
 
 v2 已按 [Klein Edit Composite](https://github.com/supermansundies/comfyui-klein-edit-composite) 的流程改成**通用编辑合成**，不再围绕换衣服设计。它把「原图 + AI 编辑图」合成为一张图：相似区域严格保留原图，真正发生变化的区域使用编辑图。换背景、删物体、加物体、换服装、局部调色等都能用。
 
@@ -328,7 +328,7 @@ v4 用**一次有界的全局相似变换**做对齐（ORB 特征 + RANSAC，不
 
 > v4 与 v3 的区别：v3 用 SIFT 单应性、速度最快、参数最少；v4 用有界的全局相似变换 + 向内羽化，对齐更稳、边缘更柔和。两者都是无遮罩输入、自动判定编辑区。
 
-## 12. Time・Play Sound
+## 12. Time・播放声音
 
 把最终图像（例如 **保存图像** 节点的 `images` 输出）接到 **触发图像**。工作流运行到此节点时，ComfyUI 页面会播放一声短促清脆的提示音；可用 **音量** 滑块调节音量。
 
@@ -422,18 +422,18 @@ Time image is a small pack of **nineteen ComfyUI nodes** (current version **2.9.
 
 | Order | Node | What it is for |
 | --- | --- | --- |
-| 1 | **Time・Prompt + Images + Resolution** (Chinese UI: Time・提示词 + 图像 + 分辨率) | Write a prompt, add reference images, and set the output size. |
+| 1 | **Time・Prompt + Images + Resolution** | Write a prompt, add reference images, and set the output size. |
 | 2 | **Floating image gallery button T** (global feature, not a node; enable in Settings to show a draggable T button on the canvas) | Keep every image and video grouped by run: history, classification with protected archives, send to canvas / open workflow, and all-round A/B comparison. |
 | 3 | **Time・Res Fixer (Img/Mask)** | Align an existing image and an optional mask to dimensions divisible by a chosen multiple. |
-| 4 | **Time・Panorama Viewer** (Chinese UI: Time・全景图查看器) | Inspect a panorama and output the current camera view or a selected multi-view perspective. |
-| 5 | **Time・Text Label** (Chinese UI: Time・文字标签) | Show text on the canvas; double-click to edit and right-click to set its size and color. |
-| 6 | **Time・Image Exists** (Chinese UI: Time・存在布尔) | Report whether an IMAGE input has content as a BOOLEAN and pass the image through. |
-| 7 | **Time・Cache Cleaner** (Chinese UI: Time・缓存清理器) | Clear model or node execution caches after the workflow finishes. |
-| 8 | **Time・Offset Repair** (Chinese UI: Time・偏移修复) | Align the effect image with the original: edited areas keep effect-image colours, background uses the original. An "Effect protection zone" forces white areas to use the effect image; everything else stays automatic. |
-| 9 | **Time・Offset Repair v2** (Chinese UI: Time・偏移修复 v2) | Generic Klein-style compositing: two-pass alignment, optical flow, local adaptive change detection. An "Effect protection zone" forces white areas to use the effect image and unions with the automatic result; plus background colour matching and Poisson blending. Not limited to clothing. |
-| 10 | **Time・Offset Repair v3** (Chinese UI: Time・偏移修复 v3) | Fast repair of pixel and colour shift: SIFT alignment + structure difference + LAB colour match. Tone-drift areas keep original colours; real edits use generated content. No mask input, one parameter, fastest. |
-| 11 | **Time・Offset Repair v4** (Chinese UI: Time・偏移修复 v4) | Bounded global alignment + structure-difference detection + colour-drift suppression + inward feathering: unchanged areas keep the original pixels; the generated image is used only where structure really changed. No mask input, one feather parameter. |
-| 12 | **Time・Play Sound** (Chinese UI: Time・播放声音) | Play an adjustable-volume completion chime when the workflow reaches this node. |
+| 4 | **Time・Panorama Viewer** | Inspect a panorama and output the current camera view or a selected multi-view perspective. |
+| 5 | **Time・Text Label** | Show text on the canvas; double-click to edit and right-click to set its size and color. |
+| 6 | **Time・Image Exists** | Report whether an IMAGE input has content as a BOOLEAN and pass the image through. |
+| 7 | **Time・Cache Cleaner** | Clear model or node execution caches after the workflow finishes. |
+| 8 | **Time・Offset Repair** | Align the effect image with the original: edited areas keep effect-image colours, background uses the original. An "Effect protection zone" forces white areas to use the effect image; everything else stays automatic. |
+| 9 | **Time・Offset Repair v2** | Generic Klein-style compositing: two-pass alignment, optical flow, local adaptive change detection. An "Effect protection zone" forces white areas to use the effect image and unions with the automatic result; plus background colour matching and Poisson blending. Not limited to clothing. |
+| 10 | **Time・Offset Repair v3** | Fast repair of pixel and colour shift: SIFT alignment + structure difference + LAB colour match. Tone-drift areas keep original colours; real edits use generated content. No mask input, one parameter, fastest. |
+| 11 | **Time・Offset Repair v4** | Bounded global alignment + structure-difference detection + colour-drift suppression + inward feathering: unchanged areas keep the original pixels; the generated image is used only where structure really changed. No mask input, one feather parameter. |
+| 12 | **Time・Play Sound** | Play an adjustable-volume completion chime when the workflow reaches this node. |
 | 13 | **Time・Random Seed** | Output one reusable seed. Use the generation-control dropdown for fixed/increment/decrement/randomize, or press `🎲 Manual Random Seed` to roll a new one. |
 | 14 | **Time・Display Any** | Show any connected value as text on the node, handy for debugging wires. |
 | 15 | **Time・Image Compare** | Compare two connected images with a draggable slider or side by side in the classic canvas; Nodes 2.0 shows a compact notice. |
@@ -441,7 +441,7 @@ Time image is a small pack of **nineteen ComfyUI nodes** (current version **2.9.
 | 17 | **Time・Multi Image Compare** | Result-only viewer: takes the IMAGE from Multi Image Layout and shows it with ComfyUI's native preview. |
 | 18 | **Time・Image Scale** | Scale an image (and optional mask) by its own aspect ratio: pin the shortest / longest edge in pixels or pick a megapixel target, with optional multiple alignment. Empty input stays empty. |
 | 19 | **Time・Image Gate** | Pass IMAGE / MASK through; when the image is empty, output a tiny blank image so downstream nodes keep running and the workflow does not break. |
-| 20 | **Time・空值安全批量图像** (node type `TimeCharStudioImageBatch`, moved from the Time CharStudio pack; re-add this node in old workflows) | Batch up to six image inputs, skipping disconnected or empty lanes; returns null when all are empty. Useful for merging the six workbench outputs. |
+| 20 | **Time・Null-safe Batch Image** (node type `TimeCharStudioImageBatch`, moved from the Time CharStudio pack; re-add this node in old workflows) | Batch up to six image inputs, skipping disconnected or empty lanes; returns null when all are empty. Useful for merging the six workbench outputs. |
 
 These nodes do not download models or model weights. The image compositing node uses OpenCV, which is already available in this ComfyUI environment. If you move it to an installation without OpenCV, install `opencv-python` in that ComfyUI Python environment.
 
