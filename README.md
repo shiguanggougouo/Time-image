@@ -114,6 +114,8 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 
 ![A/B 对比：中缝模式与顶部工具栏](docs/gallery-ab-modes.jpg)
 
+![A/B 对比：横向模式左右并排播放两个视频](docs/gallery-ab-horizontal-video.jpg)
+
 - **视频同步**：两个视频同时开播、时间一致，短片播完停在末帧等待；「播放」是播放/暂停切换（暂停后再点继续），想从头重播点「重播」。空格播放/暂停、`Esc` 退出。
 - **本地文件**：点「本地 → A / B」选文件，或直接**把文件拖进窗口**（左半进 A、右半进 B），图像视频都支持，只在本会话预览。
 
@@ -495,6 +497,8 @@ With an image enlarged, the footer shows one info line and a few buttons:
 In the lightbox set two images as "Set as A" and "Set as B", then click "A/B Compare"; or click "Open compare" in the title bar. A is blue and B orange, both solid with a ✓ when selected. Three modes: **Split wipe** (drag the divider to reveal, best for subtle differences in the same composition), **Horizontal** (side by side) and **Vertical** (stacked); the latter two allow dragging the divider, and all support "Swap A/B".
 
 ![A/B compare: split-wipe mode and the top toolbar](docs/gallery-ab-modes.jpg)
+
+![A/B compare: horizontal mode with two videos playing side by side](docs/gallery-ab-horizontal-video.jpg)
 
 - **Synchronised video**: both videos start together on a shared clock, and the shorter one holds its last frame; "Play" toggles play/pause (resumes from the current position), while "Replay" restarts from 0. Space toggles play/pause, `Esc` exits.
 - **Local files**: click "Local → A / B" to pick files, or **drag files into the window** (left half → A, right half → B). Images and videos both work and preview only in this session.
