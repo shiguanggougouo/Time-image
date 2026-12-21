@@ -33,6 +33,11 @@ from .multi_image_layout import TimeMultiImageLayout
 # ComfyUI's output directory. Importing registers its aiohttp routes.
 try:
     from . import gallery_routes  # noqa: F401
+    # 历史记录PRO：安装 prompt 抓取 hook（抓提示词/种子/参数/工作流信息）
+    try:
+        gallery_routes.register()
+    except Exception:
+        pass
 except Exception:  # pragma: no cover - gallery UI is optional to the nodes
     pass
 

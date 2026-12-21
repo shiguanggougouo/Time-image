@@ -25,7 +25,92 @@ from aiohttp import web
 from PIL import Image
 from server import PromptServer
 
-DEFAULT_ROOT = Path(folder_paths.get_output_directory()) / "TimeImageGallery"
+# ---- 历史记录PRO：提示词/参数抓取（移植自 ComfyUI-PromptHistory 的 parser）----
+try:
+    from .history_parser import (
+        extract_prompts_and_params,
+        extract_workflow_name,
+        extract_outputs,
+        extract_runtime_texts,
+    )
+    _HAS_PARSER = True
+except Exception:
+    try:
+        from history_parser import (
+            extract_prompts_and_params,
+            extract_workflow_name,
+            extract_outputs,
+            extract_runtime_texts,
+        )
+        _HAS_PARSER = True
+    except Exception:
+        _HAS_PARSER = False
+
+# 提交队列时按 prompt_id 暂存的解析结果，record 时取出写入 run。
+_PENDING_LOCK = threading.RLock()
+_PENDING_PROMPTS = {}  # prompt_id -> parsed dict
+_PENDING_QUEUE_HOOKED = False
+
+
+def _extract_workflow_from_extra(extra_data):
+    if not isinstance(extra_data, dict):
+        return None
+    extra_pnginfo = extra_data.get("extra_pnginfo")
+    if isinstance(extra_pnginfo, dict):
+        wf = extra_pnginfo.get("workflow")
+        if isinstance(wf, dict):
+            return wf
+    wf_direct = extra_data.get("workflow")
+    return wf_direct if isinstance(wf_direct, dict) else None
+
+
+def _install_prompt_hook():
+    """Hook PromptQueue.put to capture full prompts at submit time."""
+    global _PENDING_QUEUE_HOOKED
+    if not _HAS_PARSER or _PENDING_QUEUE_HOOKED:
+        return
+    try:
+        from server import PromptServer
+        queue = getattr(PromptServer.instance, "prompt_queue", None)
+        if queue is None or getattr(queue, "_time_image_prompt_hooked", False):
+            return
+        orig_put = queue.put
+
+        def _wrapped_put(item, *args, **kwargs):
+            try:
+                if isinstance(item, (tuple, list)) and len(item) >= 4:
+                    prompt_id = str(item[1])
+                    prompt_dict = item[2] if isinstance(item[2], dict) else {}
+                    extra_data = item[3] if isinstance(item[3], dict) else {}
+                    workflow = _extract_workflow_from_extra(extra_data)
+                    parsed = extract_prompts_and_params(prompt_dict, workflow)
+                    wf_id = str(extra_data.get("prompt_history_workflow_id") or "").strip()
+                    if not wf_id and isinstance(workflow, dict):
+                        wf_id = str(workflow.get("id") or "").strip()
+                    parsed["workflowId"] = wf_id
+                    parsed["workflowName"] = extract_workflow_name(extra_data, workflow)
+                    with _PENDING_LOCK:
+                        _PENDING_PROMPTS[prompt_id] = parsed
+                        if len(_PENDING_PROMPTS) > 200:
+                            for k in list(_PENDING_PROMPTS.keys())[:-100]:
+                                _PENDING_PROMPTS.pop(k, None)
+            except Exception:
+                pass
+            return orig_put(item, *args, **kwargs)
+
+        queue.put = _wrapped_put
+        queue._time_image_prompt_hooked = True
+        _PENDING_QUEUE_HOOKED = True
+    except Exception:
+        pass
+
+
+def _take_prompt(prompt_id):
+    with _PENDING_LOCK:
+        return _PENDING_PROMPTS.pop(str(prompt_id), None)
+
+# 历史记录PRO 默认存储目录：ComfyUI/output/prompt_history
+DEFAULT_ROOT = Path(folder_paths.get_output_directory()) / "prompt_history"
 ROOT = DEFAULT_ROOT
 THUMBS = ROOT / "thumbs"
 # Physically archived "kept" originals, one sub-folder per user folder plus a
@@ -40,6 +125,23 @@ THUMB_EDGE = 320
 _LOCK = threading.RLock()
 
 _SAFE_FOLDER = re.compile(r"^[^\\/:*?\"<>|\x00]{1,40}$")
+# 层级文件夹：允许 "父/子/孙" 形式，每一段都必须单独通过 _SAFE_FOLDER 校验。
+_SAFE_SEGMENT = re.compile(r"^[^\\/:*?\"<>|\x00]{1,40}$")
+_MAX_FOLDER_DEPTH = 8
+
+
+def _valid_folder(name):
+    """校验文件夹名，支持 "父/子" 层级路径。返回规范化字符串或 None。"""
+    name = str(name or "").strip().strip("/")
+    if not name:
+        return None
+    parts = name.split("/")
+    if not parts or len(parts) > _MAX_FOLDER_DEPTH:
+        return None
+    for part in parts:
+        if part in (".", "..", "thumbs") or not _SAFE_SEGMENT.match(part):
+            return None
+    return "/".join(parts)
 
 # Media kinds the gallery can display. Videos are recognised purely by their
 # file extension so no external probe/DB is required; image handling is left
@@ -150,13 +252,6 @@ def _write(data):
         tmp = INDEX.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
         tmp.replace(INDEX)
-
-
-def _valid_folder(name):
-    name = str(name or "").strip()
-    if not _SAFE_FOLDER.match(name) or name in (".", "..", "thumbs"):
-        return None
-    return name
 
 
 def _source_path(item):
@@ -351,7 +446,9 @@ def _archives_drop_cat(image, category):
 
 
 def _arch_cat(rel):
-    return str(rel).split("/", 1)[0]
+    # 归档 rel 格式为 "category/arch_name"，arch_name 不含 "/"，
+    # 而 category 现在可能是 "父/子" 层级，因此从右侧切分。
+    return str(rel).rsplit("/", 1)[0]
 
 
 def _archive_image(run_id, index, image, category):
@@ -362,8 +459,8 @@ def _archive_image(run_id, index, image, category):
     cleaned up their temp/output originals, so a "selected" image always has
     a physical copy under kept/.
     """
-    category = str(category or "")
-    if not category or category in (".", "..") or not _SAFE_FOLDER.match(category):
+    category = _valid_folder(category) or ""
+    if not category:
         return None
     # Prefer the live original. If the user already deleted the default output
     # image, fall back to any existing kept copy so archiving still succeeds.
@@ -373,8 +470,8 @@ def _archive_image(run_id, index, image, category):
         for rel in _archives(image):
             if not isinstance(rel, str) or "/" not in rel:
                 continue
-            cat, arch_fname = rel.split("/", 1)
-            if _SAFE_FOLDER.match(cat) and (KEPT / cat / arch_fname).is_file():
+            cat, arch_fname = rel.rsplit("/", 1)
+            if _valid_folder(cat) and (KEPT / cat / arch_fname).is_file():
                 source = KEPT / cat / arch_fname
                 fname = arch_fname
                 break
@@ -401,8 +498,8 @@ def _archive_image(run_id, index, image, category):
 
 
 def _drop_archive_one(run_id, index, category):
-    category = str(category or "")
-    if not category or not _SAFE_FOLDER.match(category):
+    category = _valid_folder(category) or ""
+    if not category:
         return
     prefix = "%s__%d__" % (_arch_id(run_id), int(index))
     try:
@@ -414,8 +511,8 @@ def _drop_archive_one(run_id, index, category):
 
 
 def _drop_archive_run_cat(run_id, category):
-    category = str(category or "")
-    if not category or not _SAFE_FOLDER.match(category):
+    category = _valid_folder(category) or ""
+    if not category:
         return
     prefix = _arch_id(run_id) + "__"
     try:
@@ -429,12 +526,10 @@ def _drop_archive_run_cat(run_id, category):
 def _drop_archive_run(run_id):
     prefix = _arch_id(run_id) + "__"
     try:
-        for cat_dir in KEPT.iterdir():
-            if not cat_dir.is_dir():
-                continue
-            for f in cat_dir.iterdir():
-                if f.is_file() and f.name.startswith(prefix):
-                    f.unlink(missing_ok=True)
+        # 递归遍历：category 现在可能是 "父/子" 层级目录。
+        for f in KEPT.rglob("*"):
+            if f.is_file() and f.name.startswith(prefix):
+                f.unlink(missing_ok=True)
     except OSError:
         pass
 
@@ -444,7 +539,7 @@ def _has_kept_copy(image, category):
     for rel in _archives(image):
         if not isinstance(rel, str) or "/" not in rel:
             continue
-        cat, fname = rel.split("/", 1)
+        cat, fname = rel.rsplit("/", 1)
         if cat == category and Path(fname).name == fname and (KEPT / cat / fname).is_file():
             return True
     return False
@@ -481,8 +576,8 @@ def _archived_full(image):
     for rel in _archives(image):
         if not isinstance(rel, str) or "/" not in rel:
             continue
-        category, fname = rel.split("/", 1)
-        if not _SAFE_FOLDER.match(category) or Path(fname).name != fname:
+        category, fname = rel.rsplit("/", 1)
+        if not _valid_folder(category) or Path(fname).name != fname:
             continue
         if (KEPT / category / fname).is_file():
             return ("./time-image/gallery/file?rel=" +
@@ -518,6 +613,18 @@ def _public_run(run):
         "totalMs": run.get("totalMs", 0),
         "samplers": run.get("samplers", []),
         "images": images,
+        # 历史记录PRO 字段
+        "promptId": run.get("promptId", ""),
+        "workflowId": run.get("workflowId", ""),
+        "workflowName": run.get("workflowName", ""),
+        "summaryPrompt": run.get("summaryPrompt", ""),
+        "positivePrompts": run.get("positivePrompts", []),
+        "negativePrompts": run.get("negativePrompts", []),
+        "otherPrompts": run.get("otherPrompts", []),
+        "notes": run.get("notes", []),
+        "seeds": run.get("seeds", []),
+        "nodes": run.get("nodes", []),
+        "nodeCount": run.get("nodeCount", 0),
     }
 
 
@@ -629,6 +736,14 @@ async def gallery_record(request):
     samplers = samplers[:64] if isinstance(samplers, list) else []
     thumbs = await asyncio.to_thread(_make_thumbs, clean)
 
+    # 历史记录PRO：取出提交时抓取的提示词/参数（前端也可能直接传来）
+    prompt_id = str(payload.get("promptId", "") or "")
+    parsed = _take_prompt(prompt_id) if prompt_id else None
+    if not parsed and isinstance(payload.get("prompt"), dict):
+        parsed = payload.get("prompt")
+    if not parsed:
+        parsed = {}
+
     def commit():
         data = _read()
         if folder not in data["folders"]:
@@ -643,6 +758,18 @@ async def gallery_record(request):
                 for s in samplers if isinstance(s, dict)
             ],
             "images": [],
+            # 历史记录PRO 字段
+            "promptId": prompt_id,
+            "workflowId": str(parsed.get("workflowId", "") or ""),
+            "workflowName": str(parsed.get("workflowName", "") or ""),
+            "summaryPrompt": str(parsed.get("summary_prompt", "") or ""),
+            "positivePrompts": parsed.get("positive_prompts", []) or [],
+            "negativePrompts": parsed.get("negative_prompts", []) or [],
+            "otherPrompts": parsed.get("other_prompts", []) or [],
+            "notes": parsed.get("notes", []) or [],
+            "seeds": parsed.get("seeds", []) or [],
+            "nodes": parsed.get("nodes", []) or [],
+            "nodeCount": int(parsed.get("node_count", 0) or 0),
         }
         for index, (item, thumb_info) in enumerate(zip(clean, thumbs)):
             thumb, width, height = thumb_info
@@ -894,8 +1021,8 @@ async def gallery_delete_image(request):
             for rel in _archives(image):
                 if not isinstance(rel, str) or "/" not in rel:
                     continue
-                category, fname = rel.split("/", 1)
-                if not _SAFE_FOLDER.match(category) or Path(fname).name != fname:
+                category, fname = rel.rsplit("/", 1)
+                if not _valid_folder(category) or Path(fname).name != fname:
                     continue
                 try:
                     (KEPT / category / fname).unlink(missing_ok=True)
@@ -1053,7 +1180,295 @@ async def gallery_clear(request):
     })
 
 
+# ---------------------------------------------------------------------------
+# 历史记录PRO 新增路由：素材上传 / 工作流列表 / 工作流改名 / 更新日志
+# ---------------------------------------------------------------------------
+
+_UPLOAD_EXTS = {
+    ".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff",
+    ".mp4", ".webm", ".mov", ".mkv", ".avi", ".m4v",
+}
+
+
+@PromptServer.instance.routes.post("/time-image/gallery/upload")
+async def gallery_upload(request):
+    """上传本地素材到图像库。支持 multipart（file_up 字段）与 JSON base64。"""
+    import asyncio
+    import base64
+    import datetime as _dt
+
+    try:
+        ctype = request.headers.get("Content-Type", "")
+        saved = []  # (filename, subfolder, type)
+        if "multipart/form-data" in ctype:
+            reader = await request.multipart()
+            while True:
+                part = await reader.next()
+                if part is None:
+                    break
+                if not part.name or part.filename is None:
+                    continue
+                fname = str(part.filename or "")
+                ext = Path(fname).suffix.lower()
+                if ext not in _UPLOAD_EXTS:
+                    continue
+                blob = await part.read()
+                saved.append((fname, blob))
+        else:
+            body = await request.json()
+            items = body.get("files", []) if isinstance(body, dict) else []
+            for it in items:
+                if not isinstance(it, dict):
+                    continue
+                fname = str(it.get("filename", "") or "")
+                ext = Path(fname).suffix.lower()
+                if ext not in _UPLOAD_EXTS:
+                    continue
+                try:
+                    blob = base64.b64decode(str(it.get("data", "") or ""))
+                except Exception:
+                    continue
+                saved.append((fname, blob))
+
+        if not saved:
+            return web.json_response({"ok": False, "error": "no supported files"})
+
+        folder = _valid_folder(request.query.get("folder", "") or "") or DEFAULT_FOLDER
+        out_dir = Path(folder_paths.get_output_directory())
+        sub = "TimeImageGalleryUploads"
+        dest_dir = out_dir / sub
+        dest_dir.mkdir(parents=True, exist_ok=True)
+
+        def _write_files():
+            written = []
+            for fname, blob in saved:
+                safe = re.sub(r"[^A-Za-z0-9._\-\u4e00-\u9fff]", "_", Path(fname).name) or "upload"
+                stamp = _dt.datetime.now().strftime("%Y%m%d%H%M%S%f")[:-3]
+                final = f"{stamp}_{safe}"
+                (dest_dir / final).write_bytes(blob)
+                written.append({"filename": final, "subfolder": sub, "type": "output"})
+            return written
+
+        written = await asyncio.to_thread(_write_files)
+        if not written:
+            return web.json_response({"ok": False, "error": "write failed"})
+
+        thumbs = await asyncio.to_thread(_make_thumbs, written)
+
+        def commit():
+            data = _read()
+            if folder not in data["folders"]:
+                data["folders"].append(folder)
+            run = {
+                "id": "r_%d_%s" % (int(time.time() * 1000), os.urandom(3).hex()),
+                "folder": folder,
+                "time": int(time.time() * 1000),
+                "totalMs": 0,
+                "samplers": [],
+                "images": [],
+                "promptId": "", "workflowId": "", "workflowName": "",
+                "summaryPrompt": "", "positivePrompts": [], "negativePrompts": [],
+                "otherPrompts": [], "notes": [], "seeds": [], "nodes": [], "nodeCount": 0,
+                "origin": "upload",
+            }
+            for index, (item, thumb_info) in enumerate(zip(written, thumbs)):
+                thumb, width, height = thumb_info
+                image = {**item, "thumb": thumb, "width": width, "height": height}
+                run["images"].append(image)
+                if folder != DEFAULT_FOLDER:
+                    _archive_image(run["id"], index, image, folder)
+            data["runs"].insert(0, run)
+            while len(data["runs"]) > MAX_RUNS:
+                dropped = data["runs"].pop()
+                _drop_thumbs(dropped)
+                _drop_archive_run(dropped.get("id", ""))
+            _write(data)
+            return _public_run(run)
+
+        run = await asyncio.to_thread(commit)
+        return web.json_response({"ok": True, "run": run, "count": len(written)})
+    except Exception as exc:
+        return web.json_response({"ok": False, "error": str(exc)}, status=400)
+
+
+@PromptServer.instance.routes.get("/time-image/gallery/workflows")
+async def gallery_workflows(request):
+    """按工作流ID聚合的工作流列表（名称可改，ID 稳定）。"""
+    data = _read()
+    by_id = {}
+    for run in data.get("runs", []):
+        wf_id = str(run.get("workflowId", "") or "")
+        if not wf_id:
+            continue
+        name = str(run.get("workflowName", "") or "")
+        entry = by_id.setdefault(wf_id, {"id": wf_id, "name": name, "count": 0})
+        if name and (not entry["name"] or entry["name"] == "workflow"):
+            entry["name"] = name
+        entry["count"] += 1
+    items = sorted(by_id.values(), key=lambda x: x["count"], reverse=True)
+    return web.json_response({"workflows": items})
+
+
+@PromptServer.instance.routes.post("/time-image/gallery/rename_workflow")
+async def gallery_rename_workflow(request):
+    """按工作流ID改名（名称可随意改，ID 不变）。"""
+    try:
+        body = await request.json()
+    except Exception:
+        raise web.HTTPBadRequest(text="invalid JSON")
+    wf_id = str(body.get("workflowId", "") or "").strip()
+    new_name = str(body.get("name", "") or "").strip()
+    if not wf_id or not new_name:
+        return web.json_response({"ok": False, "error": "missing workflowId or name"})
+
+    def commit():
+        data = _read()
+        n = 0
+        for run in data.get("runs", []):
+            if str(run.get("workflowId", "") or "") == wf_id:
+                run["workflowName"] = new_name
+                n += 1
+        if n:
+            _write(data)
+        return n
+
+    n = await asyncio.to_thread(commit)
+    return web.json_response({"ok": True, "updated": n})
+
+
+@PromptServer.instance.routes.get("/time-image/gallery/updates")
+async def gallery_updates(request):
+    """历史记录PRO 更新日志（最新在最上面）。"""
+    return web.json_response({"updates": _UPDATE_LOG})
+
+
+_UPDATE_LOG = [
+    {"version": "PRO 1.0", "date": "2026-12-21", "items": [
+        "历史记录PRO 上线：Time ai × Peace286 联合研发",
+        "新增全部提示词、种子、节点参数记录与搜索筛选",
+        "新增本地素材上传、拖入对比、主题与多语言",
+    ]},
+]
+
+
+
+@PromptServer.instance.routes.get("/time-image/gallery/list_dirs")
+async def gallery_list_dirs(request):
+    """图形化路径选择：列出目录。移植自 ComfyUI-PromptHistory。"""
+    quick_paths = []
+    try:
+        raw_path = (request.rel_url.query.get("path") or "").strip()
+        default_dir = str(DEFAULT_ROOT)
+        if default_dir:
+            quick_paths.append({"label": "default", "path": default_dir})
+        cur_data_dir = str(ROOT)
+        if cur_data_dir and cur_data_dir != default_dir:
+            quick_paths.append({"label": "current", "path": cur_data_dir})
+        home_dir = os.path.expanduser("~")
+        try:
+            if home_dir and os.path.isdir(home_dir):
+                quick_paths.append({"label": "home", "path": home_dir})
+        except OSError:
+            pass
+        out_dir = folder_paths.get_output_directory()
+        if out_dir and os.path.isdir(out_dir):
+            quick_paths.append({"label": "output", "path": out_dir})
+
+        if raw_path == "__ROOTS__":
+            roots = []
+            if os.name == "nt":
+                import string
+                for letter in string.ascii_uppercase:
+                    dp = f"{letter}:\\"
+                    try:
+                        if os.path.exists(dp):
+                            roots.append({"name": dp, "path": dp})
+                    except OSError:
+                        continue
+            else:
+                roots.append({"name": "/", "path": "/"})
+                for qp in quick_paths:
+                    try:
+                        if qp["path"] != "/" and os.path.isdir(qp["path"]):
+                            roots.append({"name": qp["path"], "path": qp["path"]})
+                    except OSError:
+                        continue
+            return web.json_response({"current": "", "parent": "", "dirs": roots,
+                                      "quick_paths": quick_paths, "is_roots": True})
+
+        target = raw_path or cur_data_dir or default_dir or home_dir
+        target = os.path.abspath(os.path.expanduser(target))
+        try:
+            target_exists = os.path.isdir(target)
+        except OSError:
+            target_exists = False
+        if not target_exists:
+            probe = target
+            while probe:
+                try:
+                    if os.path.isdir(probe):
+                        break
+                except OSError:
+                    pass
+                nxt = os.path.dirname(probe)
+                if nxt == probe:
+                    break
+                probe = nxt
+            try:
+                target = probe if (probe and os.path.isdir(probe)) else home_dir
+            except OSError:
+                target = home_dir
+
+        parent = os.path.dirname(target)
+        if parent == target:
+            parent = "__ROOTS__"
+        dirs = []
+        try:
+            with os.scandir(target) as it:
+                for entry in it:
+                    try:
+                        if entry.name.startswith("."):
+                            continue
+                        if entry.is_dir(follow_symlinks=True):
+                            dirs.append({"name": entry.name, "path": entry.path})
+                    except OSError:
+                        continue
+        except PermissionError:
+            return web.json_response({"error": "Permission denied", "current": target,
+                                      "parent": parent, "dirs": [], "quick_paths": quick_paths}, status=403)
+        except Exception as e:
+            return web.json_response({"error": str(e), "current": target,
+                                      "parent": parent, "dirs": [], "quick_paths": quick_paths}, status=400)
+        dirs.sort(key=lambda d: d["name"].lower())
+        return web.json_response({"current": target, "parent": parent, "dirs": dirs,
+                                  "quick_paths": quick_paths, "is_roots": False})
+    except Exception as e:
+        return web.json_response({"error": str(e), "current": "", "parent": "__ROOTS__",
+                                  "dirs": [], "quick_paths": quick_paths, "is_roots": False}, status=500)
+
+
+@PromptServer.instance.routes.post("/time-image/gallery/mkdir")
+async def gallery_mkdir(request):
+    """图形化路径选择：新建目录。"""
+    try:
+        body = await request.json()
+    except Exception:
+        return web.json_response({"error": "Invalid JSON body"}, status=400)
+    parent = str(body.get("parent") or "").strip()
+    name = str(body.get("name") or "").strip()
+    if not parent or parent == "__ROOTS__" or not os.path.isdir(parent):
+        return web.json_response({"error": "Invalid parent directory"}, status=400)
+    if not name or name in (".", "..") or "/" in name or "\\" in name or ":" in name:
+        return web.json_response({"error": "Invalid folder name"}, status=400)
+    new_path = os.path.abspath(os.path.join(parent, name))
+    try:
+        os.makedirs(new_path, exist_ok=True)
+    except Exception as e:
+        return web.json_response({"error": str(e)}, status=400)
+    return web.json_response({"ok": True, "path": new_path})
+
 def register():
     """Kept as a no-op marker; routes are registered at import time."""
     _ensure()
+    _install_prompt_hook()
     return None
