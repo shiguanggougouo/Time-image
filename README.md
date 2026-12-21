@@ -82,76 +82,42 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 
 ## 2. 浮动图像库按钮（T）
 
-图像库是一个**全局功能，不是节点**。在设置里打开 **显示图像库按钮 / Show Image Gallery Button**（默认关闭）后，画布上出现一个圆形 **T** 按钮；按住可把它拖到任意位置（位置会被记住），**单击**（不拖动）打开一个大窗口（约 1540×1080，自适应屏幕），按「每次生成」分组展示你出过的所有图像和视频。
+图像库是**全局功能，不是节点**。在设置里打开 **显示图像库按钮**（默认关闭）后，画布上出现圆形 **T** 按钮：拖动可换位置，**单击**打开大窗口，按「每次生成」分组显示你出过的所有图像和视频。窗口顶部有 **打开对比**、**清空**（只清当前文件夹）、**关闭**。
 
-![图像库主界面：按生成分组，左侧文件夹分类，每组头部一行显示分辨率/时长/采样器/名称/备注](docs/image-gallery-window.jpg)
-
-窗口顶部从左到右是：标题「图像库」、生成次数（如 `11 次生成`）、**打开对比**（直接进入 A/B 对比）、**清空**（只清当前文件夹）、**关闭**。下面按四个功能块介绍用法。
+![图像库主界面：按生成分组](docs/image-gallery-window.jpg)
 
 ### 功能一：完整历史记录
 
-每一次生成是一张卡片，关键信息集中在卡片头部**一排**显示（见上方主界面图红框处）：
+每次生成是一张卡片，头部一排显示分辨率、总时长、采样器耗时、图像名和备注，点名字可直接改名。卡片下方是这次的缩略图：视频带 `▶ 视频` 角标；每张图**左上**是 `✎`（改名/备注）和红心（收藏），**右上**是 `✕`（删除单张）。点缩略图进入灯箱，可缩放平移、用 `←` `→` 翻看上一张/下一张，`Esc` 关闭。默认只收录「保存图像」的输出，不收临时预览。
 
-- **分辨率**：如 `960 × 1696`，是记录时读取的真实宽高，原图后来被清理也能显示。
-- **总时长**：本次生成总耗时。
-- **采样器生成时长**：只显示耗时最长的那个采样器（如 `SelfLiftAvatarH3Sampler: 2:34 s`），格式为「采样器名: 时间」；完整采样器明细点开图像，在放大视图底部查看。
-- **图像名字**：显示当前激活图的名字，可**直接点击就地改名**（不会改动原图文件名）。
-- **备注**：可就地添加，`＋ 添加备注` 为占位提示。
-- 所有时长统一 `M:SS s` 格式（15 秒显示为 `0:15 s`）。
-
-![完整历史记录：卡片头部一排显示分辨率 / 总时长 / 采样器耗时 / 图像名 / 备注，缩略图左上改名收藏、右上删除](docs/gallery-history-info.png)
-
-**缩略图网格**：卡片下方是该次生成的图/视频缩略图。视频带 `▶ 视频` 角标，缩略图由后端自动抽取视频中部画面生成（早期空白的会自动补抽帧）。每张缩略图**左上角**是 `✎`（改名/备注）和红心（收藏），**右上角**是 `✕`（删除单张，立即生效，不影响同组其他图）。鼠标移到某张缩略图上，卡片头部就切换显示它的信息并高亮该图；**默认激活最后一张**。无法生成预览的无效条目（如误记进来的 `.safetensors`）会自动隐藏，不留空格。
-
-**放大查看**：点缩略图进入灯箱，滚轮以光标为中心缩放、按住拖动平移、双击复位适应窗口，底部显示缩放比例；点图片外空白或 `Esc` 关闭。底部有一行完整信息（总时长、各采样器耗时、时间、图像名、视频带 `[视频]`、分辨率）和操作按钮（见功能三、四）。灯箱左右两侧有上一张 / 下一张按钮，也可用 `←` `→` 翻看当前筛选下的所有图像与视频；视频可直接在灯箱里播放（带控制条）。
-
-**收录范围**：默认只收录「保存图像 / Save Image」的输出，不收录「预览图像 / Preview Image」等临时预览（`type=temp`），避免被中间预览刷屏；需要连预览一起收录时，在设置里关掉 **不收录预览图像节点 / Exclude preview-image nodes**。
-
-**记录落在磁盘**：记录与缩略图保存在当前根目录下（`index.json`、`thumbs/`），缩略图是 PIL 后台生成的真实 JPG，重启 ComfyUI、换浏览器都还在，原图被清理也能看预览。最多保留最近 80 次生成，超出自动淘汰最旧的。
+![完整历史记录：卡片头部一排信息，缩略图左上改名收藏、右上删除](docs/gallery-history-info.png)
 
 ### 功能二：素材分类整理
 
-**文件夹**：窗口左侧列出「全部 / ♥ 收藏 / 默认 / 自定义文件夹」，每项右侧数字为该分类的组数。点左下角「+ 新建文件夹」输入名字即可新建；在卡片头部右侧的「移动到」下拉框里把记录归入某文件夹（新生成的图归入当前选中的文件夹，默认「默认」）。删除文件夹不会删除图像，其中的记录会移回「默认」。点「全部」查看所有记录。
+左侧是文件夹列表（全部 / ♥ 收藏 / 默认 / 自定义），点「+ 新建文件夹」可新建，在卡片头部「移动到」把记录归入某文件夹。点缩略图左上红心收藏。**移入自定义文件夹或收藏的图，会自动复制一份原图到 `TimeImageGallery/kept/`，清空默认 output 也不会丢**。左下角「存储路径」可换根目录，「清空」只清当前文件夹（在收藏视图点清空只取消收藏）。
 
-![素材分类整理：左侧文件夹列表（全部 / 收藏 / 默认 / 自定义）与底部的「存储路径」「应用路径 / 恢复默认」](docs/gallery-folders-storage.png)
-
-**收藏**：点缩略图左上角的红心收藏 / 取消（红色实心 ♥ 为已收藏，空心 ♡ 为未收藏），「♥ 收藏」单独显示所有收藏图，状态写磁盘、跨重启保留。
-
-**默认素材不变，整理后的素材受保护**：默认文件夹里的素材保持原样；凡是被移入「默认」以外的文件夹、或被红心收藏的图，都会被视为你挑出来要保留的素材——后端把它们的**完整原图真实复制**到 `ComfyUI/output/TimeImageGallery/kept/<文件夹名>/`（收藏的另存一份到 `kept/__favorites__/`），按分类分好目录，可直接在本机打开。这些副本独立于 ComfyUI 的默认 output，清理默认 output 的图也不会影响它们；放大查看时会自动使用保留副本，默认图删掉后大图照样能开。一张图可同时存在于文件夹目录和收藏目录；移回「默认」、取消收藏或删除记录时，副本同步清理。
-
-**存储路径可切换**：左下角「存储路径」框显示当前根目录（默认 `ComfyUI/output/TimeImageGallery/`）。填入任意**绝对路径**后点「应用路径」（或回车）切换，之后新建的文件夹、记录、缩略图和精选归档都写到新目录；点「恢复默认」回到原位置。切换**不会自动搬运旧目录的文件**，需要你自行搬移。配置保存在 `user/time_image_gallery_root.json`，重启后仍生效。
-
-**清空只作用于当前文件夹**：顶部「清空」不清空整个图像库，而是只清当前选中的文件夹——选「全部」时等价于只清「默认」；选具体文件夹只清该文件夹（连同该分类的保留副本）；收藏与其它文件夹不受影响。在「♥ 收藏」视图点清空只取消所有收藏（保留记录与文件夹）。
+![素材分类整理：左侧文件夹列表与底部存储路径](docs/gallery-folders-storage.png)
 
 ### 功能三：素材的使用
 
-放大一张图（或视频）时，底部先是一行信息——总时长、各采样器耗时（如 `KSamplerSelect 0:00 s, SelfLiftAvatarH3Sampler 2:34 s`）、时间、图像名（视频带 `[视频]`）、分辨率——再是下面几个按钮：
+放大一张图后，底部是信息行和几个按钮：
 
-![素材的使用：灯箱底部一行信息，以及设为 A / 设为 B / A-B 对比 / 备注改名 / 发送到画布 / 打开工作流按钮](docs/gallery-viewer-actions.png)
+![素材的使用：灯箱底部信息行与操作按钮](docs/gallery-viewer-actions.png)
 
-- **备注 / 改名**：点缩略图左上角的 `✎`，或灯箱底部的「备注 / 改名」打开编辑框，设置**显示名称**和**备注**；也可直接改卡片头部的信息行。设置后各处**只显示新名称、不再显示原始文件名**（缩略图标签、卡片头、放大视图、对比标签一致）；写磁盘、跨重启保留，名字留空即恢复原文件名。只改显示文字，不影响原文件和归档副本。
-- **发送到画布（橙按钮）**：把这张图（视频用其缩略帧）复制到 ComfyUI 的 input 目录，并**新建一个「加载图像 / LoadImage」节点**指向它、自动选中。只新增节点，**不改动也不连接现有工作流**，K 采样等连接仍需你手动接。**成功不弹窗**：按钮就地变绿显示「已发送 ✓」约 1.8 秒后恢复，不打断你继续看图；失败才变红并显示原因。
-- **打开工作流（青蓝按钮）**：点击后**直接打开生成这张图的原始工作流**。ComfyUI 生成图片时会把完整工作流嵌进 PNG/WebP 元数据，本功能读取这份内嵌信息并原样恢复当时的整张工作流（节点、连线、参数都在），等同于把这张图拖回画布的效果；视频等没有内嵌元数据的媒体，由 ComfyUI 自动新建工作流并放入对应的加载节点。无需先另存工作流文件。
+- **备注 / 改名**：点 `✎` 或灯箱底部按钮，改显示名和备注，写磁盘保留；原名不再显示。
+- **发送到画布（橙）**：把图复制到 input 并**新建一个 LoadImage 节点**指向它，不改现有工作流；成功不弹窗，按钮变绿显示「已发送 ✓」。
+- **打开工作流（青蓝）**：**直接打开生成这张图的原始工作流**（节点、连线、参数都在）；没有内嵌信息的视频等会由 ComfyUI 新建工作流并放入加载节点。
 
 ### 功能四：全能对比
 
-**两种进入方式**：① 在灯箱底部把两张图分别「设为 A」「设为 B」，再点「A/B 对比」——选中的按钮会变成**实心色块并带 ✓**（A 蓝、B 橙），一眼就能看出哪张已标记；② 直接点图像库窗口顶部的「打开对比」进入空对比界面。
+在灯箱把两张图分别「设为 A」「设为 B」再点「A/B 对比」，或直接点窗口顶部「打开对比」。选中 A 蓝、B 橙，实心带 ✓。三种模式：**中缝**（拖动分缝揭示，适合看同一构图的细微差异）、**横向**（左右并排）、**上下**（上下排列）；后两种可拖中线调比例，都能「交换 A/B」。
 
-**三种对比模式**（顶部工具栏切换，见下图）：**中缝对比**（A/B 重叠、拖动分缝揭示）、**横向对比**（A/B 左右并排、各自完整显示）、**上下对比**（A/B 上下排列）。后两种可拖动中线调整各占比例；三种模式都支持「交换 A/B」，交换后保留当前模式与比例，交换时视频会**暂停并停在原进度**，不会从头播放。
+![A/B 对比：中缝模式与顶部工具栏](docs/gallery-ab-modes.jpg)
 
-![A/B 对比：中缝模式，A/B 重叠、可拖动分缝揭示；顶部工具栏可切换模式（中缝 / 横向 / 上下）、交换 A/B、播放 / 重播、本地 → A / 本地 → B](docs/gallery-ab-modes.jpg)
+- **视频同步**：两个视频同时开播、时间一致，短片播完停在末帧等待；「播放」是播放/暂停切换（暂停后再点继续），想从头重播点「重播」。空格播放/暂停、`Esc` 退出。
+- **本地文件**：点「本地 → A / B」选文件，或直接**把文件拖进窗口**（左半进 A、右半进 B），图像视频都支持，只在本会话预览。
 
-对照上图，对比界面自上而下三部分：**顶部工具栏**（「A/B 对比」→ 中缝 / 横向 / 上下 → 交换 A/B → 播放 → 重播 → 本地 → A → 本地 → B → 关闭）、**对比舞台**（左上 `A · 文件名`、右上 `B · 文件名` 标明两侧来源；中缝模式下左右拖动分缝，`←` `→` 可微调）、**底部提示**（拖动分缝 / `←` `→` 移动 · 空格播放·暂停 · `Esc` 退出）。选模式的原则：中缝适合看同一构图的细微差异，横向适合并排比较不同画面，上下则是纵向排列。
-
-**视频同步播放**：点任一视频的播放键或工具栏「播放」，两个视频**同时开播、时间一致**（以较长者为主时钟；点任一个的播放 / 暂停 / 拖进度，另一个都会跟随）。时长不同时**较短的播完会停在最后一帧**等待较长的播完，不循环回开头。工具栏「播放」是**纯播放 / 暂停切换**：暂停后再点是从当前位置继续播放（不回到开头）；想从头重播请点旁边的「**重播**」按钮（两个视频归零后重新同步开播；两个都播完时点「播放」也会从头开始）。`←` `→` 微调分缝、空格播放 / 暂停、`Esc` 退出。
-
-**本地文件对比**：点工具栏「本地 → A」「本地 → B」分别选本机文件，或直接**把文件拖进对比窗口**（左半边进 A、右半边进 B；一次拖两个会同时填入 A 和 B）。本地图像和视频都支持，无需先导入图像库；文件只在本浏览器会话内预览，不写入图像库或磁盘。
-
-### 界面与语言
-
-界面是冷调深青 + 微软磨砂风格：主背景 `#1A2221`、面板 `#212B2A`、卡片 `#273332`、悬浮层 `#2C3938`，主色雾湖蓝 `#5FA8A6`，另有低饱和的成功 / 警告 / 错误 / 信息色；窗口、侧栏、卡片、灯箱与对比工具条都带亚克力磨砂质感，看图舞台保留深色衬底以便看清图片。仅为外观，不影响节点与性能。界面文字默认中文，专业术语（Samplers / KSampler）保留英文；需要英文界面可在浏览器控制台执行 `localStorage.setItem("TimeImage.ImageGallery.Lang","en")` 后刷新。
-
-> **会影响 ComfyUI 渲染时间吗？** 不会。该功能不注册任何节点、不参与图像生成：只在执行结束时发一次很小的 HTTP 请求，缩略图由后端在独立线程里用 PIL 缩小生成（不占 GPU、不在渲染主流程中）。前端仅是几个轻量事件监听，对画布与出图速度没有可感知影响。采样器耗时由前端在节点执行切换时打点（如 `KSampler`、`KSamplerAdvanced` 等含 sampler 的节点），可能与后端日志有毫秒级误差。
+界面文字默认中文，要英文界面在浏览器控制台执行 `localStorage.setItem("TimeImage.ImageGallery.Lang","en")` 后刷新。
 
 ## 3. Time・Res Fixer (Img/Mask)
 
@@ -498,76 +464,42 @@ When you save a workflow, the Images and Resolution switches, the maximum-edge l
 
 ## 2. Floating image gallery button (T)
 
-The image gallery is a **global feature, not a node**. After enabling **Show Image Gallery Button** in Settings (off by default), a round **T** button appears on the canvas; drag it anywhere to reposition it (the position is remembered), or **single-click** (without dragging) to open a large window (~1540×1080, auto-fits the screen) that shows every image and video you have generated, grouped by run.
+The gallery is a **global feature, not a node**. Enable **Show Image Gallery Button** in Settings (off by default) and a round **T** button appears on the canvas: drag it to move it, or **single-click** to open a large window that shows every image and video you have generated, grouped by run. The title bar has **Open compare**, **Clear** (current folder only) and **Close**.
 
-![Gallery main window: runs grouped together, folders on the left, each header showing resolution / time / sampler / name / note on one row](docs/image-gallery-window.jpg)
-
-Across the top of the window: the "Image Gallery" title, the run count (e.g. `11 runs`), **Open compare** (jump straight to the A/B view), **Clear** (clears only the current folder), and **Close**. The four function blocks below explain how to use it.
+![Gallery main window: runs grouped together](docs/image-gallery-window.jpg)
 
 ### Function 1: Complete generation history
 
-Each generation is one card, with its key information in a **single header row** (see the red boxes in the main-window image above):
+Each generation is one card, with resolution, total time, sampler time, image name and note on a single header row; click the name to rename it in place. Below are that run's thumbnails: videos carry a `▶ Video` badge; each thumbnail has `✎` (rename / note) and a heart (favourite) at its **top-left** and `✕` (delete just this image) at its **top-right**. Click a thumbnail to open the lightbox, where you can zoom / pan, use `←` `→` to page through images and press `Esc` to close. By default only "Save Image" outputs are collected, not temporary previews.
 
-- **Resolution** — e.g. `960 × 1696`, the real width/height captured when recorded, still shown even after the original file is cleaned.
-- **Total time** — the whole run's duration.
-- **Sampler time** — only the slowest sampler is shown (e.g. `SelfLiftAvatarH3Sampler: 2:34 s`), in the form "sampler name: time"; the full per-sampler breakdown is in the enlarged view's footer.
-- **Image name** — the active image's name, **editable in place by clicking it** (the original filename is never changed).
-- **Note** — editable in place, with a `+ Add note` placeholder.
-- All durations use the uniform `M:SS s` format (e.g. 15 seconds shows as `0:15 s`).
+![Complete history: card header info row, with rename / favourite top-left and delete top-right on thumbnails](docs/gallery-history-info.png)
 
-![Complete history: a card header showing resolution / total time / sampler time / image name / note on one row, with rename / favourite top-left and delete top-right on thumbnails](docs/gallery-history-info.png)
+### Function 2: Folder classification
 
-**Thumbnail grid**: below the header are that run's image/video thumbnails. Videos carry a `▶ Video` badge; the thumbnail is a representative frame extracted automatically by the backend (older blank ones are backfilled automatically). Each thumbnail has `✎` (rename / note) and a heart (favourite) at its **top-left**, and `✕` (delete just this image, immediate, other images in the run unaffected) at its **top-right**. Hovering a thumbnail switches the header to that image's info and highlights its border; **the last image is active by default**. Entries that cannot produce a preview (e.g. a `.safetensors` model file mistakenly recorded) are hidden automatically and leave no empty slot.
+The left sidebar lists folders (All / ♥ Favourites / Default / custom). Click "+ New folder" to create one and use the "Move to" dropdown on a card to file it. Click the heart on a thumbnail to favourite it. **Images moved to a custom folder or favourited are copied to `TimeImageGallery/kept/`, so clearing the default output won't lose them.** The "Storage path" box at the bottom-left changes the root folder, and "Clear" affects only the current folder (in the Favourites view it only removes favourite flags).
 
-**Enlarge**: click a thumbnail to open the lightbox — scroll to zoom around the cursor, drag to pan, double-click to reset to fit, click empty space or press `Esc` to close, with the zoom ratio shown at the bottom. The footer shows one full line of info (total time, per-sampler times, timestamp, image name, `[Video]` for videos, resolution) plus the action buttons (see Functions 3 and 4). Previous / Next arrows sit on both sides of the lightbox; you can also use `←` `→` to page through all images and videos in the current filter. Videos play directly in the lightbox with controls.
-
-**What is recorded**: by default only "Save Image" outputs are collected; temporary "Preview Image" outputs (`type=temp`) are skipped so intermediate previews don't flood the gallery. To record previews too, turn off **Exclude preview-image nodes** in Settings.
-
-**Records live on disk**: records and thumbnails live under the current root (`index.json`, `thumbs/`). Thumbnails are real JPGs generated by PIL in a background thread, so they survive a ComfyUI restart and work in any browser, and stay viewable even after the source image is cleaned. The most recent 80 runs are kept; older ones are pruned automatically.
-
-### Function 2: Folder classification and protection
-
-**Folders**: the left sidebar lists "All / ♥ Favourites / Default / custom folders", each with its run count on the right. Click "+ New folder" at the bottom-left and enter a name to create one; file a run into a folder via the "Move to" dropdown at the card header's top-right (new generations go into the currently selected folder, "Default" by default). Deleting a folder keeps its images and moves its runs back to "Default". Click "All" to see every run.
-
-![Folder classification: the folder list (All / Favourites / Default / custom) on the left, with the Storage path field and Apply / Restore default at the bottom](docs/gallery-folders-storage.png)
-
-**Favourites**: click the heart at a thumbnail's top-left to add/remove a favourite (solid red ♥ = favourited, hollow ♡ = not). "♥ Favourites" shows all favourited images on their own; the state is saved to disk and survives restarts.
-
-**Default assets stay unchanged; sorted assets are protected**: files in the "Default" folder are left as-is. Any image moved into a non-default folder, or favourited with the red heart, counts as one you picked to keep — the backend copies its **full-resolution original** into `ComfyUI/output/TimeImageGallery/kept/<folder>/` (favourites also get a separate copy in `kept/__favorites__/`), sorted into directories you can open locally. These copies are independent of ComfyUI's default output, so deleting the default output images leaves them intact; the enlarged view automatically uses the kept copy, so the large image still opens after the default file is deleted. One image can live in both a folder directory and the favourites directory; moving it back to "Default", unfavouriting, or deleting the run removes the corresponding kept copies.
-
-**Storage root can be changed**: the "Storage path" box at the bottom-left shows the current root (default `ComfyUI/output/TimeImageGallery/`). Type any **absolute path** and click "Apply" (or press Enter) to switch; new folders, records, thumbnails and kept archives are then written under the new root. "Restore default" returns to the original location. Switching **does not move old files** — move them yourself. The choice is saved in `user/time_image_gallery_root.json` and survives restarts.
-
-**Clear is scoped to the current folder**: the "Clear" button in the title bar clears **only the currently selected folder** — with "All" selected it clears just "Default"; with a concrete folder selected it clears only that folder (including that category's kept copies); favourites and other folders are unaffected. Clearing from the "♥ Favourites" view only removes the favourite flags (records and folders are kept).
+![Folder classification: folder list and storage path](docs/gallery-folders-storage.png)
 
 ### Function 3: Using your assets
 
-While an image (or video) is enlarged, the footer first shows one line of info — total time, per-sampler times (e.g. `KSamplerSelect 0:00 s, SelfLiftAvatarH3Sampler 2:34 s`), timestamp, image name (`[Video]` for videos), resolution — followed by these buttons:
+With an image enlarged, the footer shows one info line and a few buttons:
 
-![Using assets: the lightbox info line plus the Set as A / Set as B / A-B Compare / Note-Rename / Send to canvas / Open workflow buttons](docs/gallery-viewer-actions.png)
+![Using assets: the lightbox info line and action buttons](docs/gallery-viewer-actions.png)
 
-- **Note / Rename**: click the `✎` at a thumbnail's top-left, or "Note / Rename" in the lightbox footer, to open the editor and set a **display name** and a **note**; you can also edit the card header's info row directly. Once set, **only the new name is shown everywhere — the original filename is no longer displayed** (thumbnail tags, card header, enlarged view and compare labels all match). Saved to disk and surviving restarts; leaving the name empty restores the original filename. Only the displayed text changes — the original file and kept copies are untouched.
-- **Send to canvas (orange button)**: copies that image (a video uses its thumbnail frame) into ComfyUI's input directory, then **creates a new built-in Load Image node** pointing at it and selects it. It only adds a node — **the existing workflow is never modified or rewired**; connect K-sampler etc. manually as needed. **No popup on success**: the button itself briefly turns green with "Sent ✓" (restores after ~1.8s), so nothing interrupts your viewing; only a failure turns it red with the reason.
-- **Open workflow (teal button)**: opens the **original workflow that generated this image** — ComfyUI embeds the full workflow into the PNG/WebP metadata when saving, and this feature reads that embedded data and restores the exact workflow from that run (nodes, links and settings intact), just like dragging the image back onto the canvas. Media without embedded metadata (e.g. videos) fall back to ComfyUI creating a new workflow with the matching loader node. **No need to save the workflow file separately**.
+- **Note / Rename**: click `✎` or the lightbox button to set a display name and note; saved to disk, and the original filename is no longer shown.
+- **Send to canvas (orange)**: copies the image into input and **creates a new Load Image node** pointing at it, without changing the existing workflow; no popup — the button turns green with "Sent ✓".
+- **Open workflow (teal)**: **opens the original workflow that generated the image** (nodes, links and settings intact); media without embedded metadata fall back to a new workflow with a loader node.
 
 ### Function 4: All-round comparison
 
-**Two ways in**: ① in the lightbox click "Set as A" and "Set as B" on two items, then click "A/B Compare" — a selected button turns into a **solid colour block with a ✓ check** (blue for A, orange for B), so it is obvious which slot is marked; ② click "Open compare" in the gallery window's title bar to open an empty compare view.
+In the lightbox set two images as "Set as A" and "Set as B", then click "A/B Compare"; or click "Open compare" in the title bar. A is blue and B orange, both solid with a ✓ when selected. Three modes: **Split wipe** (drag the divider to reveal, best for subtle differences in the same composition), **Horizontal** (side by side) and **Vertical** (stacked); the latter two allow dragging the divider, and all support "Swap A/B".
 
-**Three modes** (switch in the top toolbar, see the image below): **Split wipe** (A/B overlap, drag the divider to reveal), **Horizontal** (A/B side by side, each fully shown), **Vertical** (A/B stacked). In the latter two you can drag the divider to adjust each side's share; all three support "Swap A/B", which keeps the current mode and ratio, and when swapping, videos **pause and hold their current progress** instead of restarting.
+![A/B compare: split-wipe mode and the top toolbar](docs/gallery-ab-modes.jpg)
 
-![A/B compare: split-wipe mode with A/B overlapping and a draggable divider; the toolbar switches modes (Split / Horizontal / Vertical), swaps A/B, plays/replays and loads local files into A or B](docs/gallery-ab-modes.jpg)
+- **Synchronised video**: both videos start together on a shared clock, and the shorter one holds its last frame; "Play" toggles play/pause (resumes from the current position), while "Replay" restarts from 0. Space toggles play/pause, `Esc` exits.
+- **Local files**: click "Local → A / B" to pick files, or **drag files into the window** (left half → A, right half → B). Images and videos both work and preview only in this session.
 
-Referring to the image above, the compare view has three parts: **top toolbar** ("A/B Compare" → Split / Horizontal / Vertical → Swap A/B → Play → Replay → Local → A → Local → B → Close), **compare stage** (`A · filename` at top-left and `B · filename` at top-right identify each side; in split-wipe mode drag the divider left/right, and nudge it with `←` `→`), and **bottom hint** (drag divider / `←` `→` move it · Space play/pause · `Esc` exit). Which mode to pick: split wipe for subtle differences in the same composition, horizontal for side-by-side comparison of different images, vertical for a stacked layout.
-
-**Synchronised video playback**: pressing play on either video (or the toolbar "Play" button) starts **both at the same time on a shared clock** (the longer clip is the master; play/pause/seek on either one is mirrored to the other). When the two clips differ in length, the **shorter one holds its last frame** when it finishes instead of looping back, waiting for the longer one to end. The toolbar "Play" button is a **pure play/pause toggle**: after a pause it **resumes from the current position** (without rewinding); to restart from the beginning use the "**Replay**" button next to it (both reset to 0 and replay in sync; pressing "Play" after both have finished also restarts from 0). `←` `→` nudge the divider, Space toggles play/pause, `Esc` exits.
-
-**Local file comparison**: click "Local → A" / "Local → B" in the toolbar to pick files, or **drag files into the compare window** (left half → A, right half → B; dropping two files at once fills A and B together). Both local images and videos work, with no need to import into the gallery first; files preview only for the current browser session and are not written into the gallery or onto disk.
-
-### Interface and language
-
-The gallery uses a cool deep-teal + Microsoft acrylic look: main background `#1A2221`, panels `#212B2A`, cards `#273332`, floating layers `#2C3938`, primary mist-lake teal `#5FA8A6`, plus low-saturation success/warning/error/info colours. The window, sidebar, cards, lightbox and compare toolbars all have a frosted acrylic feel, while the viewing stage keeps a dark backdrop so images stay clear. Purely cosmetic — no effect on nodes or performance. UI text defaults to Chinese while technical terms (Samplers / KSampler) stay in English. For English UI, run `localStorage.setItem("TimeImage.ImageGallery.Lang","en")` in the browser console and refresh.
-
-> **Does it affect ComfyUI rendering time?** No. It registers no nodes and takes no part in generation: at the end of a run it sends one tiny HTTP request, and thumbnails are produced by the backend in a separate thread with PIL (no GPU, outside the render path). The front-end only has a few lightweight event listeners, with no perceptible effect on canvas or generation speed. Sampler times are measured in the front end at node-execution switches (nodes whose class contains "sampler", e.g. `KSampler`, `KSamplerAdvanced`) and may differ from backend logs by milliseconds.
+The UI defaults to Chinese; for English run `localStorage.setItem("TimeImage.ImageGallery.Lang","en")` in the browser console and refresh.
 
 ## 3. Time・Res Fixer (Img/Mask)
 
