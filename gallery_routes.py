@@ -852,6 +852,71 @@ async def gallery_annotate(request):
     })
 
 
+@PromptServer.instance.routes.post("/time-image/gallery/delete-image")
+async def gallery_delete_image(request):
+    """Delete a single image from a run (thumbnail, kept archives and the
+    index entry). Other images in the run are untouched.
+    """
+    import asyncio
+
+    try:
+        payload = await request.json()
+    except (ValueError, web.HTTPException):
+        raise web.HTTPBadRequest(text="invalid JSON")
+    if not isinstance(payload, dict):
+        raise web.HTTPBadRequest(text="expected JSON object")
+    run_id = str(payload.get("id", "") or "")
+    try:
+        index = int(payload.get("index", -1))
+    except (TypeError, ValueError):
+        index = -1
+    if not run_id or index < 0:
+        raise web.HTTPBadRequest(text="missing id or index")
+
+    def commit():
+        data = _read()
+        removed = False
+        for run in data["runs"]:
+            if run.get("id") != run_id:
+                continue
+            imgs = run.get("images", [])
+            if index >= len(imgs):
+                break
+            image = imgs[index]
+            # Remove the thumbnail file.
+            name = str(image.get("thumb", "") or "")
+            if name and name == Path(name).name:
+                try:
+                    (THUMBS / name).unlink(missing_ok=True)
+                except OSError:
+                    pass
+            # Remove every kept archive copy this image references.
+            for rel in _archives(image):
+                if not isinstance(rel, str) or "/" not in rel:
+                    continue
+                category, fname = rel.split("/", 1)
+                if not _SAFE_FOLDER.match(category) or Path(fname).name != fname:
+                    continue
+                try:
+                    (KEPT / category / fname).unlink(missing_ok=True)
+                except OSError:
+                    pass
+            imgs.pop(index)
+            removed = True
+            # Drop the run entirely if no images remain.
+            break
+        if removed:
+            data["runs"] = [r for r in data["runs"] if r.get("images")]
+            _write(data)
+        return data
+
+    data = await asyncio.to_thread(commit)
+    return web.json_response({
+        "ok": True,
+        "runs": [_public_run(r) for r in data["runs"]],
+    })
+
+
 @PromptServer.instance.routes.post("/time-image/gallery/delete-run")
 async def gallery_delete_run(request):
     import asyncio

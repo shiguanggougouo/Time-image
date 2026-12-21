@@ -53,13 +53,14 @@ const T = {
     delFolderConfirm: "删除文件夹「{name}」？其中的记录会移到「默认」，图像不会删除。",
     all: "全部",
     favorites: "收藏",
-    favHint: "点图像右上角的红心即可收藏，收藏的图像单独显示在这里",
+    favHint: "点图像左上角的红心即可收藏，右上角 ✕ 删除单张；收藏的图像单独显示在这里",
     favorite: "收藏",
     unfavorite: "取消收藏",
     defaultFolder: "默认",
     moveTo: "移动到",
     deleteRun: "删除本次记录",
     delRunConfirm: "删除这次生成记录？缩略图会一并删除。",
+    deleteImage: "删除这张图",
     dropHere: "把本次生成归入当前文件夹",
     loading: "加载中…",
     loadError: "读取图像库失败，请确认已重启 ComfyUI。",
@@ -85,6 +86,10 @@ const T = {
     resizeHint: "拖动中线调整比例 · ← → 微调 · 空格 播放/暂停 · Esc 退出",
     play: "播放",
     pause: "暂停",
+    syncPlay: "同步播放",
+    syncPlayTip: "播放/暂停：两个视频同步，暂停后再点为继续播放",
+    replay: "重播",
+    replayTip: "从头重新播放（两个视频时间归零）",
     slotA: "A",
     slotB: "B",
     openCompare: "打开对比",
@@ -109,8 +114,13 @@ const T = {
     sendToLoad: "发送到画布",
     sendToLoadTip: "发送到 ComfyUI「加载图像」节点（新建节点，不影响现有工作流）",
     sendBusy: "发送中…",
-    sendOk: "已发送，新建了「加载图像」节点：{name}",
+    sendDone: "已发送 ✓",
     sendFail: "发送失败：{msg}",
+    openWorkflow: "打开工作流",
+    openWorkflowTip: "打开生成这张图的原始工作流（读取图片内嵌的工作流信息）",
+    openWorkflowBusy: "打开中…",
+    openWorkflowDone: "已打开 ✓",
+    openWorkflowFail: "打开失败：{msg}",
   },
   en: {
     gallery: "Image Gallery",
@@ -136,13 +146,14 @@ const T = {
     delFolderConfirm: "Delete folder \"{name}\"? Its runs move to \"Default\"; images are kept.",
     all: "All",
     favorites: "Favorites",
-    favHint: "Click the red heart on an image to favourite it; favourites appear here",
+    favHint: "Click the red heart at an image's top-left to favourite it; ✕ at top-right deletes a single image; favourites appear here",
     favorite: "Favourite",
     unfavorite: "Remove favourite",
     defaultFolder: "Default",
     moveTo: "Move to",
     deleteRun: "Delete this record",
     delRunConfirm: "Delete this generation record? Its thumbnails will also be removed.",
+    deleteImage: "Delete this image",
     dropHere: "File this run under the current folder",
     loading: "Loading…",
     loadError: "Could not load the gallery. Please restart ComfyUI.",
@@ -168,6 +179,10 @@ const T = {
     resizeHint: "Drag divider to resize · ← → nudge · Space play/pause · Esc exit",
     play: "Play",
     pause: "Pause",
+    syncPlay: "Sync Play",
+    syncPlayTip: "Play/Pause both in sync; pressing again after pause resumes from the same position",
+    replay: "Replay",
+    replayTip: "Restart both videos from the beginning",
     slotA: "A",
     slotB: "B",
     openCompare: "Open compare",
@@ -192,8 +207,13 @@ const T = {
     sendToLoad: "Send to canvas",
     sendToLoadTip: "Send to a new ComfyUI Load Image node (does not touch the current workflow)",
     sendBusy: "Sending…",
-    sendOk: "Sent — created a Load Image node: {name}",
+    sendDone: "Sent ✓",
     sendFail: "Send failed: {msg}",
+    openWorkflow: "Open workflow",
+    openWorkflowTip: "Open the original workflow that generated this image (reads the embedded workflow data)",
+    openWorkflowBusy: "Opening…",
+    openWorkflowDone: "Opened ✓",
+    openWorkflowFail: "Open failed: {msg}",
   },
 };
 
@@ -227,7 +247,9 @@ function esc(value) {
 // 把当前这张图（图片或视频的缩略帧）上传到 ComfyUI 的 input 目录，
 // 然后在画布上新建一个系统自带的「加载图像 / LoadImage」节点并选中它。
 // 只新增节点，绝不改动/连接已有工作流。
-async function sendToLoadImage(image) {
+// 只负责把当前图（图片或视频缩略帧）上传到 ComfyUI 的 input/time_image 目录，
+// 返回 { storedName, savedPath }。sendToLoadImage 与 openAsWorkflow 共用这一步。
+async function uploadGalleryImage(image) {
   const isVid = isVideoItem(image);
   const url = isVid ? (image.thumb || image.full) : (image.full || image.thumb);
   if (!url) throw new Error("no image source");
@@ -248,6 +270,12 @@ async function sendToLoadImage(image) {
   const saved = await up.json();
   const storedName = [saved.subfolder, saved.name].filter(Boolean).join("/");
   const savedPath = [saved.type, saved.subfolder, saved.name].filter(Boolean).join("/");
+  return { storedName, savedPath };
+}
+
+// 在当前画布新建一个 LoadImage 节点并指向这张图。只新增节点，不动已有工作流。
+async function sendToLoadImage(image) {
+  const { storedName, savedPath } = await uploadGalleryImage(image);
 
   const LG = window.LiteGraph;
   if (!LG || !LG.createNode) throw new Error("LiteGraph unavailable");
@@ -271,6 +299,41 @@ async function sendToLoadImage(image) {
   app.graph.setDirtyCanvas?.(true, true);
   try { app.canvas?.selectNode?.(node); } catch (_) {}
   return savedPath;
+}
+
+// 用这张图打开它「自己的」工作流。ComfyUI 生成的 PNG/WebP 里内嵌了完整的
+// workflow 元数据（就是生成这张图时的那张工作流），所以走官方的 app.handleFile
+// ——它正是「把生成的图拖进画布自动恢复工作流」用的入口：读取内嵌 workflow →
+// loadGraphData 原样打开。没有 workflow 元数据的媒体（视频/普通图）由同一个入口
+// 回退为新建工作流 + 对应的 LoadImage / LoadVideo 节点。全程走 ComfyUI 原生路径。
+async function openAsWorkflow(image) {
+  const isVid = isVideoItem(image);
+  // 取原始文件（带内嵌元数据），不是缩略图。
+  const url = image.full || image.thumb;
+  if (!url) throw new Error("no image source");
+  const resp = await fetch(url);
+  if (!resp.ok) throw new Error(`fetch ${resp.status}`);
+  const blob = await resp.blob();
+
+  // 用原始文件名/扩展名构造 File，handleFile 据此判定类型与命名工作流。
+  const raw = String(image.filename || image.name || "image");
+  const base = raw.replace(/[^A-Za-z0-9._\-\u4e00-\u9fff]/g, "_") || "image";
+  const ext = (base.match(/\.([A-Za-z0-9]+)$/)?.[1] || (isVid ? "mp4" : "png")).toLowerCase();
+  const withExt = base.match(/\.[A-Za-z0-9]+$/) ? base : (base + "." + ext);
+  const MIME = {
+    png: "image/png", webp: "image/webp", jpg: "image/jpeg", jpeg: "image/jpeg",
+    mp4: "video/mp4", webm: "video/webm", mov: "video/quicktime", mkv: "video/x-matroska",
+  };
+  let mime = blob.type;
+  if (!mime || (!mime.startsWith("image/") && !mime.startsWith("video/"))) {
+    mime = MIME[ext] || (isVid ? "video/mp4" : "image/png");
+  }
+  const file = new File([blob], withExt, { type: mime });
+
+  if (typeof app.handleFile !== "function") throw new Error("handleFile unavailable");
+  // file_button = 用户主动选择文件。图片→恢复内嵌原工作流；视频→官方建 LoadVideo 节点。
+  await app.handleFile(file, "file_button");
+  return { name: withExt };
 }
 
 /* ------------------------------------------------------------- disk state */
@@ -713,11 +776,16 @@ function ensureStyles() {
     .tig-thumb:hover{border-color:var(--tig-sage);transform:translateY(-2px)}
     .tig-thumb.active{border-color:var(--tig-sage-soft);
       box-shadow:0 0 0 2px var(--tig-sage-glow),0 6px 18px rgba(0,0,0,.4)}
-    .tig-heart{position:absolute;top:5px;right:5px;width:28px;height:28px;border:none;border-radius:50%;
+    /* top-left: edit (✎) + heart; top-right: delete (✕) */
+    .tig-heart{position:absolute;top:5px;left:34px;width:28px;height:28px;border:none;border-radius:50%;
       background:rgba(0,0,0,.45);color:#fff;font-size:17px;line-height:28px;text-align:center;
-      cursor:pointer;padding:0;z-index:2;transition:transform .12s,background .12s}
+      cursor:pointer;padding:0;z-index:3;transition:transform .12s,background .12s}
     .tig-heart:hover{transform:scale(1.12);background:rgba(0,0,0,.65)}
     .tig-heart.on{color:var(--tig-err);background:rgba(230,239,239,.92)}
+    .tig-del{position:absolute;top:5px;right:5px;width:26px;height:26px;border:none;border-radius:6px;
+      background:rgba(0,0,0,.45);color:#fff;font-size:15px;line-height:26px;text-align:center;
+      cursor:pointer;padding:0;z-index:3;opacity:.8;transition:transform .12s,background .12s}
+    .tig-del:hover{transform:scale(1.1);background:var(--tig-err);opacity:1}
     .tig-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;
       font-size:11px;opacity:.6;text-align:center;padding:8px;box-sizing:border-box}
     .tig-lb{position:fixed;inset:0;background:rgba(26,34,33,.96);z-index:2147483200;
@@ -757,10 +825,26 @@ function ensureStyles() {
       -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
     .tig-lbtools button:hover{background:var(--tig-sage-deep);border-color:var(--tig-sage-soft);color:#fff}
     .tig-lbtools button.on{border-color:var(--tig-sage);color:var(--tig-sage-soft);background:var(--tig-glass-2)}
+    /* A/B 已选中的激活态：实心色块 + 加粗 + 发光 + 勾选，一眼可辨。A 蓝 / B 橙，与对比视图标签配色一致 */
+    .tig-lbtools button.tig-slot-a.on{background:var(--tig-info);color:#101a22;border-color:#bcd0e2;
+      font-weight:800;box-shadow:0 0 0 2px rgba(143,166,184,.45),0 4px 16px rgba(143,166,184,.45);transform:translateY(-1px)}
+    .tig-lbtools button.tig-slot-b.on{background:var(--tig-warn);color:#1A2221;border-color:#e2c49d;
+      font-weight:800;box-shadow:0 0 0 2px rgba(201,164,123,.45),0 4px 16px rgba(201,164,123,.45);transform:translateY(-1px)}
+    .tig-lbtools button.tig-slot-a.on::before,.tig-lbtools button.tig-slot-b.on::before{content:"✓ ";font-weight:900;margin-right:2px}
+    .tig-lbtools button.tig-slot-a.on:hover,.tig-lbtools button.tig-slot-b.on:hover{filter:brightness(1.08);color:#101a22}
     /* 发送到加载图像节点：醒目的橙色，区别于其它工具按钮 */
     .tig-lbtools button.tig-send{background:var(--tig-warn);color:#1A2221;
       border-color:var(--tig-warn);font-weight:700;box-shadow:0 4px 14px rgba(201,164,123,.30)}
     .tig-lbtools button.tig-send:hover{background:#d9b48f;border-color:#d9b48f;color:#1A2221}
+    /* 打开为工作流：主色青蓝，和橙色发送按钮区分 */
+    .tig-lbtools button.tig-workflow{background:var(--tig-pri);color:#0f2320;
+      border-color:var(--tig-pri-hover);font-weight:700;box-shadow:0 4px 14px rgba(95,168,166,.30)}
+    .tig-lbtools button.tig-workflow:hover{background:var(--tig-pri-hover);border-color:var(--tig-pri-hover);color:#0f2320}
+    /* 发送/打开成功后的短暂状态反馈：就地变色，不弹窗 */
+    .tig-lbtools button.tig-done{background:var(--tig-ok)!important;color:#0f2320!important;
+      border-color:var(--tig-ok)!important;box-shadow:0 4px 14px rgba(139,191,166,.35)!important;opacity:1!important}
+    .tig-lbtools button.tig-fail{background:var(--tig-err)!important;color:#fff!important;
+      border-color:var(--tig-err)!important}
     /* A/B compare overlay */
     .tig-cmp{position:fixed;inset:0;background:rgba(26,34,33,.97);z-index:2147483300;display:flex;flex-direction:column;
       -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
@@ -816,8 +900,8 @@ function ensureStyles() {
       display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
       background:rgba(44,57,56,.76);color:var(--tig-text);border-radius:6px;padding:2px 6px;
       font-size:10px;line-height:1.35;pointer-events:none;word-break:break-all}
-    .tig-editbtn{position:absolute;top:5px;right:37px;z-index:3;width:24px;height:24px;border:none;
-      border-radius:6px;background:rgba(44,57,56,.78);color:#fff;font-size:13px;line-height:24px;
+    .tig-editbtn{position:absolute;top:5px;left:5px;z-index:3;width:26px;height:26px;border:none;
+      border-radius:6px;background:rgba(44,57,56,.78);color:#fff;font-size:14px;line-height:26px;
       text-align:center;cursor:pointer;padding:0;opacity:.85}
     .tig-editbtn:hover{opacity:1;background:var(--tig-sage-deep)}
     .tig-ann-overlay{position:fixed;inset:0;background:rgba(26,34,33,.70);z-index:2147483400;
@@ -957,6 +1041,14 @@ function isVideoItem(image) {
     .test(String(image.filename || ""));
 }
 
+// 可显示的条目：必须有缩略图，或者是视频。像 clip_00001.safetensors 这种
+// 被误记进图像库的模型文件既没有缩略图也不是视频，直接隐藏，不占一个空格子。
+function isDisplayable(image) {
+  if (!image) return false;
+  if (isVideoItem(image)) return true;
+  return Boolean(image.thumb);
+}
+
 function flattenVisible() {
   const out = [];
   for (const run of visibleRuns()) {
@@ -968,10 +1060,21 @@ function flattenVisible() {
 function openLightbox(image, run) {
   lightboxSeq = flattenVisible();
   let found = -1;
+  // 先按对象引用精确定位；引用对不上时（数据重载 / hover 切换活动图等）
+  // 退而按 run id + filename 匹配，避免误判为「序列只有一张」而隐藏左右箭头。
   for (let i = 0; i < lightboxSeq.length; i++) {
     if (lightboxSeq[i].image === image) { found = i; break; }
   }
-  if (found < 0) { lightboxSeq = [{ image, run }]; found = 0; }
+  if (found < 0) {
+    const key = (im) => `${im?.run?.id || ""}\u0000${im?.image?.filename || im?.image?.name || ""}`;
+    const want = key({ image, run });
+    for (let i = 0; i < lightboxSeq.length; i++) {
+      if (key(lightboxSeq[i]) === want) { found = i; break; }
+    }
+  }
+  // 仍找不到（例如从收藏/搜索视图打开的图）：并入完整序列而非退化成单项，
+  // 保证「上一个/下一个」始终可用。
+  if (found < 0) { lightboxSeq.push({ image, run }); found = lightboxSeq.length - 1; }
   renderLightbox(found);
 }
 
@@ -1019,8 +1122,8 @@ function renderLightbox(index) {
     onClick: (e) => { e.stopPropagation(); navigateLightbox(1); } });
   if (lightboxSeq.length < 2) { prev.style.display = "none"; next.style.display = "none"; }
 
-  const btnA = el("button", { text: t.setA, title: t.setA });
-  const btnB = el("button", { text: t.setB, title: t.setB });
+  const btnA = el("button", { class: "tig-slot-a", text: t.setA, title: t.setA });
+  const btnB = el("button", { class: "tig-slot-b", text: t.setB, title: t.setB });
   const btnCmp = el("button", { text: t.compare, title: t.compare });
   if (compareSlots.a && compareSlots.a.image === image && compareSlots.a.run === run) btnA.classList.add("on");
   if (compareSlots.b && compareSlots.b.image === image && compareSlots.b.run === run) btnB.classList.add("on");
@@ -1039,24 +1142,48 @@ function renderLightbox(index) {
     const original = runs.find((r) => r.id === run.id) || run;
     openAnnotate(image, original);
   });
+  // 成功后按钮就地变成「已发送 ✓」并短暂高亮，不再弹窗打扰。
+  const flashButton = (btn, doneText, ok) => {
+    const base = btn.textContent;
+    btn.textContent = doneText;
+    btn.classList.toggle("tig-done", !!ok);
+    btn.classList.toggle("tig-fail", !ok);
+    setTimeout(() => {
+      if (!btn.isConnected) return;
+      btn.textContent = base;
+      btn.classList.remove("tig-done", "tig-fail");
+    }, 1800);
+  };
   const btnSend = el("button", { class: "tig-send", text: t.sendToLoad, title: t.sendToLoadTip });
   btnSend.addEventListener("click", async (e) => {
     e.stopPropagation();
     if (btnSend.disabled) return;
-    const old = btnSend.textContent;
     btnSend.disabled = true; btnSend.textContent = t.sendBusy;
     try {
-      const path = await sendToLoadImage(image);
-      btnSend.textContent = old;
-      alert(t.sendOk.replace("{name}", path));
+      await sendToLoadImage(image);
+      flashButton(btnSend, t.sendDone, true);
     } catch (err) {
-      btnSend.textContent = old;
-      alert(t.sendFail.replace("{msg}", err?.message || String(err)));
+      flashButton(btnSend, t.sendFail.replace("{msg}", err?.message || String(err)), false);
     } finally {
       btnSend.disabled = false;
     }
   });
-  const tools = el("div", { class: "tig-lbtools" }, [btnA, btnB, btnCmp, btnEdit, btnSend]);
+  const btnWorkflow = el("button", { class: "tig-workflow", text: t.openWorkflow, title: t.openWorkflowTip });
+  btnWorkflow.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    if (btnWorkflow.disabled) return;
+    btnWorkflow.disabled = true; btnWorkflow.textContent = t.openWorkflowBusy;
+    try {
+      await openAsWorkflow(image);
+      // 新工作流会在新标签页打开，直接关掉灯箱让用户看到它。
+      try { if (lightbox && lightbox.isConnected) lightbox.remove(); } catch (_) {}
+    } catch (err) {
+      flashButton(btnWorkflow, t.openWorkflowFail.replace("{msg}", err?.message || String(err)), false);
+    } finally {
+      btnWorkflow.disabled = false;
+    }
+  });
+  const tools = el("div", { class: "tig-lbtools" }, [btnA, btnB, btnCmp, btnEdit, btnSend, btnWorkflow]);
   stage.appendChild(prev);
   stage.appendChild(next);
 
@@ -1206,7 +1333,8 @@ function makeMedia(image, muted, emptyText) {
   }
   if (isVideoItem(image)) {
     const v = el("video", { src: image.full || image.thumb, title: image.name || image.filename });
-    v.controls = true; v.loop = true; v.playsInline = true; v.muted = !!muted;
+    // loop=false：短视频播完停在最后一帧等待长视频，不循环回开头。
+    v.controls = true; v.loop = false; v.playsInline = true; v.muted = !!muted;
     return v;
   }
   return el("img", { src: image.full || image.thumb, title: image.name || image.filename });
@@ -1300,14 +1428,86 @@ function openCompareView(state, allowEmpty) {
     }
   };
 
-  // Sync the two videos: A is the master clock.
-  if (aEl.tagName === "VIDEO" && bEl.tagName === "VIDEO") {
-    aEl.addEventListener("timeupdate", () => {
-      if (Math.abs(aEl.currentTime - bEl.currentTime) > 0.35) bEl.currentTime = aEl.currentTime;
+  // ---- 视频同步播放 ----
+  // 两个视频共用一条时间轴：以"正在播且时长较长"的为主时钟，另一个跟随；
+  // 短片播完停在末帧等待长片（loop 已关闭）。点任一视频控件或从工具栏都能整体播放/暂停。
+  const vids = [aEl, bEl].filter((x) => x.tagName === "VIDEO");
+  const dur = (v) => (v && Number.isFinite(v.duration) ? v.duration : 0);
+  let syncMaster = vids[0] || null;   // 主时钟
+  let syncing = false;               // 程序镜像操作期间为 true，忽略由此触发的事件
+  let syncTimer = 0;                 // 延迟复位 syncing，覆盖异步派发的媒体事件
+  let syncRaf = 0;
+
+  const other = (v) => vids.find((x) => x !== v) || null;
+  const holdSync = () => {           // 标记"接下来是程序操作"，稍后复位
+    syncing = true;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(() => { syncing = false; }, 120);
+  };
+  const pickMaster = () => {
+    if (vids.length < 2) { syncMaster = vids[0] || null; return; }
+    syncMaster = dur(vids[0]) >= dur(vids[1]) ? vids[0] : vids[1];
+  };
+  vids.forEach((v) => v.addEventListener("loadedmetadata", pickMaster));
+  pickMaster();
+
+  // 主时钟继续前进时，把从时钟对齐；越过从时钟时长则停在末帧（不循环）。
+  // 不在这里改 syncMaster——避免"谁短谁长"判断抖动；主时钟仅在用户操作时切换。
+  const applySync = () => {
+    if (!syncMaster || syncMaster.paused) return;
+    const t = syncMaster.currentTime;
+    for (const v of vids) {
+      if (v === syncMaster) continue;
+      const d = dur(v);
+      const atEnd = !!d && t >= d - 0.02;
+      const target = atEnd ? Math.max(0, d - 0.03) : t;
+      if (Math.abs(v.currentTime - target) > 0.06) {
+        holdSync(); try { v.currentTime = target; } catch (_) {}
+      }
+      if (atEnd && !v.paused) { holdSync(); v.pause(); }
+      else if (!atEnd && v.paused) { holdSync(); v.play().catch(() => {}); }
+    }
+  };
+  const tick = () => {
+    if (!cmp.isConnected) return;   // 对比窗口关闭即停止循环
+    applySync();
+    syncRaf = requestAnimationFrame(tick);
+  };
+  if (vids.length >= 2) syncRaf = requestAnimationFrame(tick);
+
+  // 用户点任一视频的原生控件：以被点者为主时钟，镜像播放/暂停/进度到另一个。
+  vids.forEach((v) => {
+    v.addEventListener("play", () => {
+      if (syncing) return;          // 程序镜像触发的，忽略
+      syncMaster = v;
+      const o = other(v);
+      if (o) {
+        holdSync();
+        try { o.currentTime = Math.min(v.currentTime, dur(o) || Infinity); } catch (_) {}
+        if (o.paused) o.play().catch(() => {});
+      }
+      updatePlayBtn();
     });
-    aEl.addEventListener("play", () => { bEl.play().catch(() => {}); });
-    aEl.addEventListener("pause", () => bEl.pause());
-  }
+    v.addEventListener("pause", () => {
+      if (syncing) return;
+      if (v.ended) { updatePlayBtn(); return; }  // 短片自然播完停在末帧，不动长片
+      const o = other(v);
+      if (o && !o.paused) { holdSync(); o.pause(); }
+      updatePlayBtn();
+    });
+    v.addEventListener("seeking", () => {
+      if (syncing) return;
+      syncMaster = v;               // 谁被拖动，谁成为主时钟
+      const o = other(v);
+      if (o) { holdSync(); try { o.currentTime = Math.min(v.currentTime, dur(o) || Infinity); } catch (_) {} }
+    });
+    v.addEventListener("ended", () => {
+      // 短片播完停在末帧；若它是主时钟，切换给仍在播的另一个，让长片继续。
+      const o = other(v);
+      if (o && syncMaster === v && !o.paused) syncMaster = o;
+      updatePlayBtn();
+    });
+  });
 
   let dragging = false;
   const setFromEvent = (e) => {
@@ -1329,20 +1529,47 @@ function openCompareView(state, allowEmpty) {
     setFromEvent(e);
   });
 
-  const playBtn = el("button", { text: t.play });
+  function updatePlayBtn() {
+    if (!playBtn) return;
+    // 只要还有视频在播，按钮就显示"暂停"；全部停了显示"播放"。
+    const anyPlaying = vids.some((v) => !v.paused && !v.ended);
+    playBtn.textContent = anyPlaying ? t.pause : t.play;
+  }
+
+  const playBtn = el("button", { text: t.play, title: t.syncPlayTip });
   const togglePlay = () => {
-    const vids = [aEl, bEl].filter((x) => x.tagName === "VIDEO");
     if (!vids.length) return;
-    if (vids[0].paused) {
-      vids.forEach((v) => v.play().catch(() => {}));
-      playBtn.textContent = t.pause;
-    } else {
+    holdSync();
+    // 纯播放/暂停切换：暂停后再点是"继续播放"，不改动 currentTime。
+    const anyPlaying = vids.some((v) => !v.paused && !v.ended);
+    if (anyPlaying) {
       vids.forEach((v) => v.pause());
-      playBtn.textContent = t.play;
+    } else {
+      // 若两个视频都已播到末帧，则从 0 开始（否则保持当前位置继续）。
+      const allEnded = vids.every((v) => { const d = dur(v); return !!d && v.currentTime >= d - 0.06; });
+      if (allEnded) {
+        vids.forEach((v) => { try { v.currentTime = 0; } catch (_) {} });
+        pickMaster();
+      }
+      vids.forEach((v) => v.play().catch(() => {}));
     }
+    updatePlayBtn();
   };
   playBtn.addEventListener("click", togglePlay);
-  if (aEl.tagName !== "VIDEO" && bEl.tagName !== "VIDEO") playBtn.style.display = "none";
+
+  // 重播按钮：无论当前状态如何，都从 0 重新同步播放。
+  const replayBtn = el("button", { text: t.replay, title: t.replayTip });
+  const replay = () => {
+    if (!vids.length) return;
+    holdSync();
+    vids.forEach((v) => { try { v.currentTime = 0; } catch (_) {} });
+    pickMaster();
+    vids.forEach((v) => v.play().catch(() => {}));
+    updatePlayBtn();
+  };
+  replayBtn.addEventListener("click", replay);
+
+  if (!vids.length) { playBtn.style.display = "none"; replayBtn.style.display = "none"; }
 
   const wipeBtn = el("button", { text: t.wipe });
   const horizontalBtn = el("button", { text: t.horizontal });
@@ -1365,9 +1592,26 @@ function openCompareView(state, allowEmpty) {
   verticalBtn.addEventListener("click", () => setMode("vertical"));
   const swapBtn = el("button", { text: t.swap });
   swapBtn.addEventListener("click", () => {
+    // 交换 A/B 时不重建视图：暂停视频、原位交换媒体节点与角标，保留当前进度。
+    const times = vids.map((v) => v.currentTime);
+    vids.forEach((v) => { try { v.pause(); } catch (_) {} });
     const aa = compareSlots.a; compareSlots.a = compareSlots.b; compareSlots.b = aa;
-    const kept = { pos, mode };
-    close(); openCompareView(kept);
+    const aMedia = paneA.firstChild, bMedia = paneB.firstChild;
+    if (aMedia && bMedia) {
+      paneB.appendChild(aMedia);
+      paneA.appendChild(bMedia);
+    }
+    // 角标文字随媒体交换（A/B 前缀保持在各自一侧）。
+    const tagAEl = stage.querySelector(".tig-cmptag.a");
+    const tagBEl = stage.querySelector(".tig-cmptag.b");
+    const nameA = compareSlots.a && compareSlots.a.image ? (compareSlots.a.image.name || compareSlots.a.image.filename) : t.slotEmpty;
+    const nameB = compareSlots.b && compareSlots.b.image ? (compareSlots.b.image.name || compareSlots.b.image.filename) : t.slotEmpty;
+    if (tagAEl) tagAEl.textContent = `${t.slotA} · ${nameA}`;
+    if (tagBEl) tagBEl.textContent = `${t.slotB} · ${nameB}`;
+    // vids 的顺序随 DOM 交换而对应到新的 A/B，恢复各自时间（保持暂停）。
+    holdSync();
+    vids.forEach((v, i) => { try { v.currentTime = times[i]; } catch (_) {} });
+    updatePlayBtn();
   });
   // Local-file pickers: choose a file for A or B directly from disk.
   const fileInput = el("input", { type: "file", accept: "image/*,video/*", multiple: true });
@@ -1391,7 +1635,7 @@ function openCompareView(state, allowEmpty) {
 
   const bar = el("div", { class: "tig-cmpbar" }, [
     el("span", { class: "tig-cmptitle", text: t.compare }),
-    wipeBtn, horizontalBtn, verticalBtn, swapBtn, playBtn,
+    wipeBtn, horizontalBtn, verticalBtn, swapBtn, playBtn, replayBtn,
     el("span", { class: "tig-cmpdivider-v" }),
     localABtn, localBBtn,
     el("span", { class: "tig-cmpspacer" }),
@@ -1429,6 +1673,9 @@ function openCompareView(state, allowEmpty) {
 
   const move = (d) => { pos += d; applyPos(); };
   function close() {
+    if (syncRaf) cancelAnimationFrame(syncRaf);   // 停止视频同步循环
+    if (syncTimer) clearTimeout(syncTimer);
+    vids.forEach((v) => { try { v.pause(); } catch (_) {} });
     if (cmpCtl && cmpCtl.cmp === cmp) cmpCtl = null;
     cmp.remove();
     if (hiddenModal) hiddenModal.style.display = "";
@@ -1490,7 +1737,8 @@ function displayedImages(run) {
   // Hide already-recorded temp previews too, so turning the setting on clears
   // the clutter in old records without deleting anything from disk.
   const imgs = run.images || [];
-  return getExcludePreview() ? imgs.filter((im) => im.type !== "temp") : imgs;
+  const visible = imgs.filter(isDisplayable);
+  return getExcludePreview() ? visible.filter((im) => im.type !== "temp") : visible;
 }
 
 function favoriteCount() {
@@ -1637,14 +1885,9 @@ function renderGallery() {
       const data = await jsonPost("/time-image/gallery/move", { id: run.id, folder: move.value });
       if (data?.runs) { runs = data.runs; renderGallery(); }
     });
-    const del = el("button", { class: "tig-btn-sm", text: "×", title: t.deleteRun, onClick: async () => {
-      // Delete immediately without a confirmation dialog, as requested.
-      const data = await jsonPost("/time-image/gallery/delete-run", { id: run.id });
-      if (data?.runs) { runs = data.runs; renderGallery(); }
-    } });
     actions.appendChild(el("span", { class: "tig-k", text: t.moveTo + ":" }));
     actions.appendChild(move);
-    actions.appendChild(del);
+    // 行头部不再显示整次记录的删除 ×（保留每张图右上角的 ✕ 删单张）。
     head.appendChild(actions);
 
     const grid = el("div", { class: "tig-grid" });
@@ -1687,6 +1930,18 @@ function renderGallery() {
         openAnnotate(image, original);
       });
       kids.push(editBtn);
+      // Delete this single image (top-right ✕), immediate like delete-run.
+      const delBtn = el("button", { class: "tig-del", text: "✕", title: t.deleteImage });
+      delBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        try {
+          const data = await jsonPost("/time-image/gallery/delete-image", {
+            id: original.id, index,
+          });
+          if (data?.runs) { runs = data.runs; renderSide(); renderGallery(); }
+        } catch (_) {}
+      });
+      kids.push(delBtn);
       const thumb = el("div", {
         class: "tig-thumb",
         title: image.name || image.filename,
