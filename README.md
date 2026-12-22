@@ -7,7 +7,7 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 | 顺序 | 节点 | 适合做什么 |
 | --- | --- | --- |
 | 1 | **Time・提示词 + 图像 + 分辨率** | 写提示词、放参考图、设置生成尺寸。 |
-| 2 | **浮动图像库按钮 T**（全局功能，不是节点；设置里开启后画布出现可拖动的 T 按钮） | 按生成分组保存所有图与视频：历史记录、分类整理与保护归档、发送到画布 / 打开工作流、全能 A/B 对比。 |
+| 2 | **历史记录PRO（浮动图像库按钮 T）**（全局功能，不是节点；默认开启，画布出现可拖动的 T 按钮） | 三大核心：历史记录PRO 自动留存提示词、种子与参数并支持素材复用与工作流恢复；分类图书馆整理、收藏与归档素材；全能对比支持 A/B、视频同步与完整参数对比。 |
 | 3 | **Time・Res Fixer (Img/Mask)** | 将已有图像和可选遮罩对齐到指定倍数的尺寸。 |
 | 4 | **Time・全景图查看器** | 交互查看全景图，并将当前视角或选中的多视角透视图输出。 |
 | 5 | **Time・文字标签** | 在画布直接显示说明文字；双击编辑，右键设置字号和颜色。 |
@@ -80,46 +80,66 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 | `提示词`（`prompt`） | `STRING` | 引用图片的位置会输出为 `<Picture N>`。 |
 | `图像 1` … `图像 10`（`image_1` … `image_10`） | `IMAGE` | 按导入图片动态显示；编号与缩略图顺序一致。 |
 
-## 2. 浮动图像库按钮（T）
+## 2. 历史记录PRO（浮动图像库按钮 T）
 
-图像库是**全局功能，不是节点**。在设置里打开 **显示图像库按钮**（默认关闭）后，画布上出现圆形 **T** 按钮：拖动可换位置，**单击**打开大窗口，按「每次生成」分组显示你出过的所有图像和视频。窗口顶部有 **打开对比**、**清空**（只清当前文件夹）、**关闭**。
+**历史记录PRO 是全局功能，不是画布节点**，由 Time ai × Peace286 联合研发。设置中的「启用历史记录PRO」**默认开启**，画布上会出现可拖动的 **T** 按钮（位置自动记忆）；单击打开浮动图像库，顶部中央的 `📜 历史`、`▦ 图书馆`、`⇄ 打开对比` 三键胶囊集中切换三大核心视图。
+
+> Time ai × Peace286 联合研发，围绕三大核心功能：历史记录PRO 留存提示词、种子与参数；分类图书馆整理、收藏与归档素材；全能对比支持 A/B 及视频同步比对。
 
 ![图像库主界面：按生成分组](docs/image-gallery-window.jpg)
 
-### 功能一：完整历史记录
+### 三大核心一览
 
-每次生成是一张卡片，头部一排显示分辨率、生成时长、采样器耗时、图像名和备注，点名字可直接改名。卡片下方是这次的缩略图：视频带 `▶ 视频` 角标；每张图**左上**是 `✎`（改名/备注）和红心（收藏），**右上**是 `✕`（删除单张）。点缩略图进入灯箱，可缩放平移、用 `←` `→` 翻看上一张/下一张，`Esc` 关闭。默认只收录「保存图像」的输出，不收临时预览。
+| 核心 | 一句话说明 | 解决的问题 |
+| --- | --- | --- |
+| ① 历史记录PRO | 每次生成自动留一份完整档案，支持素材复用与工作流恢复 | 「上次那张图是怎么跑出来的」找不回、种子和提示词要手抄 |
+| ② 分类图书馆 | 把生成结果当成可长期经营的素材库，分类、收藏与归档 | 素材越积越多找不到、清空临时输出时把好图一起删掉 |
+| ③ 全能对比 | 图像、视频与完整节点参数并排比 | 两版效果差在哪、视频节奏是否一致、参数到底改了什么 |
 
-![完整历史记录：卡片头部一排信息，缩略图左上改名收藏、右上删除](docs/gallery-history-info.png)
+### 核心一：历史记录PRO —— 每次生成都留得住
 
-### 功能二：素材分类整理
+| 功能模块 | 具体功能 |
+| --- | --- |
+| 自动采集 | 提交时与运行后双阶段采集，按每次运行的 ID 自动回填完整档案；「不收录预览图像」默认开启，只收录「保存图像」结果，历史不被过程预览刷屏。 |
+| 信息留存 | 提示词（运行后输出 / 合并文本、正向、反向、其他、说明）、随机种子、模型与 LoRA 选择、节点参数、节点连线、采样器耗时、生成时长、分辨率、工作流名与 ID、运行 ID、文件大小、视频播放时长。 |
+| 浏览展示 | 每次生成一张卡片：日期、工作流、分辨率、生成时长、大小（视频附播放时长），右侧显示节点数、种子标签与快捷操作；详情弹窗分区展示输出图像/视频、基本信息、随机种子优先、提示词各分区、模型与 LoRA、节点参数，参数可按节点号、名称或参数名筛选。 |
+| 提示词保真 | 保留原始换行、跨分区去重，旧记录自动兜底显示完整原文。 |
+| 查询筛选 | 关键词搜索（提示词 / 工作流 / 图像名 / 备注）、工作流、状态、仅收藏、时间范围与「今天 / 近 3 天 / 近 7 天 / 近 30 天」快捷筛选、一键清除；历史固定每页 20 条，带上一页 / 下一页 / 页码跳转，翻页后自动回顶。 |
+| 复制导出 | 复制种子 / 全部种子 / 正向 / 反向 / 全部提示词 / 文件名 / 记录 JSON / 运行 ID / 图片。 |
+| 素材复用 | 「发送到画布」把图复制到 input 并新建加载节点，不改现有工作流。 |
+| 工作流恢复 | 读取图片内嵌工作流，完整恢复节点、连线与参数；无内嵌信息时新建工作流并放入加载节点。设置「生成恢复」还会自动回填真实种子并设为固定（fixed），保证复现结果。 |
 
-左侧是文件夹列表（全部 / ♥ 收藏 / 默认 / 自定义），点「+ 新建文件夹」可新建，在卡片头部「移动到」把记录归入某文件夹。点缩略图左上红心收藏。**移入自定义文件夹或收藏的图，会自动复制一份原图到 `TimeImageGallery/kept/`，清空默认 output 也不会丢**。左下角「存储路径」可换根目录，「清空」只清当前文件夹（在收藏视图点清空只取消收藏）。
+![完整历史记录：卡片信息与缩略图](docs/gallery-history-info.png)
+
+### 核心二：分类图书馆 —— 整理、收藏与归档
+
+| 功能模块 | 具体功能 |
+| --- | --- |
+| 双视图与卡片网格 | `📜 历史` / `▦ 图书馆` 同处顶部中央胶囊，视图与窗口尺寸本地记忆；图书馆扁平展示全部图片，每格只保留图片 + 分辨率 + 名字，每页数量按卡片宽度与可视区自动计算，改尺寸或缩放窗口实时重算。 |
+| 卡片分页 | 上一页 / 下一页 / 跳页 / 每页数量，翻页回顶，收藏删除等操作保持当前页；设置中实时显示「每页显示：历史 20 条 · 图书馆 N 个」。 |
+| 文件夹体系 | 全部 / ♥ 收藏 / 默认 / 自定义，支持子文件夹、折叠展开、新建文件夹与子文件夹、删除选中文件夹（带确认），侧栏底部四个等宽按钮（上传素材 / 新建文件夹 / 新建子文件夹 / 删选中文件夹）；卡片「移动到」归入目标文件夹。 |
+| 保护归档 | 移入收藏或自定义文件夹时自动复制原图到 `TimeImageGallery/kept/`，清空默认 output 也不会丢；清空只作用于当前文件夹（收藏视图仅取消收藏），均带确认。 |
+| 收藏与标注 | 缩略图左上角红心收藏（与右上角 `✕` 删除同尺寸），配合收藏视图 / 仅看收藏筛选；显示名与备注写磁盘保存，灯箱与详情面板均可编辑。 |
+| 上传与看图 | 图像 / 视频上传到当前文件夹，支持按钮与拖拽，无生成记录的素材单独标注；灯箱支持缩放、平移、`←` `→` 翻看、`Esc` 关闭。 |
+| 设置与个性化 | 存储根目录与一键迁移（展示原目录大小、复制原路径、安全删除提示）；省流 / 默认 / 清晰三档缩略图，历史缩略图宽高与图书馆卡片宽度可调；缩略图取图规则（最后视频 / 最后输出 / 第一个输出）；6 语言（中 / 英 / 繁 / 日 / 韩 / 西）与缩写语言胶囊、3 套主题（青瓷绿 / PromptHistory 暗色 / 亮色）、T 按钮拖动定位记忆；小铃铛查看更新日志与三大核心说明。 |
 
 ![素材分类整理：左侧文件夹列表与底部存储路径](docs/gallery-folders-storage.png)
 
-### 功能三：素材的使用
-
-放大一张图后，底部是信息行和几个按钮：
-
 ![素材的使用：灯箱底部信息行与操作按钮](docs/gallery-viewer-actions.png)
 
-- **备注 / 改名**：点 `✎` 或灯箱底部按钮，改显示名和备注，写磁盘保留；原名不再显示。
-- **发送到画布（橙）**：把图复制到 input 并**新建一个 LoadImage 节点**指向它，不改现有工作流；成功不弹窗，按钮变绿显示「已发送 ✓」。
-- **打开工作流（青蓝）**：**直接打开生成这张图的原始工作流**（节点、连线、参数都在）；没有内嵌信息的视频等会由 ComfyUI 新建工作流并放入加载节点。
+### 核心三：全能对比 —— 图像、视频与参数并排看
 
-### 功能四：全能对比
-
-在灯箱把两张图分别「设为 A」「设为 B」再点「A/B 对比」，或直接点窗口顶部「打开对比」。选中 A 蓝、B 橙，实心带 ✓。三种模式：**中缝**（拖动分缝揭示，适合看同一构图的细微差异）、**横向**（左右并排）、**上下**（上下排列）；后两种可拖中线调比例，都能「交换 A/B」。
+| 功能模块 | 具体功能 |
+| --- | --- |
+| 一键进入与 A/B 槽位 | `⇄ 打开对比` 并入顶部中央三键胶囊最右侧；蓝色 A、橙色 B，选中实心带 ✓，支持交换 A/B。 |
+| 图像对比 | 中缝（拖动分缝揭示细微差异）、横向并排、上下排列，后两种可拖中线调比例。 |
+| 视频对比 | 两路同步开播、时间轴一致，短片播完停在末帧等待；支持播放 / 暂停、重播，空格播放 / 暂停、`Esc` 退出。 |
+| 本地对比 | 「本地 A / 本地 B」选文件，或直接把文件拖入窗口（左半进 A、右半进 B），图像视频都支持，仅本会话预览。 |
+| 参数对比 | `📊 节点参数` 分四大组展示：基础（生成时长 / 工作流名与 ID）、提示词（运行后输出、正向、反向、其他、说明、模型与 LoRA）、随机种子、节点参数；「仅看差异」筛选，与详情同口径去重，A/B 独立成列。 |
 
 ![A/B 对比：中缝模式，拖动分缝揭示 A/B 两张图](docs/image-gallery-ab-compare.jpg)
 
 ![A/B 对比：横向模式左右并排播放两个视频](docs/gallery-ab-horizontal-video.jpg)
-
-- **视频同步**：两个视频同时开播、时间一致，短片播完停在末帧等待；「播放」是播放/暂停切换（暂停后再点继续），想从头重播点「重播」。空格播放/暂停、`Esc` 退出。
-- **本地文件**：点「本地 → A / B」选文件，或直接**把文件拖进窗口**（左半进 A、右半进 B），图像视频都支持，只在本会话预览。
-
-界面文字默认中文，要英文界面在浏览器控制台执行 `localStorage.setItem("TimeImage.ImageGallery.Lang","en")` 后刷新。
 
 ## 3. Time・Res Fixer (Img/Mask)
 
@@ -391,7 +411,7 @@ Time image is a small pack of **nineteen ComfyUI nodes** (current version **2.9.
 | Order | Node | What it is for |
 | --- | --- | --- |
 | 1 | **Time・Prompt + Images + Resolution** | Write a prompt, add reference images, and set the output size. |
-| 2 | **Floating image gallery button T** (global feature, not a node; enable in Settings to show a draggable T button on the canvas) | Keep every image and video grouped by run: history, classification with protected archives, send to canvas / open workflow, and all-round A/B comparison. |
+| 2 | **History PRO (Floating image gallery button T)** (global feature, not a node; enabled by default, draggable T button on the canvas) | Three cores: History PRO keeps prompts, seeds and parameters with asset reuse and workflow restoration; Classified Library organises, favourites and archives assets; All-round Comparison supports A/B, synchronised video and full parameter comparison. |
 | 3 | **Time・Res Fixer (Img/Mask)** | Align an existing image and an optional mask to dimensions divisible by a chosen multiple. |
 | 4 | **Time・Panorama Viewer** | Inspect a panorama and output the current camera view or a selected multi-view perspective. |
 | 5 | **Time・Text Label** | Show text on the canvas; double-click to edit and right-click to set its size and color. |
@@ -464,46 +484,66 @@ When you save a workflow, the Images and Resolution switches, the maximum-edge l
 | `prompt` (`提示词`) | `STRING` | Image references are emitted as `<Picture N>`. |
 | `image_1` … `image_10` (`图像 1` … `图像 10`) | `IMAGE` | Shown dynamically to match imported images; numbering follows the thumbnail order. |
 
-## 2. Floating image gallery button (T)
+## 2. History PRO (Floating image gallery button T)
 
-The gallery is a **global feature, not a node**. Enable **Show Image Gallery Button** in Settings (off by default) and a round **T** button appears on the canvas: drag it to move it, or **single-click** to open a large window that shows every image and video you have generated, grouped by run. The title bar has **Open compare**, **Clear** (current folder only) and **Close**.
+**History PRO is a global feature, not a canvas node**, jointly developed by Time ai × Peace286. **Enable History PRO** is **on by default** in Settings, showing a draggable **T** button on the canvas (position remembered). Single-click to open the gallery, where the centred three-key pill (`📜 History`, `▦ Library`, `⇄ Open compare`) switches between the three core views.
+
+> Time ai × Peace286 jointly developed, built around three core features: History PRO keeps prompts, seeds and parameters; Classified Library organises, favourites and archives assets; All-round Comparison supports A/B and synchronised video comparison.
 
 ![Gallery main window: runs grouped together](docs/image-gallery-window.jpg)
 
-### Function 1: Complete generation history
+### Three cores at a glance
 
-Each generation is one card, with resolution, total time, sampler time, image name and note on a single header row; click the name to rename it in place. Below are that run's thumbnails: videos carry a `▶ Video` badge; each thumbnail has `✎` (rename / note) and a heart (favourite) at its **top-left** and `✕` (delete just this image) at its **top-right**. Click a thumbnail to open the lightbox, where you can zoom / pan, use `←` `→` to page through images and press `Esc` to close. By default only "Save Image" outputs are collected, not temporary previews.
+| Core | What it does | Problem it solves |
+| --- | --- | --- |
+| ① History PRO | Automatically archives every run, with asset reuse and workflow restoration | Losing track of how a previous image was made, or hand-copying prompts and seeds |
+| ② Classified Library | Turns generated results into a long-term, organised asset library | Cluttered assets, or losing favourites when clearing temporary outputs |
+| ③ All-round Comparison | Compare images, videos and full node parameters side by side | Spotting visual and parameter differences between two runs |
 
-![Complete history: card header info row, with rename / favourite top-left and delete top-right on thumbnails](docs/gallery-history-info.png)
+### Core 1: History PRO — every run is kept
 
-### Function 2: Folder classification
+| Area | Features |
+| --- | --- |
+| Automatic capture | Two-stage capture at submit and after run, matched by run ID; **Exclude preview-image** is on by default so only "Save Image" outputs are archived and the history stays clean. |
+| Full metadata | Prompts (post-run / combined text, positive, negative, other, notes), random seeds, model and LoRA selections, node parameters and wiring, sampler time, generation time, resolution, workflow name and ID, run ID, file size and video duration. |
+| Browsing | One card per run: date, workflow, resolution, generation time, size (plus video duration), node count, seed chips and quick actions. The detail dialog groups outputs, basic info, seeds first, prompt sections, models / LoRA and node parameters; parameters can be filtered by node number, name or key. |
+| Prompt fidelity | Keeps original line breaks, deduplicates across sections, and falls back to full source text for older records. |
+| Search and paging | Keyword search (prompt / workflow / filename / note), workflow, status, favourites only, date range and Today / 3 / 7 / 30-day shortcuts, clear filters; history is fixed at 20 items per page with previous / next / page jump and auto scroll-to-top. |
+| Copy and export | Copy seed / all seeds / positive / negative / all prompts / filename / record JSON / run ID / image. |
+| Asset reuse | "Send to canvas" copies the image into input and creates a new Load Image node without touching the current workflow. |
+| Workflow restoration | Opens the embedded workflow with nodes, links and settings intact, or creates a new workflow with a loader node when no metadata exists. "Generation restore" refills the actual seed and locks the control mode to fixed for faithful reproduction. |
 
-The left sidebar lists folders (All / ♥ Favourites / Default / custom). Click "+ New folder" to create one and use the "Move to" dropdown on a card to file it. Click the heart on a thumbnail to favourite it. **Images moved to a custom folder or favourited are copied to `TimeImageGallery/kept/`, so clearing the default output won't lose them.** The "Storage path" box at the bottom-left changes the root folder, and "Clear" affects only the current folder (in the Favourites view it only removes favourite flags).
+![Complete history: card info and thumbnails](docs/gallery-history-info.png)
+
+### Core 2: Classified Library — organise, favourite and archive
+
+| Area | Features |
+| --- | --- |
+| Dual view and grid | `📜 History` / `▦ Library` share the centred top pill and remember view and window size; the library shows a flat grid of images with resolution and name only, with page size recalculated from card width and visible area. |
+| Pagination | Previous / next / page jump / items per page, scroll-to-top on page change; favouriting or deleting keeps the current page. Settings display "History: 20 per page · Library: N per page". |
+| Folders | All / ♥ Favourites / Default / custom, with subfolders, collapse / expand, create folder / subfolder, delete selected folder (with confirmation) and four equal-width sidebar buttons; "Move to" files a card into any folder. |
+| Protected archive | Moving to Favourites or a custom folder copies the original to `TimeImageGallery/kept/`, so clearing the default output won't lose it. Clear affects only the current folder (in Favourites it only removes favourite flags) and always asks for confirmation. |
+| Favourites and notes | Heart at the thumbnail's top-left (same size as the `✕` delete at top-right), Favourites view / favourites-only filter; display name and note saved to disk, editable in the lightbox and detail panel. |
+| Upload and viewing | Upload images / videos by button or drag-and-drop into the current folder, with unrecorded assets clearly marked; lightbox supports zoom, pan, `←` `→` browsing and `Esc` to close. |
+| Settings and personalisation | Custom root folder with one-click migration (shows source size, copies path, safe-delete hint); thumbnail quality (Economy / Default / Sharp), history thumbnail size and library card width; cover pick rule (last video / last output / first output); 6 languages (Simplified Chinese / English / Traditional Chinese / Japanese / Korean / Spanish) with a compact language pill, 3 themes (Celadon Green / PromptHistory Dark / Light), remembered T button position, and a bell for changelog and core-feature notes. |
 
 ![Folder classification: folder list and storage path](docs/gallery-folders-storage.png)
 
-### Function 3: Using your assets
-
-With an image enlarged, the footer shows one info line and a few buttons:
-
 ![Using assets: the lightbox info line and action buttons](docs/gallery-viewer-actions.png)
 
-- **Note / Rename**: click `✎` or the lightbox button to set a display name and note; saved to disk, and the original filename is no longer shown.
-- **Send to canvas (orange)**: copies the image into input and **creates a new Load Image node** pointing at it, without changing the existing workflow; no popup — the button turns green with "Sent ✓".
-- **Open workflow (teal)**: **opens the original workflow that generated the image** (nodes, links and settings intact); media without embedded metadata fall back to a new workflow with a loader node.
+### Core 3: All-round Comparison — images, videos and parameters
 
-### Function 4: All-round comparison
-
-In the lightbox set two images as "Set as A" and "Set as B", then click "A/B Compare"; or click "Open compare" in the title bar. A is blue and B orange, both solid with a ✓ when selected. Three modes: **Split wipe** (drag the divider to reveal, best for subtle differences in the same composition), **Horizontal** (side by side) and **Vertical** (stacked); the latter two allow dragging the divider, and all support "Swap A/B".
+| Area | Features |
+| --- | --- |
+| Entry and slots | `⇄ Open compare` sits at the right end of the centred top pill; blue A and orange B are solid with a ✓ when selected, with swap A/B supported. |
+| Image modes | Split wipe (drag the divider to reveal subtle differences), Horizontal (side by side) and Vertical (stacked); the latter two allow dragging the divider to adjust proportion. |
+| Synchronised video | Both videos play from a shared clock and the shorter one holds its last frame; play / pause and replay, Space to toggle play / pause, `Esc` to exit. |
+| Local files | Pick "Local → A / B" or drag files into the window (left half → A, right half → B); images and videos both work and preview only for this session. |
+| Parameter comparison | `📊 Node parameters` shows four groups: Basics (generation time / workflow name and ID), Prompts (post-run output, positive, negative, other, notes, models and LoRA), Random seeds and Node parameters; "Differences only" filters to mismatches, deduplicated to match the detail view, with A and B in separate columns. |
 
 ![A/B compare: split-wipe mode, drag the divider to reveal A and B](docs/image-gallery-ab-compare.jpg)
 
 ![A/B compare: horizontal mode with two videos playing side by side](docs/gallery-ab-horizontal-video.jpg)
-
-- **Synchronised video**: both videos start together on a shared clock, and the shorter one holds its last frame; "Play" toggles play/pause (resumes from the current position), while "Replay" restarts from 0. Space toggles play/pause, `Esc` exits.
-- **Local files**: click "Local → A / B" to pick files, or **drag files into the window** (left half → A, right half → B). Images and videos both work and preview only in this session.
-
-The UI defaults to Chinese; for English run `localStorage.setItem("TimeImage.ImageGallery.Lang","en")` in the browser console and refresh.
 
 ## 3. Time・Res Fixer (Img/Mask)
 
