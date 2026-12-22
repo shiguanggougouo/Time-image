@@ -3738,12 +3738,12 @@ function ensureStyles() {
     .tig-thumb:hover{border-color:var(--tig-sage);transform:translateY(-2px)}
     .tig-thumb.active{border-color:var(--tig-sage-soft);
       box-shadow:0 0 0 2px var(--tig-sage-glow),0 6px 18px rgba(0,0,0,.4)}
-    /* top-left: edit (✎) + heart; top-right: delete (✕) */
-    .tig-heart{position:absolute;top:5px;left:34px;width:28px;height:28px;border:none;border-radius:50%;
-      background:rgba(0,0,0,.45);color:#fff;font-size:17px;line-height:28px;text-align:center;
-      cursor:pointer;padding:0;z-index:3;transition:transform .12s,background .12s}
-    .tig-heart:hover{transform:scale(1.12);background:rgba(0,0,0,.65)}
-    .tig-heart.on{color:var(--tig-err);background:rgba(230,239,239,.92)}
+    /* top-left: favorite heart; top-right: delete (✕) — same size */
+    .tig-heart{position:absolute;top:5px;left:5px;width:26px;height:26px;border:none;border-radius:6px;
+      background:rgba(0,0,0,.45);color:#fff;font-size:15px;line-height:26px;text-align:center;
+      cursor:pointer;padding:0;z-index:3;opacity:.8;transition:transform .12s,background .12s}
+    .tig-heart:hover{transform:scale(1.1);background:rgba(0,0,0,.65);opacity:1}
+    .tig-heart.on{color:var(--tig-err);background:rgba(230,239,239,.92);opacity:1}
     .tig-del{position:absolute;top:5px;right:5px;width:26px;height:26px;border:none;border-radius:6px;
       background:rgba(0,0,0,.45);color:#fff;font-size:15px;line-height:26px;text-align:center;
       cursor:pointer;padding:0;z-index:3;opacity:.8;transition:transform .12s,background .12s}
@@ -3862,10 +3862,6 @@ function ensureStyles() {
       display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
       background:rgba(44,57,56,.76);color:var(--tig-text);border-radius:6px;padding:2px 6px;
       font-size:10px;line-height:1.35;pointer-events:none;word-break:break-all}
-    .tig-editbtn{position:absolute;top:5px;left:5px;z-index:3;width:26px;height:26px;border:none;
-      border-radius:6px;background:rgba(44,57,56,.78);color:#fff;font-size:14px;line-height:26px;
-      text-align:center;cursor:pointer;padding:0;opacity:.85}
-    .tig-editbtn:hover{opacity:1;background:var(--tig-sage-deep)}
     .tig-ann-overlay{position:fixed;inset:0;background:rgba(26,34,33,.70);z-index:2147483400;
       -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
       display:flex;align-items:center;justify-content:center;padding:16px}
@@ -4913,13 +4909,11 @@ function renderLibrary(all, t) {
         if (data?.runs) { runs = data.runs; renderSide(); renderGallery(); }
       } catch (_) {}
     });
-    const editBtn = el("button", { class: "tig-editbtn", text: "✎", title: t.editInfo });
-    editBtn.addEventListener("click", (e) => { e.stopPropagation(); openAnnotate(image, original); });
     const pic = el("div", {
       class: "tig-libpic",
       title: name,
       onClick: () => openLightbox(image, original),
-    }, [inner, heart, editBtn, delBtn]);
+    }, [inner, heart, delBtn]);
     if (isVideoItem(image)) pic.appendChild(el("span", { class: "tig-vbadge", text: "▶ " + t.video }));
     const w = Number(image.width) || 0, h = Number(image.height) || 0;
     const res = w > 0 && h > 0 ? `${w} × ${h}` : "…";
@@ -5238,12 +5232,6 @@ function renderGallery(resetPage, scrollTop) {
       if (isVideoItem(image)) kids.push(el("span", { class: "tig-vbadge", text: "▶ " + t.video }));
       if (image.name) kids.push(el("span", { class: "tig-nametag", text: image.name }));
       if (image.note) kids.push(el("span", { class: "tig-notetag", text: image.note }));
-      const editBtn = el("button", { class: "tig-editbtn", text: "✎", title: t.editInfo });
-      editBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        openAnnotate(image, original);
-      });
-      kids.push(editBtn);
       // Delete this single image (top-right ✕), immediate like delete-run.
       const delBtn = el("button", { class: "tig-del", text: "✕", title: t.deleteImage });
       delBtn.addEventListener("click", async (e) => {
@@ -5998,7 +5986,7 @@ const settingDef = {
 
 const excludePreviewDef = {
   id: EXCLUDE_PREVIEW_ID,
-  name: S_ZH ? "不收录预览图像节点" : "Exclude preview-image nodes",
+  name: S_ZH ? "不收录预览图像" : "Exclude preview-image",
   type: "boolean",
   defaultValue: true,
   category: ["Time Image", SETTING_CATEGORY, "main"],
