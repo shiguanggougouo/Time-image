@@ -77,8 +77,6 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 
 **历史记录PRO 是全局功能，不是画布节点**，由 Time ai × Peace286 联合研发。设置中的「启用历史记录PRO」**默认开启**，画布上会出现可拖动的 **T** 按钮（位置自动记忆）；单击打开浮动图像库，顶部中央的 `📜 历史`、`▦ 图书馆`、`⇄ 打开对比` 三键胶囊集中切换三大核心视图。
 
-> Time ai × Peace286 联合研发，围绕三大核心功能：历史记录PRO 留存提示词、种子与参数；分类图书馆整理、收藏与归档素材；全能对比支持 A/B 及视频同步比对。
-
 ![历史记录PRO 主界面：按生成分组的完整档案与三大核心视图](docs/history-pro-window.jpg)
 
 <a name="zh-cores"></a>
@@ -563,8 +561,6 @@ Manual install: put the `Time-image` folder in `ComfyUI/custom_nodes/`, then sta
 ## 1. History PRO
 
 **History PRO is a global feature, not a canvas node**, jointly developed by Time ai × Peace286. **Enable History PRO** is **on by default** in Settings, showing a draggable **T** button on the canvas (position remembered). Single-click to open the gallery, where the centred three-key pill (`📜 History`, `▦ Library`, `⇄ Open compare`) switches between the three core views.
-
-> Time ai × Peace286 jointly developed, built around three core features: History PRO keeps prompts, seeds and parameters; Classified Library organises, favourites and archives assets; All-round Comparison supports A/B and synchronised video comparison.
 
 ![History PRO main window: complete generation archives and the three core views](docs/history-pro-window.jpg)
 
