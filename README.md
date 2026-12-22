@@ -42,7 +42,7 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 
 > Time ai × Peace286 联合研发，围绕三大核心功能：历史记录PRO 留存提示词、种子与参数；分类图书馆整理、收藏与归档素材；全能对比支持 A/B 及视频同步比对。
 
-![图像库主界面：按生成分组](docs/image-gallery-window.jpg)
+![历史记录PRO 主界面：按生成分组的完整档案与三大核心视图](docs/history-pro-window.jpg)
 
 ### 三大核心一览
 
@@ -446,7 +446,7 @@ Manual install: put the `Time-image` folder in `ComfyUI/custom_nodes/`, then sta
 
 > Time ai × Peace286 jointly developed, built around three core features: History PRO keeps prompts, seeds and parameters; Classified Library organises, favourites and archives assets; All-round Comparison supports A/B and synchronised video comparison.
 
-![Gallery main window: runs grouped together](docs/image-gallery-window.jpg)
+![History PRO main window: complete generation archives and the three core views](docs/history-pro-window.jpg)
 
 ### Three cores at a glance
 
