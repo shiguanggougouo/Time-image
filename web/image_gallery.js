@@ -3464,7 +3464,8 @@ function ensureStyles() {
     .tig-ph-toggle{color:var(--tig-pri);font-weight:600}
     .tig-ph-slot-a.on{background:var(--tig-pri);border-color:var(--tig-pri);color:#fff;font-weight:600}
     .tig-ph-slot-b.on{background:var(--tig-warn);border-color:var(--tig-warn);color:#1a1e1d;font-weight:600}
-    .tig-ph-preview{display:flex;flex-direction:column;gap:5px;flex:1;min-height:0}
+    .tig-ph-preview{display:flex;flex-direction:column;gap:5px;flex:0 0 150px;height:150px;
+      min-height:0;overflow-y:auto;padding-right:2px}
     .tig-ph-seeds{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
     .tig-ph-seed-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;
       background:var(--tig-card);border:1px solid var(--tig-div);border-left:2px solid var(--tig-warn);
@@ -3474,11 +3475,10 @@ function ensureStyles() {
     .tig-ph-seed-lbl{color:var(--tig-dim);font-family:var(--font-family,sans-serif)}
     .tig-ph-pline{display:flex;align-items:flex-start;gap:8px;padding:6px 10px;border-radius:6px;
       background:var(--tig-card);border:1px solid var(--tig-div);font-size:12px;line-height:1.5}
-    .tig-ph-pline-pos{border-left:3px solid var(--tig-ok);flex:1;min-height:64px}
+    .tig-ph-pline-pos{border-left:3px solid var(--tig-ok);flex:1;min-height:0}
     .tig-ph-pline-neg{border-left:3px solid var(--tig-err)}
     .tig-ph-pline-txt{flex:1;min-width:0;color:var(--tig-text);white-space:pre-wrap;word-break:break-word;
-      max-height:220px;overflow-y:auto;padding-right:4px}
-    .tig-ph-pline-neg .tig-ph-pline-txt{max-height:96px;overflow-y:auto}
+      padding-right:4px}
     .tig-ph-drawer{padding:10px 12px;border-radius:8px;background:var(--tig-panel);
       border:1px solid var(--tig-line-str)}
     /* 更新日志铃铛弹层 */
@@ -5164,7 +5164,7 @@ function renderGallery() {
 
     // 紧凑预览（收起状态下展示正向/合并与反向提示词）
     if (isUploadRun) {
-      previewEl.appendChild(el("div", { class: "tig-ph-pline", style: "border-left:3px solid var(--tig-bd);opacity:.78;align-items:center;min-height:48px" }, [
+      previewEl.appendChild(el("div", { class: "tig-ph-pline", style: "border-left:3px solid var(--tig-bd);opacity:.78;align-items:center;flex:1;min-height:0" }, [
         el("span", { class: "tig-ph-pline-txt", text: t.uploadedNoRecord }),
       ]));
     }
