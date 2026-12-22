@@ -5989,7 +5989,7 @@ const settingDef = {
   name: S_ZH ? "启用历史记录PRO" : "Enable History PRO",
   type: "boolean",
   defaultValue: true,
-  category: ["Time Image", SETTING_CATEGORY, "main"],
+  category: ["Time Image", SETTING_CATEGORY],
   tooltip: S_ZH
     ? PRO_DESC_ZH + "\n\n开启后显示右下角可拖动的 T 按钮，点它打开历史记录PRO。"
     : PRO_DESC_EN + "\n\nWhen on, shows the draggable T button at bottom-right to open History PRO.",
@@ -6001,7 +6001,7 @@ const excludePreviewDef = {
   name: S_ZH ? "不收录预览图像节点" : "Exclude preview-image nodes",
   type: "boolean",
   defaultValue: true,
-  category: ["Time Image", SETTING_CATEGORY],
+  category: ["Time Image", SETTING_CATEGORY, "main"],
   tooltip: S_ZH
     ? "开启时只收录「保存图像」的输出；不收录「预览图像」等临时预览（type=temp），避免图像库被中间预览刷屏。关闭则全部收录。"
     : "When on, only Save Image outputs are recorded; temporary preview-image outputs are skipped.",
