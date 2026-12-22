@@ -95,6 +95,29 @@ NON_PROMPT_KEYS = (
     "mask",
 )
 
+# Keys that genuinely carry prompt text (as opposed to configuration strings).
+PROMPT_VALUE_KEYS = (
+    "text", "string", "prompt", "caption", "positive", "negative",
+    "text_g", "text_l", "text_positive", "text_negative",
+    "clip_l", "clip_g", "t5xxl", "positive_prompt", "negative_prompt",
+    "user_prompt", "system_prompt", "scene_prompt", "motion_prompt",
+    "enhanced_prompt", "final_prompt",
+)
+
+# Model / LoRA / checkpoint selection keys, shown in their own section.
+MODEL_KEY_HINTS = (
+    "model", "lora", "adapter", "ckpt", "checkpoint", "unet", "vae",
+    "clip_name", "clip_vision", "embedding", "gguf",
+)
+MODEL_KEY_EXCLUDES = ("strength", "weight", "path", "dir", "url")
+_MODEL_NON_SELECTION_RE = re.compile(r"(?:^|_)(?:mode|type|id)(?:$|_)")
+# Custom loader nodes use arbitrary input names (encoder/decoder/adapter_name/...),
+# but their values are almost always a model file name.
+MODEL_FILE_EXT_RE = re.compile(
+    r"\.(?:safetensors|ckpt|pt|pth|gguf|engine|onnx|bin|sft)$", re.I
+)
+
+
 RUNTIME_TEXT_KEYS = (
     "text",
     "string",
@@ -228,6 +251,22 @@ def is_prompt_key(name: str | None) -> bool:
         return False
     n = str(name).lower()
     return n in PROMPT_KEY_HINTS or any(h in n for h in ("prompt", "caption", "positive", "negative"))
+
+
+def is_model_key(name: str | None, value: Any = None) -> bool:
+    """Detect model / LoRA / adapter / checkpoint / VAE selection inputs."""
+    if not name:
+        return False
+    n = str(name).lower()
+    if any(bad in n for bad in MODEL_KEY_EXCLUDES):
+        return False
+    if _MODEL_NON_SELECTION_RE.search(n):
+        return False
+    if value is not None:
+        v = str(value).strip()
+        if "\n" not in v and len(v) <= 260 and MODEL_FILE_EXT_RE.search(v):
+            return True
+    return any(h in n for h in MODEL_KEY_HINTS)
 
 
 def sanitize_filename_part(name: str | None, fallback: str = "unknown", max_len: int = 48) -> str:
@@ -469,6 +508,7 @@ def extract_prompts_and_params(
             "positive_prompts": [],
             "negative_prompts": [],
             "other_prompts": [],
+            "model_selections": [],
             "notes": [],
             "seeds": [],
             "nodes": [],
@@ -481,6 +521,7 @@ def extract_prompts_and_params(
     positive_prompts: list[dict[str, Any]] = []
     negative_prompts: list[dict[str, Any]] = []
     other_prompts: list[dict[str, Any]] = []
+    model_selections: list[dict[str, Any]] = []
     notes: list[dict[str, Any]] = []
     nodes_out: list[dict[str, Any]] = []
 
@@ -529,21 +570,22 @@ def extract_prompts_and_params(
 
             if isinstance(val, str) and val.strip():
                 key_l = key.lower()
-                is_noise_key = key_l in NON_PROMPT_KEYS
-                is_val_key = key_l in ("value", "string", "text", "str")
-                if not is_noise_key and (
-                    is_prompt_key(key)
-                    or (is_prompt_class and (is_val_key or not is_noise_key))
-                    or (is_prompt_title and is_val_key)
-                ):
+                entry = {
+                    "node_id": str(node_id),
+                    "title": title,
+                    "class_type": class_type,
+                    "key": key,
+                    "text": val.strip(),
+                }
+                if is_model_key(key, val):
+                    model_selections.append(entry)
+                    continue
+                if key_l in NON_PROMPT_KEYS:
+                    continue
+                is_prompt_text = key_l in PROMPT_VALUE_KEYS or is_prompt_key(key)
+                is_prompt_node_value = (is_prompt_class or is_prompt_title) and key_l in ("value", "string", "str")
+                if is_prompt_text or is_prompt_node_value:
                     role = _classify_prompt_role(str(node_id), class_type, title, key, prompt_dict)
-                    entry = {
-                        "node_id": str(node_id),
-                        "title": title,
-                        "class_type": class_type,
-                        "key": key,
-                        "text": val.strip(),
-                    }
                     if role == "positive":
                         positive_prompts.append(entry)
                     elif role == "negative":
@@ -576,6 +618,7 @@ def extract_prompts_and_params(
         "positive_prompts": positive_prompts,
         "negative_prompts": negative_prompts,
         "other_prompts": other_prompts,
+        "model_selections": model_selections,
         "seeds": extract_seeds(nodes_out),
         "notes": notes,
         "nodes": nodes_out,

@@ -916,6 +916,41 @@ app.registerExtension({
     root.ondragover = (event) => { event.preventDefault(); root.style.outline = "1px solid #08b88a"; };
     root.ondragleave = () => { root.style.outline = ""; };
     root.ondrop = async (event) => { event.preventDefault(); root.style.outline = ""; if (controls.enable_images?.value) try { await addFiles(event.dataTransfer.files); } catch (error) { console.error(error); } };
+    // Ctrl+V from Time-image gallery "Copy Image": replace the first enabled image slot on this node.
+    const onPasteImage = async (event) => {
+      if (event.defaultPrevented || !controls.enable_images?.value) return;
+      // ComfyUI >=1.60 exposes selectedItems.selectedNodes as a plain
+      // { [node.id]: node } map; older versions used a Set or an Array.
+      const selected = app.canvas?.selectedItems?.selectedNodes || app.canvas?.selected_nodes;
+      let nodeSelected = node.is_selected === true || app.canvas?.current_node === node;
+      if (!nodeSelected && selected) {
+        if (typeof selected.has === "function") nodeSelected = selected.has(node);
+        else if (Array.isArray(selected)) nodeSelected = selected.includes(node);
+        else nodeSelected = selected[node.id] === node || Object.values(selected).includes(node);
+      }
+      if (!nodeSelected && !root.contains(document.activeElement)) return;
+      const clipItems = [...(event.clipboardData?.items || [])];
+      const imageItem = clipItems.find((item) => item.kind === "file" && /^image\//.test(item.type));
+      const file = imageItem?.getAsFile?.()
+        || [...(event.clipboardData?.files || [])].find((f) => /^image\//.test(f.type));
+      if (!file) return;
+      const items = read();
+      const external = connectedImageInputIndices();
+      const targetIndex = items.findIndex((item, i) => item.enabled !== false && !external.has(i));
+      if (targetIndex < 0) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      try {
+        items[targetIndex].name = await upload(file, false);
+        write(items);
+      } catch (error) { console.error("Failed to replace image by paste:", error); }
+    };
+    window.addEventListener("paste", onPasteImage, true);
+    const priorOnRemove = node.onRemoved;
+    node.onRemoved = function () {
+      window.removeEventListener("paste", onPasteImage, true);
+      return priorOnRemove?.apply(this, arguments);
+    };
     // Last height produced by a REAL content change (add/remove image, toggle,
     // load workflow). Used only to reject the transient inflated reading that
     // occurs while a hidden workflow tab is being re-attached during a switch:

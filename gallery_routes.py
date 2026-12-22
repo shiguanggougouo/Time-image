@@ -50,6 +50,8 @@ except Exception:
 _PENDING_LOCK = threading.RLock()
 _PENDING_PROMPTS = {}  # prompt_id -> parsed dict
 _PENDING_QUEUE_HOOKED = False
+_PENDING_NODES = {}  # prompt_id -> nodes list (for runtime output titles)
+_RUNTIME_TEXTS = {}  # prompt_id -> extracted runtime output texts
 
 
 def _extract_workflow_from_extra(extra_data):
@@ -91,14 +93,48 @@ def _install_prompt_hook():
                     parsed["workflowName"] = extract_workflow_name(extra_data, workflow)
                     with _PENDING_LOCK:
                         _PENDING_PROMPTS[prompt_id] = parsed
+                        _PENDING_NODES[prompt_id] = parsed.get("nodes", []) or []
                         if len(_PENDING_PROMPTS) > 200:
                             for k in list(_PENDING_PROMPTS.keys())[:-100]:
                                 _PENDING_PROMPTS.pop(k, None)
+                                _PENDING_NODES.pop(k, None)
             except Exception:
                 pass
             return orig_put(item, *args, **kwargs)
 
+        orig_task_done = queue.task_done
+
+        def _wrapped_task_done(item_id, history_result, status=None, *args, **kwargs):
+            """Capture runtime output texts (Display Any / ShowText / merged prompts)."""
+            try:
+                prompt_id = None
+                with queue.mutex:
+                    running_item = queue.currently_running.get(item_id)
+                    if isinstance(running_item, (tuple, list)) and len(running_item) >= 2:
+                        prompt_id = str(running_item[1])
+                if prompt_id:
+                    res_dict = history_result if isinstance(history_result, dict) else None
+                    outputs_dict = (
+                        res_dict.get("outputs")
+                        if isinstance(res_dict, dict) and isinstance(res_dict.get("outputs"), dict)
+                        else res_dict
+                    )
+                    with _PENDING_LOCK:
+                        nodes = _PENDING_NODES.pop(prompt_id, [])
+                    runtime_texts = extract_runtime_texts(outputs_dict, nodes=nodes)
+                    with _PENDING_LOCK:
+                        _RUNTIME_TEXTS[prompt_id] = runtime_texts
+                        if len(_RUNTIME_TEXTS) > 200:
+                            for k in list(_RUNTIME_TEXTS.keys())[:-100]:
+                                _RUNTIME_TEXTS.pop(k, None)
+                    if runtime_texts:
+                        _backfill_runtime_texts(prompt_id, runtime_texts)
+            except Exception:
+                pass
+            return orig_task_done(item_id, history_result, status, *args, **kwargs)
+
         queue.put = _wrapped_put
+        queue.task_done = _wrapped_task_done
         queue._time_image_prompt_hooked = True
         _PENDING_QUEUE_HOOKED = True
     except Exception:
@@ -108,6 +144,37 @@ def _install_prompt_hook():
 def _take_prompt(prompt_id):
     with _PENDING_LOCK:
         return _PENDING_PROMPTS.pop(str(prompt_id), None)
+
+
+def _peek_runtime_texts(prompt_id):
+    if not prompt_id:
+        return []
+    with _PENDING_LOCK:
+        return _RUNTIME_TEXTS.get(str(prompt_id), [])
+
+
+def _backfill_runtime_texts(prompt_id, runtime_texts):
+    """Backfill runtimeTexts when gallery_record ran before task_done."""
+    try:
+        with _LOCK:
+            _ensure()
+            if not INDEX.is_file():
+                return
+            data = json.loads(INDEX.read_text(encoding="utf-8"))
+            if not isinstance(data, dict):
+                return
+            changed = False
+            for run in (data.get("runs") or []):
+                if isinstance(run, dict) and str(run.get("promptId", "")) == str(prompt_id):
+                    if run.get("runtimeTexts") != runtime_texts:
+                        run["runtimeTexts"] = runtime_texts
+                        changed = True
+            if changed:
+                tmp = INDEX.with_suffix(".json.tmp")
+                tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+                tmp.replace(INDEX)
+    except Exception:
+        pass
 
 # 历史记录PRO 默认存储目录：ComfyUI/output/prompt_history
 DEFAULT_ROOT = Path(folder_paths.get_output_directory()) / "prompt_history"
@@ -570,25 +637,94 @@ def _reconcile_archives(data):
     return written
 
 
-def _archived_full(image):
-    """Prefer a physically archived copy so the big image still opens after the
-    default output image has been deleted."""
+_VIDEO_DUR_CACHE = {}
+
+
+def _archived_path(image):
     for rel in _archives(image):
         if not isinstance(rel, str) or "/" not in rel:
             continue
         category, fname = rel.rsplit("/", 1)
         if not _valid_folder(category) or Path(fname).name != fname:
             continue
-        if (KEPT / category / fname).is_file():
-            return ("./time-image/gallery/file?rel=" +
-                    quote("kept/" + category + "/" + fname, safe="/"))
-    return None
+        p = KEPT / category / fname
+        if p.is_file():
+            return p, ("./time-image/gallery/file?rel=" +
+                       quote("kept/" + category + "/" + fname, safe="/"))
+    return None, None
+
+
+def _archived_full(image):
+    """Prefer a physically archived copy so the big image still opens after the
+    default output image has been deleted."""
+    _, url = _archived_path(image)
+    return url
+
+
+def _video_duration(source):
+    if source is None:
+        return 0.0
+    try:
+        st = source.stat()
+        key = (str(source), int(st.st_mtime), int(st.st_size))
+    except OSError:
+        return 0.0
+    if key in _VIDEO_DUR_CACHE:
+        return _VIDEO_DUR_CACHE[key]
+    dur = 0.0
+    try:
+        import cv2
+        cap = cv2.VideoCapture(str(source))
+        try:
+            if cap.isOpened():
+                fps = float(cap.get(cv2.CAP_PROP_FPS) or 0.0)
+                frames = float(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0.0)
+                if fps > 0 and frames > 0:
+                    dur = frames / fps
+        finally:
+            cap.release()
+    except (ImportError, OSError, ValueError, RuntimeError):
+        pass
+    if dur <= 0:
+        try:
+            import imageio.v2 as iio
+            reader = iio.get_reader(str(source))
+            try:
+                meta = reader.get_meta_data() or {}
+                d = float(meta.get("duration", 0) or 0)
+                if d > 0:
+                    dur = d
+                else:
+                    fps = float(meta.get("fps", 0) or 0)
+                    nframes = float(meta.get("nframes", 0) or 0)
+                    if fps > 0 and nframes > 0 and nframes < 1e9:
+                        dur = nframes / fps
+            finally:
+                reader.close()
+        except (ImportError, OSError, ValueError, RuntimeError, IndexError):
+            pass
+    dur = round(float(dur), 2) if dur > 0 else 0.0
+    if len(_VIDEO_DUR_CACHE) > 2048:
+        _VIDEO_DUR_CACHE.clear()
+    _VIDEO_DUR_CACHE[key] = dur
+    return dur
 
 
 def _public_run(run):
     images = []
     for image in run.get("images", []):
-        archived_full = _archived_full(image)
+        arch_path, archived_full = _archived_path(image)
+        real_path = arch_path or _source_path(image)
+        is_video = _is_video(image.get("filename", ""))
+        size_bytes = int(image.get("sizeBytes", 0) or 0)
+        duration_sec = float(image.get("durationSec", 0) or 0)
+        if real_path is not None:
+            try:
+                size_bytes = int(real_path.stat().st_size)
+            except OSError:
+                pass
+            if is_video and duration_sec <= 0:
+                duration_sec = _video_duration(real_path)
         images.append({
             "thumb": "./time-image/gallery/file?rel=" +
                      quote("thumbs/" + str(image.get("thumb", "")), safe="/"),
@@ -600,9 +736,11 @@ def _public_run(run):
             "type": str(image.get("type", "output") or "output"),
             "width": int(image.get("width", 0) or 0),
             "height": int(image.get("height", 0) or 0),
+            "sizeBytes": size_bytes,
+            "durationSec": duration_sec,
             "fav": bool(image.get("fav", False)),
             "archived": bool(archived_full),
-            "isVideo": _is_video(image.get("filename", "")),
+            "isVideo": is_video,
             "name": str(image.get("name", "") or ""),
             "note": str(image.get("note", "") or ""),
         })
@@ -618,6 +756,8 @@ def _public_run(run):
         "workflowId": run.get("workflowId", ""),
         "workflowName": run.get("workflowName", ""),
         "summaryPrompt": run.get("summaryPrompt", ""),
+        "runtimeTexts": run.get("runtimeTexts", []),
+        "modelSelections": run.get("modelSelections", []),
         "positivePrompts": run.get("positivePrompts", []),
         "negativePrompts": run.get("negativePrompts", []),
         "otherPrompts": run.get("otherPrompts", []),
@@ -625,6 +765,7 @@ def _public_run(run):
         "seeds": run.get("seeds", []),
         "nodes": run.get("nodes", []),
         "nodeCount": run.get("nodeCount", 0),
+        "origin": str(run.get("origin", "") or ""),
     }
 
 
@@ -661,6 +802,60 @@ async def gallery_get_root(request):
     })
 
 
+def _fmt_bytes(n):
+    val = float(max(0, int(n)))
+    for unit in ("B", "KB", "MB", "GB", "TB"):
+        if val < 1024.0 or unit == "TB":
+            return f"{int(val)} {unit}" if unit == "B" else f"{val:.2f} {unit}"
+        val /= 1024.0
+    return f"{int(n)} B"
+
+
+def _copy_root_data(old_root: Path, new_root: Path):
+    """Copy existing gallery data (index, thumbs, archives) from old_root to new_root.
+
+    Mirrors ComfyUI-PromptHistory's safe migration: uses shutil.copy2, skips files
+    that already exist in new_root, refuses recursive self-copy, and leaves old_root
+    intact while reporting its total byte size.
+    """
+    import shutil
+
+    old_abs = os.path.normcase(os.path.abspath(str(old_root)))
+    new_abs = os.path.normcase(os.path.abspath(str(new_root)))
+    if old_abs == new_abs:
+        return 0, 0, True
+    try:
+        if Path(new_root).resolve().is_relative_to(Path(old_root).resolve()):
+            return 0, 0, False
+    except (OSError, ValueError):
+        pass
+    copied = 0
+    old_size = 0
+    if not os.path.isdir(str(old_root)):
+        return 0, 0, False
+    for dirpath, _dirnames, filenames in os.walk(str(old_root)):
+        rel_dir = os.path.relpath(dirpath, str(old_root))
+        for fn in filenames:
+            src_f = os.path.join(dirpath, fn)
+            try:
+                if os.path.islink(src_f) or not os.path.isfile(src_f):
+                    continue
+                old_size += os.path.getsize(src_f)
+            except OSError:
+                continue
+            dst_dir = str(new_root) if rel_dir == "." else os.path.join(str(new_root), rel_dir)
+            dst_f = os.path.join(dst_dir, fn)
+            if os.path.exists(dst_f):
+                continue
+            try:
+                os.makedirs(dst_dir, exist_ok=True)
+                shutil.copy2(src_f, dst_f)
+                copied += 1
+            except OSError:
+                continue
+    return copied, old_size, False
+
+
 @PromptServer.instance.routes.post("/time-image/gallery/root")
 async def gallery_set_root(request):
     import asyncio
@@ -669,11 +864,24 @@ async def gallery_set_root(request):
         payload = await request.json()
     except (ValueError, web.HTTPException):
         raise web.HTTPBadRequest(text="invalid JSON")
+    if not isinstance(payload, dict):
+        payload = {}
+    migrate = bool(payload.get("migrate", False))
     try:
-        path = _normalize_root(payload.get("root") if isinstance(payload, dict) else "")
+        path = _normalize_root(payload.get("root"))
         await asyncio.to_thread(path.mkdir, parents=True, exist_ok=True)
     except (OSError, ValueError, TypeError):
         raise web.HTTPBadRequest(text="invalid gallery root path")
+
+    old_root = ROOT
+    old_abs = os.path.normcase(os.path.abspath(str(old_root)))
+    new_abs = os.path.normcase(os.path.abspath(str(path)))
+    same_dir = (old_abs == new_abs)
+    copied = 0
+    old_size = 0
+    if migrate and not same_dir:
+        copied, old_size, same_dir = await asyncio.to_thread(_copy_root_data, old_root, path)
+
     _apply_root(path)
     await asyncio.to_thread(_ensure)
     saved = await asyncio.to_thread(_save_config)
@@ -682,6 +890,10 @@ async def gallery_set_root(request):
         "root": str(ROOT),
         "defaultRoot": str(DEFAULT_ROOT),
         "saved": saved,
+        "migratedCount": copied,
+        "oldDir": "" if same_dir else str(old_root),
+        "oldDirSizeBytes": old_size,
+        "oldDirSizeHuman": _fmt_bytes(old_size),
     })
 
 
@@ -745,6 +957,10 @@ async def gallery_record(request):
         parsed = {}
 
     def commit():
+        with _LOCK:
+            return _commit_locked()
+
+    def _commit_locked():
         data = _read()
         if folder not in data["folders"]:
             data["folders"].append(folder)
@@ -763,6 +979,8 @@ async def gallery_record(request):
             "workflowId": str(parsed.get("workflowId", "") or ""),
             "workflowName": str(parsed.get("workflowName", "") or ""),
             "summaryPrompt": str(parsed.get("summary_prompt", "") or ""),
+            "runtimeTexts": _peek_runtime_texts(prompt_id),
+            "modelSelections": parsed.get("model_selections", []) or [],
             "positivePrompts": parsed.get("positive_prompts", []) or [],
             "negativePrompts": parsed.get("negative_prompts", []) or [],
             "otherPrompts": parsed.get("other_prompts", []) or [],
@@ -1259,34 +1477,37 @@ async def gallery_upload(request):
             data = _read()
             if folder not in data["folders"]:
                 data["folders"].append(folder)
-            run = {
-                "id": "r_%d_%s" % (int(time.time() * 1000), os.urandom(3).hex()),
-                "folder": folder,
-                "time": int(time.time() * 1000),
-                "totalMs": 0,
-                "samplers": [],
-                "images": [],
-                "promptId": "", "workflowId": "", "workflowName": "",
-                "summaryPrompt": "", "positivePrompts": [], "negativePrompts": [],
-                "otherPrompts": [], "notes": [], "seeds": [], "nodes": [], "nodeCount": 0,
-                "origin": "upload",
-            }
+            now_ms = int(time.time() * 1000)
+            created_runs = []
             for index, (item, thumb_info) in enumerate(zip(written, thumbs)):
                 thumb, width, height = thumb_info
+                run = {
+                    "id": "r_%d_%s" % (now_ms + index, os.urandom(3).hex()),
+                    "folder": folder,
+                    "time": now_ms,
+                    "totalMs": 0,
+                    "samplers": [],
+                    "images": [],
+                    "promptId": "", "workflowId": "", "workflowName": "",
+                    "summaryPrompt": "", "positivePrompts": [], "negativePrompts": [],
+                    "otherPrompts": [], "notes": [], "seeds": [], "nodes": [], "nodeCount": 0,
+                    "origin": "upload",
+                }
                 image = {**item, "thumb": thumb, "width": width, "height": height}
                 run["images"].append(image)
                 if folder != DEFAULT_FOLDER:
-                    _archive_image(run["id"], index, image, folder)
-            data["runs"].insert(0, run)
+                    _archive_image(run["id"], 0, image, folder)
+                data["runs"].insert(0, run)
+                created_runs.append(run)
             while len(data["runs"]) > MAX_RUNS:
                 dropped = data["runs"].pop()
                 _drop_thumbs(dropped)
                 _drop_archive_run(dropped.get("id", ""))
             _write(data)
-            return _public_run(run)
+            return [_public_run(r) for r in created_runs]
 
-        run = await asyncio.to_thread(commit)
-        return web.json_response({"ok": True, "run": run, "count": len(written)})
+        new_runs = await asyncio.to_thread(commit)
+        return web.json_response({"ok": True, "runs": new_runs, "run": new_runs[0] if new_runs else None, "count": len(written)})
     except Exception as exc:
         return web.json_response({"ok": False, "error": str(exc)}, status=400)
 
@@ -1343,10 +1564,8 @@ async def gallery_updates(request):
 
 
 _UPDATE_LOG = [
-    {"version": "PRO 1.0", "date": "2026-12-21", "items": [
-        "历史记录PRO 上线：Time ai × Peace286 联合研发",
-        "新增全部提示词、种子、节点参数记录与搜索筛选",
-        "新增本地素材上传、拖入对比、主题与多语言",
+    {"version": "PRO 1.0", "date": "2026-12-22", "items": [
+        "Time ai × Peace286 联合研发，围绕三大核心功能：历史记录PRO 留存提示词、种子与参数；分类图书馆整理、收藏与归档素材；全能对比支持 A/B 及视频同步比对。",
     ]},
 ]
 

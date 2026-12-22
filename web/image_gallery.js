@@ -67,7 +67,7 @@ const T = {
     none: "无",
     empty: "暂无生成记录",
     emptyHint: "生成图像后会自动记录在这里",
-    clear: "清空",
+    clear: "清空历史记录",
     clearConfirm: "确定清空全部图像库记录吗？此操作不可撤销。",
     close: "关闭",
     open: "打开历史记录PRO",
@@ -75,15 +75,20 @@ const T = {
     time: "时间",
     image: "图像",
     resolution: "分辨率",
+    sizeLabel: "大小",
     lbHint: "滚轮缩放 · 按住拖动 · 双击复位 · 点击空白处关闭",
     folders: "文件夹",
     newFolder: "新建文件夹",
     newSubFolder: "新子文件夹",
     newSubFolderPrompt: "在当前文件夹下新建子文件夹，输入名称：",
-    uploadFolder: "上传文件夹",
+    uploadFolder: "上传素材",
     uploadFolderTip: "选择一个本地文件夹整体上传，保留其中的子目录结构",
+    uploadedNoRecord: "此为上传素材，无记录",
+    uploadsOnly: "仅显示上传素材",
     noParentFolder: "请先选中一个具体文件夹，再新建子文件夹",
     delFolder: "删除文件夹",
+    delSelectedFolder: "删除选中文件夹",
+    delFolderPickHint: "请先选中要删除的自定义文件夹",
     newFolderPrompt: "输入新文件夹名称：",
     delFolderConfirm: "删除文件夹「{name}」？其中的记录会移到「默认」，图像不会删除。",
     all: "全部",
@@ -102,7 +107,6 @@ const T = {
     rootPath: "存储路径",
     rootApply: "应用路径",
     rootReset: "恢复默认",
-    rootHint: "切换后旧目录的图像请手动搬移，图像库不会自动复制。",
     rootOk: "已切换：{path}",
     rootFail: "切换失败，请确认路径存在且可写。",
     video: "视频",
@@ -146,8 +150,8 @@ const T = {
     nameSaved: "已保存",
     inlineEditHint: "点击直接修改 · 回车保存",
     addNote: "＋ 添加备注",
-    sendToLoad: "发送到画布",
-    sendToLoadTip: "发送到 ComfyUI「加载图像」节点（新建节点，不影响现有工作流）",
+    sendToLoad: "使用素材",
+    sendToLoadTip: "恢复到 ComfyUI「加载图像」节点（新建节点，不影响现有工作流）",
     sendBusy: "发送中…",
     sendDone: "已发送 ✓",
     sendFail: "发送失败：{msg}",
@@ -196,6 +200,91 @@ const T = {
     viewHistory: "历史模式",
     viewLibrary: "图书馆模式",
     viewSwitchTip: "切换显示模式：历史记录 / 图书馆",
+    copy: "复制",
+    copyAll: "全部复制",
+    copied: "已复制",
+    copySeed: "复制种子",
+    copyAllSeeds: "复制全部种子",
+    copyPos: "复制正向",
+    copyNeg: "复制反向",
+    copyAllPrompts: "复制全部提示词",
+    copyImg: "复制图片",
+    copyImgOk: "图片已复制到剪贴板",
+    copyImgFail: "复制图片失败：{msg}",
+    copyImgUnsupported: "当前浏览器不支持直接复制图片",
+    copyFilename: "复制文件名",
+    copyJson: "复制JSON",
+    copyPromptId: "复制 Prompt ID",
+    expandDetail: "展开详情",
+    collapseDetail: "收起详情",
+    runtimeText: "运行后输出/合并文本",
+    notes: "说明/备注文本",
+    modelSelections: "模型/LoRA 选择",
+    outputs: "输出图像/视频",
+    basicInfo: "基本信息",
+    filterNodes: "筛选节点（节点号/名称/参数）",
+    noStaticParams: "该节点没有静态参数",
+    nodesCount: "{n} 节点",
+    mergedPrompt: "合并提示词",
+    copiedSeeds: "已复制随机种子",
+    copiedSeedOne: "种子已复制",
+    copiedPos: "正向提示词已复制",
+    copiedNeg: "反向提示词已复制",
+    copiedPrompts: "已复制全部提示词",
+    copiedFilename: "文件名已复制",
+    copiedJson: "已复制记录 JSON",
+    copiedPromptId: "Prompt ID 已复制",
+    fileMissing: "文件不可用",
+    clickCopySeed: "点击复制种子",
+    clickCopyPromptId: "点击复制 Prompt ID",
+    dateFilter: "时间筛选",
+    dateFrom: "开始时间",
+    dateTo: "结束时间",
+    dateDay: "单日",
+    dateClear: "清除时间",
+    clearFilters: "清除筛选",
+    presetToday: "今天",
+    preset3d: "近3天",
+    preset7d: "近7天",
+    preset30d: "近30天",
+    calWeekdays: "日,一,二,三,四,五,六",
+    calTime: "时间",
+    calClear: "清除",
+    calToday: "今天",
+    calOk: "确定",
+    dateMatched: "匹配 {n} 条",
+    thumbPickVideo: "缩略图：优先最后视频（默认）",
+    thumbPickLast: "缩略图：最后输出（获取视频尾帧常用）",
+    thumbPickFirst: "缩略图：第一个输出（按需使用）",
+    settings: "设置",
+    settingsStorage: "存储路径",
+    settingsThumb: "缩略图尺寸",
+    settingsRestore: "生成恢复",
+    collapseFolder: "折叠子文件夹",
+    expandFolder: "展开子文件夹",
+    presetLite: "省流",
+    presetDefault: "默认",
+    presetSharp: "清晰",
+    thumbSizeHist: "历史缩略图尺寸",
+    thumbSizeLib: "图书馆卡片宽度",
+    saveThumbBtn: "保存缩略图设置",
+    resetThumbBtn: "恢复默认",
+    thumbSaved: "已保存缩略图尺寸：{w}×{h}px",
+    storageDirPh: "点击右侧「浏览」选择目录，或直接粘贴路径",
+    browseDirBtn: "📁 浏览…",
+    migrate: "迁移现有记录",
+    saveSwitch: "保存并切换",
+    resetDefault: "恢复默认",
+    migrateDoneTitle: "迁移完成",
+    migrateDoneSummary: "已切换存储路径并迁移 {count} 条历史记录。",
+    migrateDoneSkippedSummary: "已切换存储路径（目标目录已包含现有记录，已跳过重复条目）。",
+    migrateOldPathLabel: "原目录：",
+    migrateOldSizeLabel: "所占空间：",
+    migrateOldNote: "原记录依旧存储在你的电脑中，为了你的文件安全，请在确认当前历史记录能正确使用，并关闭 ComfyUI 后再手动删除。",
+    copyPathBtn: "复制原路径",
+    gotItBtn: "我知道了",
+    pinSeed: "恢复时固定随机种子",
+    pinSeedTip: "开启后，打开工作流时自动回填记录中的实际种子并将控制模式设为 fixed",
   },
   en: {
     gallery: "History Pro",
@@ -205,7 +294,7 @@ const T = {
     none: "None",
     empty: "No generation records yet",
     emptyHint: "Generated images appear here automatically",
-    clear: "Clear",
+    clear: "Clear history",
     clearConfirm: "Clear all image gallery records? This cannot be undone.",
     close: "Close",
     open: "Open History Pro",
@@ -213,15 +302,20 @@ const T = {
     time: "Time",
     image: "Image",
     resolution: "Resolution",
+    sizeLabel: "Size",
     lbHint: "Scroll to zoom · drag to pan · double-click to reset · click empty area to close",
     folders: "Folders",
     newFolder: "New folder",
     newSubFolder: "New subfolder",
     newSubFolderPrompt: "Create a subfolder inside the current folder. Name:",
-    uploadFolder: "Upload folder",
+    uploadFolder: "Upload media",
     uploadFolderTip: "Choose a local folder to upload in full, keeping its subfolder structure",
+    uploadedNoRecord: "Uploaded media, no record",
+    uploadsOnly: "Uploads only",
     noParentFolder: "Select a specific folder first, then create a subfolder",
     delFolder: "Delete folder",
+    delSelectedFolder: "Delete selected folder",
+    delFolderPickHint: "Select a custom folder to delete first",
     newFolderPrompt: "New folder name:",
     delFolderConfirm: "Delete folder \"{name}\"? Its runs move to \"Default\"; images are kept.",
     all: "All",
@@ -240,7 +334,6 @@ const T = {
     rootPath: "Storage path",
     rootApply: "Apply",
     rootReset: "Default",
-    rootHint: "After switching, move files from the old folder manually; nothing is copied automatically.",
     rootOk: "Switched to: {path}",
     rootFail: "Failed to switch. Check that the path exists and is writable.",
     video: "Video",
@@ -284,8 +377,8 @@ const T = {
     nameSaved: "Saved",
     inlineEditHint: "Click to edit · Enter to save",
     addNote: "+ Add note",
-    sendToLoad: "Send to canvas",
-    sendToLoadTip: "Send to a new ComfyUI Load Image node (does not touch the current workflow)",
+    sendToLoad: "Use Asset",
+    sendToLoadTip: "Restore to a new ComfyUI Load Image node (does not touch the current workflow)",
     sendBusy: "Sending…",
     sendDone: "Sent ✓",
     sendFail: "Send failed: {msg}",
@@ -334,6 +427,91 @@ const T = {
     viewHistory: "History",
     viewLibrary: "Library",
     viewSwitchTip: "Switch view: History / Library",
+    copy: "Copy",
+    copyAll: "Copy all",
+    copied: "Copied",
+    copySeed: "Copy seed",
+    copyAllSeeds: "Copy all seeds",
+    copyPos: "Copy positive",
+    copyNeg: "Copy negative",
+    copyAllPrompts: "Copy all prompts",
+    copyImg: "Copy image",
+    copyImgOk: "Image copied to clipboard",
+    copyImgFail: "Copy image failed: {msg}",
+    copyImgUnsupported: "Clipboard image copy not supported",
+    copyFilename: "Copy filename",
+    copyJson: "Copy JSON",
+    copyPromptId: "Copy Prompt ID",
+    expandDetail: "Expand details",
+    collapseDetail: "Collapse details",
+    runtimeText: "Runtime / merged text",
+    notes: "Notes",
+    modelSelections: "Model / LoRA",
+    outputs: "Outputs",
+    basicInfo: "Basic info",
+    filterNodes: "Filter nodes (id / title / param)",
+    noStaticParams: "No static parameters",
+    nodesCount: "{n} nodes",
+    mergedPrompt: "Merged prompt",
+    copiedSeeds: "Seeds copied",
+    copiedSeedOne: "Seed copied",
+    copiedPos: "Positive prompts copied",
+    copiedNeg: "Negative prompts copied",
+    copiedPrompts: "All prompts copied",
+    copiedFilename: "Filename copied",
+    copiedJson: "Record JSON copied",
+    copiedPromptId: "Prompt ID copied",
+    fileMissing: "File missing",
+    clickCopySeed: "Click to copy seed",
+    clickCopyPromptId: "Click to copy Prompt ID",
+    dateFilter: "Date",
+    dateFrom: "From",
+    dateTo: "To",
+    dateDay: "Day",
+    dateClear: "Clear date",
+    clearFilters: "Clear filters",
+    presetToday: "Today",
+    preset3d: "3d",
+    preset7d: "7d",
+    preset30d: "30d",
+    calWeekdays: "Su,Mo,Tu,We,Th,Fr,Sa",
+    calTime: "Time",
+    calClear: "Clear",
+    calToday: "Today",
+    calOk: "OK",
+    dateMatched: "{n} matched",
+    thumbPickVideo: "Thumb: Latest Video First (Default)",
+    thumbPickLast: "Thumb: Latest Output (for Video Last Frame)",
+    thumbPickFirst: "Thumb: First Output (As Needed)",
+    settings: "Settings",
+    settingsStorage: "Storage Path",
+    settingsThumb: "Thumbnail Size",
+    settingsRestore: "Generation Restore",
+    collapseFolder: "Collapse subfolders",
+    expandFolder: "Expand subfolders",
+    presetLite: "Compact",
+    presetDefault: "Default",
+    presetSharp: "Sharp",
+    thumbSizeHist: "History thumbnail size",
+    thumbSizeLib: "Library card width",
+    saveThumbBtn: "Save Thumbnail Settings",
+    resetThumbBtn: "Reset",
+    thumbSaved: "Thumbnail size saved: {w}×{h}px",
+    storageDirPh: "Click Browse to pick a folder, or paste a path",
+    browseDirBtn: "📁 Browse…",
+    migrate: "Migrate existing",
+    saveSwitch: "Save & Switch",
+    resetDefault: "Default",
+    migrateDoneTitle: "Migration Complete",
+    migrateDoneSummary: "Switched storage path and migrated {count} history record(s).",
+    migrateDoneSkippedSummary: "Switched storage path (existing records already present in target folder; duplicates skipped).",
+    migrateOldPathLabel: "Original folder: ",
+    migrateOldSizeLabel: "Disk usage: ",
+    migrateOldNote: "Your original history files are still stored on your computer. For file safety, please verify the current history works properly and close ComfyUI before manually deleting the old folder.",
+    copyPathBtn: "Copy Old Path",
+    gotItBtn: "Got it",
+    pinSeed: "Pin seed on restore",
+    pinSeedTip: "When enabled, opening a workflow restores the executed seed and sets control_after_generate to fixed",
   },
   "zh-TW": {
     gallery: "歷史記錄PRO",
@@ -343,7 +521,7 @@ const T = {
     none: "無",
     empty: "暫無生成記錄",
     emptyHint: "生成圖像後會自動記錄在這裡",
-    clear: "清空",
+    clear: "清空歷史記錄",
     clearConfirm: "確定清空全部圖像庫記錄嗎？此操作不可撤銷。",
     close: "關閉",
     open: "打開歷史記錄PRO",
@@ -351,15 +529,20 @@ const T = {
     time: "時間",
     image: "圖像",
     resolution: "解析度",
+    sizeLabel: "大小",
     lbHint: "滾輪縮放 · 按住拖動 · 雙擊復位 · 點擊空白處關閉",
     folders: "資料夾",
     newFolder: "新建資料夾",
     newSubFolder: "新子資料夾",
     newSubFolderPrompt: "在當前資料夾下新建子資料夾，輸入名稱：",
-    uploadFolder: "上傳資料夾",
+    uploadFolder: "上傳素材",
     uploadFolderTip: "選擇一個本機資料夾整體上傳，保留其中的子目錄結構",
+    uploadedNoRecord: "此為上傳素材，無記錄",
+    uploadsOnly: "僅顯示上傳素材",
     noParentFolder: "請先選取一個具體資料夾，再新建子資料夾",
     delFolder: "刪除資料夾",
+    delSelectedFolder: "刪除選中資料夾",
+    delFolderPickHint: "請先選中要刪除的自訂資料夾",
     newFolderPrompt: "輸入新資料夾名稱：",
     delFolderConfirm: "刪除資料夾「{name}」？其中的記錄會移到「預設」，圖像不會刪除。",
     all: "全部",
@@ -378,7 +561,6 @@ const T = {
     rootPath: "存儲路徑",
     rootApply: "應用路徑",
     rootReset: "恢復預設",
-    rootHint: "切換後舊目錄的圖像請手動搬移，圖像庫不會自動複製。",
     rootOk: "已切換：{path}",
     rootFail: "切換失敗，請確認路徑存在且可寫。",
     video: "影片",
@@ -422,8 +604,8 @@ const T = {
     nameSaved: "已儲存",
     inlineEditHint: "點擊直接修改 · 回車儲存",
     addNote: "＋ 添加備註",
-    sendToLoad: "發送到畫布",
-    sendToLoadTip: "發送到 ComfyUI「載入圖像」節點（新建節點，不影響現有工作流）",
+    sendToLoad: "使用素材",
+    sendToLoadTip: "恢復到 ComfyUI「載入圖像」節點（新建節點，不影響現有工作流）",
     sendBusy: "發送中…",
     sendDone: "已發送 ✓",
     sendFail: "發送失敗：{msg}",
@@ -471,6 +653,91 @@ const T = {
     viewHistory: "歷史模式",
     viewLibrary: "圖書館模式",
     viewSwitchTip: "切換顯示模式：歷史記錄 / 圖書館",
+    copy: "複製",
+    copyAll: "全部複製",
+    copied: "已複製",
+    copySeed: "複製種子",
+    copyAllSeeds: "複製全部種子",
+    copyPos: "複製正向",
+    copyNeg: "複製反向",
+    copyAllPrompts: "複製全部提示詞",
+    copyImg: "複製圖片",
+    copyImgOk: "圖片已複製到剪貼簿",
+    copyImgFail: "複製圖片失敗：{msg}",
+    copyImgUnsupported: "目前瀏覽器不支援直接複製圖片",
+    copyFilename: "複製檔名",
+    copyJson: "複製JSON",
+    copyPromptId: "複製 Prompt ID",
+    expandDetail: "展開詳情",
+    collapseDetail: "收起詳情",
+    runtimeText: "執行後輸出/合併文字",
+    notes: "說明/備註文字",
+    modelSelections: "模型/LoRA 選擇",
+    outputs: "輸出影像/影片",
+    basicInfo: "基本資訊",
+    filterNodes: "篩選節點（節點號/名稱/參數）",
+    noStaticParams: "該節點沒有靜態參數",
+    nodesCount: "{n} 節點",
+    mergedPrompt: "合併提示詞",
+    copiedSeeds: "已複製隨機種子",
+    copiedSeedOne: "種子已複製",
+    copiedPos: "正向提示詞已複製",
+    copiedNeg: "反向提示詞已複製",
+    copiedPrompts: "已複製全部提示詞",
+    copiedFilename: "檔名已複製",
+    copiedJson: "已複製記錄 JSON",
+    copiedPromptId: "Prompt ID 已複製",
+    fileMissing: "檔案不可用",
+    clickCopySeed: "點擊複製種子",
+    clickCopyPromptId: "點擊複製 Prompt ID",
+    dateFilter: "時間篩選",
+    dateFrom: "開始時間",
+    dateTo: "結束時間",
+    dateDay: "單日",
+    dateClear: "清除時間",
+    clearFilters: "清除篩選",
+    presetToday: "今天",
+    preset3d: "近3天",
+    preset7d: "近7天",
+    preset30d: "近30天",
+    calWeekdays: "日,一,二,三,四,五,六",
+    calTime: "時間",
+    calClear: "清除",
+    calToday: "今天",
+    calOk: "確定",
+    dateMatched: "符合 {n} 筆",
+    thumbPickVideo: "縮圖：優先最後影片（預設）",
+    thumbPickLast: "縮圖：最後輸出（取得影片尾影格常用）",
+    thumbPickFirst: "縮圖：第一個輸出（按需使用）",
+    settings: "設定",
+    settingsStorage: "儲存路徑",
+    settingsThumb: "縮圖尺寸",
+    settingsRestore: "生成恢復",
+    collapseFolder: "摺疊子資料夾",
+    expandFolder: "展開子資料夾",
+    presetLite: "省流",
+    presetDefault: "預設",
+    presetSharp: "清晰",
+    thumbSizeHist: "歷史縮圖尺寸",
+    thumbSizeLib: "圖書館卡片寬度",
+    saveThumbBtn: "儲存縮圖設定",
+    resetThumbBtn: "恢復預設",
+    thumbSaved: "已儲存縮圖尺寸：{w}×{h}px",
+    storageDirPh: "點擊右側「瀏覽」選擇資料夾，或直接貼上路徑",
+    browseDirBtn: "📁 瀏覽…",
+    migrate: "遷移現有記錄",
+    saveSwitch: "儲存並切換",
+    resetDefault: "恢復預設",
+    migrateDoneTitle: "遷移完成",
+    migrateDoneSummary: "已切換儲存路徑並遷移 {count} 條歷史記錄。",
+    migrateDoneSkippedSummary: "已切換儲存路徑（目標目錄已包含現有記錄，已跳過重複條目）。",
+    migrateOldPathLabel: "原目錄：",
+    migrateOldSizeLabel: "所佔空間：",
+    migrateOldNote: "原記錄依舊儲存在你的電腦中，為了你的檔案安全，請在確認目前歷史記錄能正確使用，並關閉 ComfyUI 後再手動刪除。",
+    copyPathBtn: "複製原路徑",
+    gotItBtn: "我知道了",
+    pinSeed: "恢復時固定隨機種子",
+    pinSeedTip: "開啟後，打開工作流時自動回填記錄中的實際種子並將控制模式設為 fixed",
   },
   ja: {
     gallery: "履歴PRO",
@@ -480,7 +747,7 @@ const T = {
     none: "なし",
     empty: "生成履歴がありません",
     emptyHint: "画像を生成すると自動的にここに記録されます",
-    clear: "クリア",
+    clear: "履歴をクリア",
     clearConfirm: "画像ライブラリの全記録を消去しますか？この操作は取り消せません。",
     close: "閉じる",
     open: "履歴PROを開く",
@@ -488,15 +755,20 @@ const T = {
     time: "時間",
     image: "画像",
     resolution: "解像度",
+    sizeLabel: "サイズ",
     lbHint: "ホイールで拡大縮小 · ドラッグで移動 · ダブルクリックで復位 · 空白をクリックで閉じる",
     folders: "フォルダ",
     newFolder: "フォルダを新規作成",
     newSubFolder: "新しいサブフォルダ",
     newSubFolderPrompt: "現在のフォルダ内にサブフォルダを作成します。名前：",
-    uploadFolder: "フォルダをアップロード",
+    uploadFolder: "素材をアップロード",
     uploadFolderTip: "ローカルのフォルダをまとめてアップロードし、サブディレクトリ構造を保持します",
+    uploadedNoRecord: "アップロード素材のため記録なし",
+    uploadsOnly: "アップロード素材のみ",
     noParentFolder: "先にフォルダを選択してから、サブフォルダを作成してください",
     delFolder: "フォルダを削除",
+    delSelectedFolder: "選択したフォルダを削除",
+    delFolderPickHint: "先に削除するフォルダを選択してください",
     newFolderPrompt: "新しいフォルダ名を入力：",
     delFolderConfirm: "フォルダ「{name}」を削除しますか？記録は「デフォルト」に移動され、画像は削除されません。",
     all: "すべて",
@@ -515,7 +787,6 @@ const T = {
     rootPath: "保存先パス",
     rootApply: "パスを適用",
     rootReset: "デフォルトに戻す",
-    rootHint: "切り替え後、旧ディレクトリの画像は手動で移動してください。自動複製はされません。",
     rootOk: "切り替えました：{path}",
     rootFail: "切り替えに失敗しました。パスが存在し書き込み可能か確認してください。",
     video: "動画",
@@ -559,8 +830,8 @@ const T = {
     nameSaved: "保存しました",
     inlineEditHint: "クリックで直接編集 · Enter で保存",
     addNote: "＋ メモを追加",
-    sendToLoad: "キャンバスに送信",
-    sendToLoadTip: "ComfyUI の「画像を読み込む」ノードへ送信（新規ノードを作成、既存ワークフローに影響なし）",
+    sendToLoad: "素材を使う",
+    sendToLoadTip: "ComfyUI の「画像を読み込む」ノードへ復元（新規ノードを作成、既存ワークフローに影響なし）",
     sendBusy: "送信中…",
     sendDone: "送信しました ✓",
     sendFail: "送信失敗：{msg}",
@@ -608,6 +879,91 @@ const T = {
     viewHistory: "履歴モード",
     viewLibrary: "ライブラリモード",
     viewSwitchTip: "表示モード切替：履歴 / ライブラリ",
+    copy: "コピー",
+    copyAll: "すべてコピー",
+    copied: "コピーしました",
+    copySeed: "シードコピー",
+    copyAllSeeds: "全シードコピー",
+    copyPos: "ポジティブコピー",
+    copyNeg: "ネガティブコピー",
+    copyAllPrompts: "全プロンプトコピー",
+    copyImg: "画像をコピー",
+    copyImgOk: "画像をクリップボードにコピーしました",
+    copyImgFail: "画像コピー失敗：{msg}",
+    copyImgUnsupported: "このブラウザは画像コピーに非対応です",
+    copyFilename: "ファイル名コピー",
+    copyJson: "JSONコピー",
+    copyPromptId: "Prompt IDコピー",
+    expandDetail: "詳細を展開",
+    collapseDetail: "詳細を折りたたむ",
+    runtimeText: "実行後出力/結合テキスト",
+    notes: "メモ/説明テキスト",
+    modelSelections: "モデル / LoRA",
+    outputs: "出力画像/動画",
+    basicInfo: "基本情報",
+    filterNodes: "ノード絞り込み（ID/名前/パラメータ）",
+    noStaticParams: "静的パラメータはありません",
+    nodesCount: "{n} ノード",
+    mergedPrompt: "結合プロンプト",
+    copiedSeeds: "シードをコピーしました",
+    copiedSeedOne: "シードをコピーしました",
+    copiedPos: "ポジティブプロンプトをコピーしました",
+    copiedNeg: "ネガティブプロンプトをコピーしました",
+    copiedPrompts: "全プロンプトをコピーしました",
+    copiedFilename: "ファイル名をコピーしました",
+    copiedJson: "記録JSONをコピーしました",
+    copiedPromptId: "Prompt IDをコピーしました",
+    fileMissing: "ファイルなし",
+    clickCopySeed: "クリックでシードをコピー",
+    clickCopyPromptId: "クリックでPrompt IDをコピー",
+    dateFilter: "日時絞り込み",
+    dateFrom: "開始日時",
+    dateTo: "終了日時",
+    dateDay: "単日",
+    dateClear: "日時クリア",
+    clearFilters: "フィルターをクリア",
+    presetToday: "今日",
+    preset3d: "3日",
+    preset7d: "7日",
+    preset30d: "30日",
+    calWeekdays: "日,月,火,水,木,金,土",
+    calTime: "時刻",
+    calClear: "クリア",
+    calToday: "今日",
+    calOk: "確定",
+    dateMatched: "{n} 件一致",
+    thumbPickVideo: "サムネ：最新動画優先（デフォルト）",
+    thumbPickLast: "サムネ：最後の出力（動画の最終フレーム用）",
+    thumbPickFirst: "サムネ：最初の出力（必要時）",
+    settings: "設定",
+    settingsStorage: "保存先パス",
+    settingsThumb: "サムネイルサイズ",
+    settingsRestore: "生成時の復元",
+    collapseFolder: "サブフォルダを折りたたむ",
+    expandFolder: "サブフォルダを展開",
+    presetLite: "軽量",
+    presetDefault: "標準",
+    presetSharp: "高精細",
+    thumbSizeHist: "履歴サムネイルサイズ",
+    thumbSizeLib: "ライブラリカード幅",
+    saveThumbBtn: "サムネイル設定を保存",
+    resetThumbBtn: "デフォルト",
+    thumbSaved: "サムネイルサイズを保存：{w}×{h}px",
+    storageDirPh: "右の「参照」からフォルダを選択、またはパスを入力",
+    browseDirBtn: "📁 参照…",
+    migrate: "既存データを移行",
+    saveSwitch: "保存して切替",
+    resetDefault: "初期値に戻す",
+    migrateDoneTitle: "移行完了",
+    migrateDoneSummary: "保存先を切り替え、{count} 件の履歴を移行しました。",
+    migrateDoneSkippedSummary: "保存先を切り替えました（移行先に既存の履歴があるため重複項目はスキップされました）。",
+    migrateOldPathLabel: "元のフォルダ: ",
+    migrateOldSizeLabel: "使用容量: ",
+    migrateOldNote: "元の履歴データはまだPC上に残っています。安全性のため、新しい履歴が正常に使用できることを確認し、ComfyUI を終了してから手動で削除してください。",
+    copyPathBtn: "元のパスをコピー",
+    gotItBtn: "確認しました",
+    pinSeed: "復元時にシード固定",
+    pinSeedTip: "オンにするとワークフローを開く際に実行時のシードを復元し control_after_generate を fixed にします",
   },
   ko: {
     gallery: "기록 PRO",
@@ -617,7 +973,7 @@ const T = {
     none: "없음",
     empty: "생성 기록이 없습니다",
     emptyHint: "이미지를 생성하면 여기에 자동으로 기록됩니다",
-    clear: "지우기",
+    clear: "기록 지우기",
     clearConfirm: "이미지 라이브러리의 모든 기록을 지우시겠습니까? 이 작업은 취소할 수 없습니다.",
     close: "닫기",
     open: "기록 PRO 열기",
@@ -625,15 +981,20 @@ const T = {
     time: "시간",
     image: "이미지",
     resolution: "해상도",
+    sizeLabel: "크기",
     lbHint: "휠로 확대/축소 · 드래그로 이동 · 더블클릭으로 초기화 · 빈 곳 클릭 시 닫기",
     folders: "폴더",
     newFolder: "새 폴더",
     newSubFolder: "새 하위 폴더",
     newSubFolderPrompt: "현재 폴더 안에 하위 폴더를 만듭니다. 이름:",
-    uploadFolder: "폴더 업로드",
+    uploadFolder: "미디어 업로드",
     uploadFolderTip: "로컬 폴더를 통째로 업로드하고 하위 디렉터리 구조를 유지합니다",
+    uploadedNoRecord: "업로드된 미디어, 기록 없음",
+    uploadsOnly: "업로드 미디어만",
     noParentFolder: "하위 폴더를 만들려면 먼저 폴더를 선택하세요",
     delFolder: "폴더 삭제",
+    delSelectedFolder: "선택한 폴더 삭제",
+    delFolderPickHint: "삭제할 사용자 폴더를 먼저 선택하세요",
     newFolderPrompt: "새 폴더 이름을 입력하세요:",
     delFolderConfirm: "폴더 '{name}'을(를) 삭제하시겠습니까? 기록은 '기본'으로 이동되며 이미지는 삭제되지 않습니다.",
     all: "전체",
@@ -652,7 +1013,6 @@ const T = {
     rootPath: "저장 경로",
     rootApply: "경로 적용",
     rootReset: "기본값으로 복원",
-    rootHint: "전환 후 이전 디렉터리의 이미지는 수동으로 옮기세요. 자동 복사되지 않습니다.",
     rootOk: "전환되었습니다: {path}",
     rootFail: "전환하지 못했습니다. 경로가 존재하고 쓰기 가능한지 확인하세요.",
     video: "비디오",
@@ -696,8 +1056,8 @@ const T = {
     nameSaved: "저장되었습니다",
     inlineEditHint: "클릭하여 직접 수정 · Enter로 저장",
     addNote: "＋ 메모 추가",
-    sendToLoad: "캔버스로 보내기",
-    sendToLoadTip: "ComfyUI '이미지 불러오기' 노드로 전송 (새 노드 생성, 기존 워크플로에 영향 없음)",
+    sendToLoad: "소재 사용",
+    sendToLoadTip: "ComfyUI '이미지 불러오기' 노드로 복원 (새 노드 생성, 기존 워크플로에 영향 없음)",
     sendBusy: "전송 중…",
     sendDone: "전송되었습니다 ✓",
     sendFail: "전송 실패: {msg}",
@@ -745,6 +1105,91 @@ const T = {
     viewHistory: "기록 모드",
     viewLibrary: "라이브러리 모드",
     viewSwitchTip: "보기 전환: 기록 / 라이브러리",
+    copy: "복사",
+    copyAll: "전체 복사",
+    copied: "복사됨",
+    copySeed: "시드 복사",
+    copyAllSeeds: "모든 시드 복사",
+    copyPos: "긍정 복사",
+    copyNeg: "부정 복사",
+    copyAllPrompts: "전체 프롬프트 복사",
+    copyImg: "이미지 복사",
+    copyImgOk: "이미지를 클립보드에 복사했습니다",
+    copyImgFail: "이미지 복사 실패: {msg}",
+    copyImgUnsupported: "이 브라우저는 이미지 복사를 지원하지 않습니다",
+    copyFilename: "파일명 복사",
+    copyJson: "JSON 복사",
+    copyPromptId: "Prompt ID 복사",
+    expandDetail: "상세 펼치기",
+    collapseDetail: "상세 접기",
+    runtimeText: "실행 후 출력/병합 텍스트",
+    notes: "설명/메모 텍스트",
+    modelSelections: "모델 / LoRA",
+    outputs: "출력 이미지/동영상",
+    basicInfo: "기본 정보",
+    filterNodes: "노드 필터(ID/이름/파라미터)",
+    noStaticParams: "정적 파라미터가 없습니다",
+    nodesCount: "{n}개 노드",
+    mergedPrompt: "병합 프롬프트",
+    copiedSeeds: "시드를 복사했습니다",
+    copiedSeedOne: "시드를 복사했습니다",
+    copiedPos: "긍정 프롬프트를 복사했습니다",
+    copiedNeg: "부정 프롬프트를 복사했습니다",
+    copiedPrompts: "모든 프롬프트를 복사했습니다",
+    copiedFilename: "파일명을 복사했습니다",
+    copiedJson: "기록 JSON을 복사했습니다",
+    copiedPromptId: "Prompt ID를 복사했습니다",
+    fileMissing: "파일 없음",
+    clickCopySeed: "클릭하여 시드 복사",
+    clickCopyPromptId: "클릭하여 Prompt ID 복사",
+    dateFilter: "날짜 필터",
+    dateFrom: "시작",
+    dateTo: "종료",
+    dateDay: "특정일",
+    dateClear: "날짜 지우기",
+    clearFilters: "필터 지우기",
+    presetToday: "오늘",
+    preset3d: "3일",
+    preset7d: "7일",
+    preset30d: "30일",
+    calWeekdays: "일,월,화,수,목,금,토",
+    calTime: "시간",
+    calClear: "지우기",
+    calToday: "오늘",
+    calOk: "확인",
+    dateMatched: "{n}건 일치",
+    thumbPickVideo: "썸네일: 최신 동영상 우선 (기본)",
+    thumbPickLast: "썸네일: 마지막 출력 (동영상 끝 프레임용)",
+    thumbPickFirst: "썸네일: 첫 번째 출력 (필요 시)",
+    settings: "설정",
+    settingsStorage: "저장 경로",
+    settingsThumb: "썸네일 크기",
+    settingsRestore: "생성 복원",
+    collapseFolder: "하위 폴더 접기",
+    expandFolder: "하위 폴더 펼치기",
+    presetLite: "절약",
+    presetDefault: "기본",
+    presetSharp: "선명",
+    thumbSizeHist: "기록 썸네일 크기",
+    thumbSizeLib: "라이브러리 카드 너비",
+    saveThumbBtn: "썸네일 설정 저장",
+    resetThumbBtn: "기본값",
+    thumbSaved: "썸네일 크기 저장됨: {w}×{h}px",
+    storageDirPh: "오른쪽 찾아보기로 폴더를 선택하거나 경로를 입력하세요",
+    browseDirBtn: "📁 찾아보기…",
+    migrate: "기존 기록 이전",
+    saveSwitch: "저장 및 전환",
+    resetDefault: "기본값",
+    migrateDoneTitle: "마이그레이션 완료",
+    migrateDoneSummary: "저장 경로를 전환하고 {count}개의 기록을 마이그레이션했습니다.",
+    migrateDoneSkippedSummary: "저장 경로를 전환했습니다(대상 폴더에 기존 기록이 있어 중복 항목을 건너뛰었습니다).",
+    migrateOldPathLabel: "원본 폴더: ",
+    migrateOldSizeLabel: "사용 용량: ",
+    migrateOldNote: "원본 기록은 여전히 컴퓨터에 저장되어 있습니다. 파일 안전을 위해 현재 기록이 정상 작동하는지 확인하고 ComfyUI를 종료한 후 직접 삭제해 주세요.",
+    copyPathBtn: "원본 경로 복사",
+    gotItBtn: "확인",
+    pinSeed: "복원 시 시드 고정",
+    pinSeedTip: "켜면 워크플로를 열 때 실행된 시드를 복원하고 control_after_generate를 fixed로 설정합니다",
   },
   es: {
     gallery: "Historial PRO",
@@ -754,7 +1199,7 @@ const T = {
     none: "Ninguno",
     empty: "No hay registros de generación",
     emptyHint: "Las imágenes generadas se registrarán aquí automáticamente",
-    clear: "Limpiar",
+    clear: "Limpiar historial",
     clearConfirm: "¿Eliminar todos los registros de la galería? Esta acción no se puede deshacer.",
     close: "Cerrar",
     open: "Abrir Historial PRO",
@@ -762,15 +1207,20 @@ const T = {
     time: "Hora",
     image: "Imagen",
     resolution: "Resolución",
+    sizeLabel: "Tamaño",
     lbHint: "Rueda para zoom · arrastrar para mover · doble clic para restablecer · clic en vacío para cerrar",
     folders: "Carpetas",
     newFolder: "Nueva carpeta",
     newSubFolder: "Nueva subcarpeta",
     newSubFolderPrompt: "Crear una subcarpeta dentro de la carpeta actual. Nombre:",
-    uploadFolder: "Subir carpeta",
+    uploadFolder: "Subir material",
     uploadFolderTip: "Sube una carpeta local completa, conservando su estructura de subcarpetas",
+    uploadedNoRecord: "Material subido, sin registro",
+    uploadsOnly: "Solo material subido",
     noParentFolder: "Selecciona una carpeta específica antes de crear una subcarpeta",
     delFolder: "Eliminar carpeta",
+    delSelectedFolder: "Eliminar carpeta seleccionada",
+    delFolderPickHint: "Selecciona primero una carpeta personalizada para eliminar",
     newFolderPrompt: "Nombre de la nueva carpeta:",
     delFolderConfirm: "¿Eliminar la carpeta '{name}'? Los registros se moverán a 'Predeterminada'; las imágenes no se borrarán.",
     all: "Todo",
@@ -789,7 +1239,6 @@ const T = {
     rootPath: "Ruta de almacenamiento",
     rootApply: "Aplicar ruta",
     rootReset: "Restablecer",
-    rootHint: "Tras cambiar, mueva las imágenes de la carpeta anterior manualmente; no se copian automáticamente.",
     rootOk: "Cambiado a: {path}",
     rootFail: "No se pudo cambiar. Compruebe que la ruta exista y sea escribible.",
     video: "Vídeo",
@@ -833,8 +1282,8 @@ const T = {
     nameSaved: "Guardado",
     inlineEditHint: "Clic para editar · Enter para guardar",
     addNote: "＋ Añadir nota",
-    sendToLoad: "Enviar al lienzo",
-    sendToLoadTip: "Enviar al nodo 'Cargar imagen' de ComfyUI (crea un nodo nuevo, no afecta al flujo actual)",
+    sendToLoad: "Usar recurso",
+    sendToLoadTip: "Restaurar en el nodo 'Cargar imagen' de ComfyUI (crea un nodo nuevo, no afecta al flujo actual)",
     sendBusy: "Enviando…",
     sendDone: "Enviado ✓",
     sendFail: "Error al enviar: {msg}",
@@ -882,6 +1331,91 @@ const T = {
     viewHistory: "Vista historial",
     viewLibrary: "Vista biblioteca",
     viewSwitchTip: "Cambiar vista: Historial / Biblioteca",
+    copy: "Copiar",
+    copyAll: "Copiar todo",
+    copied: "Copiado",
+    copySeed: "Copiar semilla",
+    copyAllSeeds: "Copiar semillas",
+    copyPos: "Copiar positivo",
+    copyNeg: "Copiar negativo",
+    copyAllPrompts: "Copiar prompts",
+    copyImg: "Copiar imagen",
+    copyImgOk: "Imagen copiada al portapapeles",
+    copyImgFail: "Error al copiar imagen: {msg}",
+    copyImgUnsupported: "El navegador no admite copiar imágenes",
+    copyFilename: "Copiar archivo",
+    copyJson: "Copiar JSON",
+    copyPromptId: "Copiar Prompt ID",
+    expandDetail: "Expandir detalles",
+    collapseDetail: "Contraer detalles",
+    runtimeText: "Texto combinado / ejecución",
+    notes: "Notas",
+    modelSelections: "Modelo / LoRA",
+    outputs: "Salidas",
+    basicInfo: "Información básica",
+    filterNodes: "Filtrar nodos (ID / nombre / param)",
+    noStaticParams: "Sin parámetros estáticos",
+    nodesCount: "{n} nodos",
+    mergedPrompt: "Prompt combinado",
+    copiedSeeds: "Semillas copiadas",
+    copiedSeedOne: "Semilla copiada",
+    copiedPos: "Prompts positivos copiados",
+    copiedNeg: "Prompts negativos copiados",
+    copiedPrompts: "Todos los prompts copiados",
+    copiedFilename: "Nombre de archivo copiado",
+    copiedJson: "JSON del registro copiado",
+    copiedPromptId: "Prompt ID copiado",
+    fileMissing: "Archivo no disponible",
+    clickCopySeed: "Clic para copiar semilla",
+    clickCopyPromptId: "Clic para copiar Prompt ID",
+    dateFilter: "Fecha",
+    dateFrom: "Desde",
+    dateTo: "Hasta",
+    dateDay: "Día",
+    dateClear: "Limpiar fecha",
+    clearFilters: "Limpiar filtros",
+    presetToday: "Hoy",
+    preset3d: "3d",
+    preset7d: "7d",
+    preset30d: "30d",
+    calWeekdays: "Do,Lu,Ma,Mi,Ju,Vi,Sa",
+    calTime: "Hora",
+    calClear: "Limpiar",
+    calToday: "Hoy",
+    calOk: "OK",
+    dateMatched: "{n} coincidencias",
+    thumbPickVideo: "Miniatura: Último vídeo primero (predet.)",
+    thumbPickLast: "Miniatura: Última salida (fotograma final)",
+    thumbPickFirst: "Miniatura: Primera salida (según necesidad)",
+    settings: "Ajustes",
+    settingsStorage: "Ruta de guardado",
+    settingsThumb: "Tamaño de miniatura",
+    settingsRestore: "Restauración",
+    collapseFolder: "Contraer subcarpetas",
+    expandFolder: "Expandir subcarpetas",
+    presetLite: "Ligero",
+    presetDefault: "Predet.",
+    presetSharp: "Nítido",
+    thumbSizeHist: "Tamaño en historial",
+    thumbSizeLib: "Ancho en biblioteca",
+    saveThumbBtn: "Guardar miniaturas",
+    resetThumbBtn: "Restablecer",
+    thumbSaved: "Tamaño guardado: {w}×{h}px",
+    storageDirPh: "Haz clic en Examinar para elegir una carpeta o pega la ruta",
+    browseDirBtn: "📁 Examinar…",
+    migrate: "Migrar registros",
+    saveSwitch: "Guardar y cambiar",
+    resetDefault: "Por defecto",
+    migrateDoneTitle: "Migración completada",
+    migrateDoneSummary: "Se cambió la ruta de almacenamiento y se migraron {count} registro(s).",
+    migrateDoneSkippedSummary: "Se cambió la ruta de almacenamiento (los registros ya existían en la carpeta de destino; se omitieron duplicados).",
+    migrateOldPathLabel: "Carpeta original: ",
+    migrateOldSizeLabel: "Espacio ocupado: ",
+    migrateOldNote: "Los registros originales siguen guardados en tu equipo. Por seguridad, verifica que el historial actual funcione correctamente y cierra ComfyUI antes de eliminar manualmente la carpeta anterior.",
+    copyPathBtn: "Copiar ruta original",
+    gotItBtn: "Entendido",
+    pinSeed: "Fijar semilla al restaurar",
+    pinSeedTip: "Al abrir un flujo de trabajo, restaura la semilla ejecutada y establece control_after_generate en fixed",
   },
 };
 
@@ -914,6 +1448,72 @@ function lang() {
   // 没有单独选过插件语言时，跟随 ComfyUI 的 Language 设置。
   const loc = comfyLocale();
   return T[loc] ? loc : "zh";
+}
+
+function fmtBytes(bytes) {
+  const b = Number(bytes) || 0;
+  if (b <= 0) return "";
+  if (b < 1024) return `${b} B`;
+  if (b < 1024 * 1024) return `${(b / 1024).toFixed(b >= 100 * 1024 ? 0 : 1)} KB`;
+  if (b < 1024 * 1024 * 1024) return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+  return `${(b / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+}
+
+function fmtVideoDur(sec) {
+  const s = Number(sec) || 0;
+  if (s <= 0) return "";
+  if (s < 60) return `${s.toFixed(1)}s`;
+  const m = Math.floor(s / 60);
+  const r = Math.round(s - m * 60);
+  return `${m}:${String(r).padStart(2, "0")}`;
+}
+
+const _mediaSizeCache = new Map();
+const _mediaDurCache = new Map();
+
+async function probeMediaSize(url) {
+  if (!url) return 0;
+  if (_mediaSizeCache.has(url)) return _mediaSizeCache.get(url);
+  const p = (async () => {
+    try {
+      const resp = await fetch(url, { method: "HEAD" });
+      if (resp.ok) {
+        const cl = Number(resp.headers.get("content-length") || 0);
+        if (cl > 0) return cl;
+      }
+    } catch (_) {}
+    try {
+      const resp = await fetch(url);
+      if (resp.ok) {
+        const cl = Number(resp.headers.get("content-length") || 0);
+        if (cl > 0) return cl;
+        const blob = await resp.blob();
+        if (blob && blob.size > 0) return blob.size;
+      }
+    } catch (_) {}
+    return 0;
+  })();
+  _mediaSizeCache.set(url, p);
+  return p;
+}
+
+function probeVideoDur(url) {
+  if (!url) return Promise.resolve(0);
+  if (_mediaDurCache.has(url)) return _mediaDurCache.get(url);
+  const p = new Promise((resolve) => {
+    const v = document.createElement("video");
+    v.preload = "metadata";
+    const done = (val) => {
+      try { v.src = ""; v.load(); } catch (_) {}
+      resolve(val > 0 && Number.isFinite(val) ? val : 0);
+    };
+    const timer = setTimeout(() => done(0), 6000);
+    v.onloadedmetadata = () => { clearTimeout(timer); done(v.duration); };
+    v.onerror = () => { clearTimeout(timer); done(0); };
+    v.src = url;
+  });
+  _mediaDurCache.set(url, p);
+  return p;
 }
 
 function fmtTime(ms) {
@@ -1082,13 +1682,225 @@ async function proToggleUpdates(anchor) {
   }
 }
 
+// ---- 固定随机种子开关（持久化）----
+const PIN_SEED_KEY = "TimeImage.ImageGallery.PinSeed";
+function getPinSeedSetting() {
+  try {
+    const v = localStorage.getItem(PIN_SEED_KEY);
+    return v === null ? true : v === "1";
+  } catch (_) { return true; }
+}
+function setPinSeedSetting(checked) {
+  try { localStorage.setItem(PIN_SEED_KEY, checked ? "1" : "0"); } catch (_) {}
+}
+
+// ---- 缩略图选择策略（PromptHistory：视频优先 / 最后一张 / 第一张）----
+const THUMB_PICK_KEY = "TimeImage.ImageGallery.ThumbPickRule";
+function normThumbPickRule(v) {
+  return (v === "first" || v === "last" || v === "video_first") ? v : "video_first";
+}
+function getThumbPickRule() {
+  try { return normThumbPickRule(localStorage.getItem(THUMB_PICK_KEY)); }
+  catch (_) { return "video_first"; }
+}
+function setThumbPickRule(rule) {
+  try { localStorage.setItem(THUMB_PICK_KEY, normThumbPickRule(rule)); } catch (_) {}
+}
+
+// ---- 缩略图尺寸档次（PromptHistory：省流 / 默认 / 清晰）----
+const THUMB_SIZE_KEY = "TimeImage.ImageGallery.ThumbSizeCfg";
+const DEFAULT_THUMB_SIZE = { thumb_w: 172, thumb_h: 172, lib_min: 150, preset: "default" };
+const THUMB_SIZE_PRESETS = {
+  lite: { thumb_w: 112, thumb_h: 112, lib_min: 120, preset: "lite" },
+  default: { thumb_w: 172, thumb_h: 172, lib_min: 150, preset: "default" },
+  sharp: { thumb_w: 224, thumb_h: 224, lib_min: 196, preset: "sharp" },
+};
+function getThumbSizeCfg() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(THUMB_SIZE_KEY) || "null");
+    if (!raw || typeof raw !== "object") return { ...DEFAULT_THUMB_SIZE };
+    return {
+      thumb_w: Math.max(80, Math.min(360, Number(raw.thumb_w) || DEFAULT_THUMB_SIZE.thumb_w)),
+      thumb_h: Math.max(80, Math.min(360, Number(raw.thumb_h) || DEFAULT_THUMB_SIZE.thumb_h)),
+      lib_min: Math.max(100, Math.min(300, Number(raw.lib_min) || DEFAULT_THUMB_SIZE.lib_min)),
+      preset: typeof raw.preset === "string" ? raw.preset : "custom",
+    };
+  } catch (_) { return { ...DEFAULT_THUMB_SIZE }; }
+}
+function applyThumbSizeCfg(cfg) {
+  const c = cfg || getThumbSizeCfg();
+  try {
+    document.documentElement.style.setProperty("--tig-thumb-w", `${c.thumb_w}px`);
+    document.documentElement.style.setProperty("--tig-thumb-h", `${c.thumb_h}px`);
+    document.documentElement.style.setProperty("--tig-lib-min", `${c.lib_min}px`);
+  } catch (_) {}
+}
+function setThumbSizeCfg(cfg) {
+  const clean = {
+    thumb_w: Math.max(80, Math.min(360, Number(cfg.thumb_w) || DEFAULT_THUMB_SIZE.thumb_w)),
+    thumb_h: Math.max(80, Math.min(360, Number(cfg.thumb_h) || DEFAULT_THUMB_SIZE.thumb_h)),
+    lib_min: Math.max(100, Math.min(300, Number(cfg.lib_min) || DEFAULT_THUMB_SIZE.lib_min)),
+    preset: typeof cfg.preset === "string" ? cfg.preset : "custom",
+  };
+  try { localStorage.setItem(THUMB_SIZE_KEY, JSON.stringify(clean)); } catch (_) {}
+  applyThumbSizeCfg(clean);
+  return clean;
+}
+function pickPrimaryImage(images) {
+  const list = Array.isArray(images) ? images : [];
+  if (!list.length) return -1;
+  const rule = getThumbPickRule();
+  if (rule === "first") return 0;
+  if (rule === "last") return list.length - 1;
+  for (let i = list.length - 1; i >= 0; i--) {
+    if (isVideoItem(list[i])) return i;
+  }
+  return list.length - 1;
+}
+
 // ---- 搜索/筛选状态 ----
-const proFilter = { query: "", workflow: "all", status: "all", favOnly: false };
+const proFilter = { query: "", workflow: "all", status: "all", favOnly: false, uploadsOnly: false, dateFrom: "", dateTo: "", dateDay: "" };
+
+function proParseLocalTs(str, endOfDay = false) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/.exec(str || "");
+  if (!m) return null;
+  const y = Number(m[1]), mo = Number(m[2]) - 1, d = Number(m[3]);
+  const hasTime = m[4] !== undefined;
+  const hh = hasTime ? Number(m[4]) : (endOfDay ? 23 : 0);
+  const mm = hasTime ? Number(m[5]) : (endOfDay ? 59 : 0);
+  const ss = hasTime ? (endOfDay ? 59 : 0) : (endOfDay ? 59 : 0);
+  const ms = endOfDay ? 999 : 0;
+  return new Date(y, mo, d, hh, mm, ss, ms).getTime();
+}
+
+function proFmtDate(d) {
+  const pad2 = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+}
+
+// PromptHistory 自定义日历/时间选择器（适配默认青瓷绿/暗色/亮色主题）
+let _tigCalPopup = null;
+function closeTigDatePicker() {
+  if (_tigCalPopup) { _tigCalPopup.remove(); _tigCalPopup = null; }
+}
+document.addEventListener("mousedown", (e) => {
+  if (_tigCalPopup && !_tigCalPopup.contains(e.target) && !e.target?.dataset?.tigDateTrigger) {
+    closeTigDatePicker();
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeTigDatePicker();
+});
+
+function openTigDatePicker(anchorEl, opts) {
+  const { withTime = false, defaultHour = 0, defaultMin = 0, value = "", onChange } = opts;
+  closeTigDatePicker();
+  const t = T[lang()];
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const now = new Date();
+
+  let selY = now.getFullYear(), selM = now.getMonth(), selD = null;
+  let hh = defaultHour, mm = defaultMin;
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/.exec(value || "");
+  if (m) {
+    selY = Number(m[1]); selM = Number(m[2]) - 1; selD = Number(m[3]);
+    if (m[4] !== undefined) hh = Number(m[4]);
+    if (m[5] !== undefined) mm = Number(m[5]);
+  }
+  let viewY = selY, viewM = selM;
+
+  const pop = el("div", { class: "tig-cal-popup" });
+  const rect = anchorEl.getBoundingClientRect();
+  let left = rect.left;
+  let top = rect.bottom + 4;
+  if (left + 252 > window.innerWidth) left = Math.max(8, window.innerWidth - 256);
+  if (top + (withTime ? 310 : 270) > window.innerHeight) top = Math.max(8, rect.top - (withTime ? 310 : 270));
+  pop.style.left = `${left}px`;
+  pop.style.top = `${top}px`;
+
+  const emit = (closeAfter = true) => {
+    if (selD === null) return;
+    const base = `${selY}-${pad2(selM + 1)}-${pad2(selD)}`;
+    onChange(withTime ? `${base}T${pad2(hh)}:${pad2(mm)}` : base);
+    if (closeAfter) closeTigDatePicker();
+  };
+
+  const render = () => {
+    pop.replaceChildren();
+    const head = el("div", { class: "tig-cal-head" }, [
+      el("button", { type: "button", class: "tig-ph-btn", text: "‹",
+        onClick: () => { viewM--; if (viewM < 0) { viewM = 11; viewY--; } render(); } }),
+      el("strong", { text: `${viewY}-${pad2(viewM + 1)}` }),
+      el("button", { type: "button", class: "tig-ph-btn", text: "›",
+        onClick: () => { viewM++; if (viewM > 11) { viewM = 0; viewY++; } render(); } }),
+    ]);
+    pop.appendChild(head);
+
+    const grid = el("div", { class: "tig-cal-grid" });
+    for (const wd of String(t.calWeekdays || "Su,Mo,Tu,We,Th,Fr,Sa").split(",")) {
+      grid.appendChild(el("div", { class: "tig-cal-wd", text: wd }));
+    }
+    const firstDow = new Date(viewY, viewM, 1).getDay();
+    const daysInMonth = new Date(viewY, viewM + 1, 0).getDate();
+    for (let i = 0; i < firstDow; i++) grid.appendChild(el("div"));
+    for (let d = 1; d <= daysInMonth; d++) {
+      const isSel = selD === d && selY === viewY && selM === viewM;
+      const isToday = d === now.getDate() && viewM === now.getMonth() && viewY === now.getFullYear();
+      const cell = el("button", {
+        type: "button",
+        class: "tig-cal-day" + (isSel ? " sel" : "") + (isToday ? " today" : ""),
+        text: String(d),
+        onClick: () => {
+          selY = viewY; selM = viewM; selD = d;
+          if (!withTime) emit(true);
+          else render();
+        },
+      });
+      grid.appendChild(cell);
+    }
+    pop.appendChild(grid);
+
+    if (withTime) {
+      const hIn = el("input", { class: "tig-cal-num", type: "number", min: "0", max: "23", value: pad2(hh) });
+      const mIn = el("input", { class: "tig-cal-num", type: "number", min: "0", max: "59", value: pad2(mm) });
+      hIn.addEventListener("input", () => { hh = Math.max(0, Math.min(23, Number(hIn.value) || 0)); });
+      mIn.addEventListener("input", () => { mm = Math.max(0, Math.min(59, Number(mIn.value) || 0)); });
+      pop.appendChild(el("div", { class: "tig-cal-time" }, [
+        el("span", { text: t.calTime }), hIn, el("span", { text: ":" }), mIn,
+      ]));
+    }
+
+    const leftBtns = el("div", { style: "display:flex;gap:4px" }, [
+      el("button", { type: "button", class: "tig-ph-btn", text: t.calClear,
+        onClick: () => { onChange(""); closeTigDatePicker(); } }),
+      el("button", { type: "button", class: "tig-ph-btn", text: t.calToday,
+        onClick: () => {
+          selY = now.getFullYear(); selM = now.getMonth(); selD = now.getDate();
+          viewY = selY; viewM = selM;
+          if (!withTime) emit(true);
+          else render();
+        } }),
+    ]);
+    const foot = el("div", { class: "tig-cal-foot" }, [leftBtns]);
+    if (withTime) {
+      foot.appendChild(el("button", { type: "button", class: "tig-ph-btn tig-cal-ok", text: t.calOk,
+        onClick: () => {
+          if (selD === null) { selY = viewY; selM = viewM; selD = now.getDate(); }
+          emit(true);
+        } }));
+    }
+    pop.appendChild(foot);
+  };
+
+  render();
+  document.body.appendChild(pop);
+  _tigCalPopup = pop;
+}
 
 function proWorkflowOptions() {
   const seen = new Map();
   for (const r of runs) {
-    const id = r.workflowId || "";
+    const id = r.workflowId || r.workflowName || "";
     if (!id) continue;
     const name = r.workflowName || id;
     if (!seen.has(id) || name !== id) seen.set(id, name);
@@ -1102,8 +1914,24 @@ function proRunMatches(r) {
     const anyFav = (r.images || []).some((i) => i.fav);
     if (!anyFav) return false;
   }
+  if (proFilter.uploadsOnly && !isUploadRecord(r)) return false;
   if (proFilter.workflow !== "all") {
-    if ((r.workflowId || "") !== proFilter.workflow) return false;
+    if ((r.workflowId || r.workflowName || "") !== proFilter.workflow) return false;
+  }
+  const ts = Number(r.time) || 0;
+  if (proFilter.dateDay) {
+    const s = proParseLocalTs(proFilter.dateDay, false);
+    const e = proParseLocalTs(proFilter.dateDay, true);
+    if (s != null && e != null && (ts < s || ts > e)) return false;
+  } else {
+    if (proFilter.dateFrom) {
+      const s = proParseLocalTs(proFilter.dateFrom, false);
+      if (s != null && ts < s) return false;
+    }
+    if (proFilter.dateTo) {
+      const e = proParseLocalTs(proFilter.dateTo, true);
+      if (e != null && ts > e) return false;
+    }
   }
   if (q) {
     const hay = [
@@ -1125,6 +1953,39 @@ function closePromptPanel() {
 }
 function textEntries(list) {
   return (list || []).map((x) => (typeof x === "string" ? { text: x } : x));
+}
+function runtimeTextsList(run) {
+  return textEntries(run?.runtimeTexts).filter((p) => (p.text || "").trim());
+}
+function normPromptText(s) {
+  return String(s || "").replace(/\s+/g, " ").trim();
+}
+// summaryPrompt is a whitespace-flattened summary of the real prompt; when the
+// full original (with line breaks) exists in another prompt field, show that
+// instead so the "runtime / merged" section keeps its formatting.
+function displayedRuntimePrompts(run) {
+  const rt = runtimeTextsList(run);
+  if (rt.length) return rt;
+  const summary = String(run?.summaryPrompt || "").trim();
+  if (!summary) return [];
+  const key = normPromptText(summary);
+  const full = [
+    ...textEntries(run?.otherPrompts),
+    ...textEntries(run?.positivePrompts),
+    ...textEntries(run?.negativePrompts),
+    ...textEntries(run?.notes),
+  ].find((p) => normPromptText(p.text) === key && String(p.text || "").includes("\n"));
+  return full
+    ? [{ ...full }]
+    : [{ node_id: "", title: T[lang()].mergedPrompt, class_type: "", key: "summary", text: summary }];
+}
+function dedupPromptEntries(list, seen) {
+  return textEntries(list).filter((p) => {
+    const k = normPromptText(p.text);
+    if (!k || seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
 }
 // 两条记录的参数对比（总时长/种子/提示词/节点参数），带"仅看差异"
 function proCompareDetail(runA, runB) {
@@ -1152,6 +2013,7 @@ function proCompareDetail(runA, runB) {
   push("基础", t.workflowName, runA?.workflowName || "-", runB?.workflowName || "-");
   push("基础", t.workflowId, runA?.workflowId || "-", runB?.workflowId || "-");
   const join = (arr) => textEntries(arr).map((p) => p.text).join("\n---\n");
+  push(t.prompts, t.runtimeText, join(runA?.runtimeTexts), join(runB?.runtimeTexts));
   push(t.prompts, t.positivePrompt, join(runA?.positivePrompts), join(runB?.positivePrompts));
   push(t.prompts, t.negativePrompt, join(runA?.negativePrompts), join(runB?.negativePrompts));
   const mapSeeds = (r) => Object.fromEntries((r?.seeds || []).map((s) => [`#${s.node_id} ${s.title || ""}.${s.key || ""}`, s.value]));
@@ -1193,34 +2055,134 @@ function proCompareDetail(runA, runB) {
   document.body.appendChild(wrap);
 }
 
+// 历史模式单条记录内联详情展开状态（重渲染时保留）
+const expandedRunIds = new Set();
+
+function fallbackCopyText(s) {
+  const ta = document.createElement("textarea");
+  ta.value = s;
+  ta.setAttribute("style", "position:fixed;opacity:0;pointer-events:none");
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (_) {}
+  ta.remove();
+}
+
 function copyText(text, msg) {
   const s = String(text == null ? "" : text);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(s).then(() => {
+      if (msg) flashToast(msg);
+    }).catch(() => {
+      fallbackCopyText(s);
+      if (msg) flashToast(msg);
+    });
+  } else {
+    fallbackCopyText(s);
+    if (msg) flashToast(msg);
+  }
+}
+
+async function copyImageToClipboard(image, run) {
+  const t = T[lang()];
+  if (!image || isVideoItem(image)) return;
+  if (!navigator.clipboard || typeof ClipboardItem === "undefined") {
+    flashToast(t.copyImgUnsupported);
+    return;
+  }
+  const url = image.full || (image.thumb ? image.thumb + (run?.time ? "&t=" + run.time : "") : "");
+  if (!url) { flashToast(t.fileMissing); return; }
   try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(s).catch(() => {});
-    } else {
-      const ta = document.createElement("textarea");
-      ta.value = s;
-      ta.setAttribute("style", "position:fixed;opacity:0");
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      ta.remove();
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const blob = await resp.blob();
+    let pngBlob = blob;
+    if (blob.type !== "image/png") {
+      const imgEl = new Image();
+      const objUrl = URL.createObjectURL(blob);
+      try {
+        await new Promise((res, rej) => {
+          imgEl.onload = res;
+          imgEl.onerror = rej;
+          imgEl.src = objUrl;
+        });
+        const cv = document.createElement("canvas");
+        cv.width = imgEl.naturalWidth || imgEl.width;
+        cv.height = imgEl.naturalHeight || imgEl.height;
+        cv.getContext("2d").drawImage(imgEl, 0, 0);
+        pngBlob = await new Promise((res, rej) =>
+          cv.toBlob((b) => (b ? res(b) : rej(new Error("toBlob failed"))), "image/png")
+        );
+      } finally {
+        URL.revokeObjectURL(objUrl);
+      }
     }
-  } catch (_) {}
-  if (msg) flashToast(msg);
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": pngBlob })]);
+    flashToast(t.copyImgOk);
+  } catch (err) {
+    flashToast(t.copyImgFail.replace("{msg}", err?.message || String(err)));
+  }
+}
+
+function runAllPromptText(run) {
+  const rt = displayedRuntimePrompts(run).map((p) => String(p.text || "").trim()).filter(Boolean);
+  const seen = new Set(rt.map(normPromptText));
+  const parts = rt.length ? [rt.join("\n\n")] : [];
+  for (const list of [run.positivePrompts, run.negativePrompts, run.otherPrompts, run.notes]) {
+    const items = dedupPromptEntries(list, seen).map((p) => String(p.text || "").trim()).filter(Boolean);
+    if (items.length) parts.push(items.join("\n\n"));
+  }
+  if (!parts.length && run.summaryPrompt) parts.push(String(run.summaryPrompt).trim());
+  return parts.filter(Boolean).join("\n\n");
+}
+
+function runSeedsCopyText(run) {
+  const seeds = Array.isArray(run.seeds) ? run.seeds : [];
+  if (seeds.length === 1) return String(seeds[0].value ?? "");
+  return seeds.map((s) => `${s.title || ""} (${s.key || ""}): ${s.value}`).join("\n");
+}
+
+function runRecordJsonText(run) {
+  const payload = {
+    id: run.id || "",
+    promptId: run.promptId || "",
+    workflowName: run.workflowName || "",
+    workflowId: run.workflowId || "",
+    time: run.time || 0,
+    timeIso: run.time ? new Date(Number(run.time)).toISOString() : "",
+    totalMs: run.totalMs || 0,
+    samplers: run.samplers || [],
+    seeds: run.seeds || [],
+    summaryPrompt: run.summaryPrompt || "",
+    runtimeTexts: run.runtimeTexts || [],
+    positivePrompts: run.positivePrompts || [],
+    negativePrompts: run.negativePrompts || [],
+    otherPrompts: run.otherPrompts || [],
+    notes: run.notes || [],
+    modelSelections: run.modelSelections || [],
+    nodes: run.nodes || [],
+    images: (run.images || []).map((im) => ({
+      filename: im.filename || "",
+      name: im.name || "",
+      note: im.note || "",
+      width: im.width || 0,
+      height: im.height || 0,
+      isVideo: Boolean(isVideoItem(im)),
+    })),
+  };
+  return JSON.stringify(payload, null, 2);
 }
 
 // PromptHistory 风格的提示词分区：标题 + 全部复制 + 每张卡片单独复制
 function phPromptSection(title, prompts, cardKind) {
   const list = textEntries(prompts);
   if (!list.length) return null;
-  const isZh = ["zh", "zh-TW"].includes(lang());
+  const t = T[lang()];
   const sec = el("div", { class: "ph-section" });
   const h = el("div", { class: "ph-section-title" });
   h.appendChild(el("span", { text: `${title} (${list.length})` }));
-  h.appendChild(el("button", { class: "ph-btn", text: isZh ? "全部复制" : "Copy all",
-    onClick: () => copyText(list.map((p) => p.text || "").join("\n\n"), isZh ? "已复制全部提示词" : "Copied") }));
+  h.appendChild(el("button", { class: "ph-btn", text: t.copyAll,
+    onClick: () => copyText(list.map((p) => p.text || "").join("\n\n"), t.copied) }));
   sec.appendChild(h);
   for (const p of list) {
     const card = el("div", { class: `ph-prompt-card ${cardKind}` });
@@ -1231,8 +2193,8 @@ function phPromptSection(title, prompts, cardKind) {
     if (p.class_type) bits.push("(" + p.class_type + ")");
     if (p.key) bits.push("· " + p.key);
     meta.appendChild(el("span", { text: bits.join(" ") }));
-    meta.appendChild(el("button", { class: "ph-btn", text: isZh ? "复制" : "Copy",
-      onClick: () => copyText(p.text || "", isZh ? "提示词已复制" : "Copied") }));
+    meta.appendChild(el("button", { class: "ph-btn", text: t.copy,
+      onClick: () => copyText(p.text || "", t.copied) }));
     card.appendChild(meta);
     card.appendChild(el("pre", { class: "ph-prompt-text", text: p.text || "" }));
     sec.appendChild(card);
@@ -1240,97 +2202,17 @@ function phPromptSection(title, prompts, cardKind) {
   return sec;
 }
 
-function openPromptPanel(run) {
-  closePromptPanel();
+// 可复用的 PromptHistory 单条记录详情内容（弹窗与历史模式卡片内联展开共用）
+function buildPromptHistoryDetailContent(run, opts = {}) {
   const t = T[lang()];
-  const isZh = ["zh", "zh-TW"].includes(lang());
-  const L = {
-    basic: isZh ? "基本信息" : "Basic info",
-    runtime: isZh ? "运行后输出/合并文本" : "Runtime / merged text",
-    seeds: isZh ? "随机种子" : "Seeds",
-    positive: isZh ? "正向提示词" : "Positive prompts",
-    negative: isZh ? "反向提示词" : "Negative prompts",
-    other: isZh ? "其他提示词" : "Other prompts",
-    notes: isZh ? "说明/备注文本" : "Notes",
-    outputs: isZh ? "输出图像/视频" : "Outputs",
-    nodes: isZh ? "节点参数" : "Node parameters",
-    copy: isZh ? "复制" : "Copy",
-    copySeeds: isZh ? "复制全部种子" : "Copy all seeds",
-    filter: isZh ? "筛选节点（节点号/名称/参数）" : "Filter nodes",
-    noParams: isZh ? "该节点没有静态参数" : "No static parameters",
-  };
-  const wrap = el("div", { class: "tig-prompt-panel", id: "tig-prompt-panel" });
-  const box = el("div", { class: "tig-prompt-box" });
-  const head = el("div", { class: "tig-prompt-h" });
-  head.appendChild(el("h3", { text: t.detail + " · " + (run.workflowName || run.promptId || run.id) }));
-  head.appendChild(el("button", { class: "tig-icon-btn", text: "✕", onClick: closePromptPanel }));
-  box.appendChild(head);
+  const compact = Boolean(opts.compact);
+  const frag = document.createDocumentFragment();
 
-  // 基本信息（与 PromptHistory 详情头一致）
-  const info = el("div", { class: "ph-section" });
-  const infoTitle = el("div", { class: "ph-section-title" });
-  infoTitle.appendChild(el("span", { text: L.basic }));
-  info.appendChild(infoTitle);
-  const it = el("table", { class: "ph-param-table" });
-  const addInfo = (k, v) => {
-    const tr = el("tr");
-    tr.appendChild(el("td", { class: "ph-param-key", text: k }));
-    tr.appendChild(el("td", { class: "ph-param-val", text: String(v == null || v === "" ? "-" : v) }));
-    it.appendChild(tr);
-  };
-  addInfo(t.workflowName, run.workflowName);
-  addInfo(t.workflowId, run.workflowId);
-  addInfo("Prompt ID", run.promptId);
-  addInfo(t.total, fmtTime(run.totalMs));
-  if (run.time) addInfo(t.time, new Date(Number(run.time)).toLocaleString());
-  info.appendChild(it);
-  box.appendChild(info);
-
-  // 1. 随机种子优先
-  const seeds = run.seeds || [];
-  if (seeds.length) {
+  // 0. 输出图像/视频（靠前展示）（内联模式下已有上方缩略图网格，仅在弹窗模式展示画廊）
+  const images = Array.isArray(run.images) ? run.images : [];
+  if (!compact && images.length) {
     const sec = el("div", { class: "ph-section" });
-    const sh = el("div", { class: "ph-section-title" });
-    sh.appendChild(el("span", { text: `${L.seeds} (${seeds.length})` }));
-    sh.appendChild(el("button", { class: "ph-btn", text: L.copySeeds,
-      onClick: () => copyText(seeds.map((s) => `${s.title || ""} (${s.key || ""}): ${s.value}`).join("\n"), isZh ? "已复制随机种子" : "Copied") }));
-    sec.appendChild(sh);
-    const card = el("div", { class: "ph-prompt-card ph-prompt-card-other" });
-    const table = el("table", { class: "ph-param-table" });
-    for (const s of seeds) {
-      const tr = el("tr");
-      tr.appendChild(el("td", { class: "ph-param-key", text: `#${s.node_id || ""} ${s.title || ""} (${s.key || ""})` }));
-      tr.appendChild(el("td", { class: "ph-param-val", text: String(s.value) }));
-      const btnTd = el("td");
-      btnTd.appendChild(el("button", { class: "ph-btn", text: L.copy,
-        onClick: () => copyText(String(s.value), isZh ? "种子已复制" : "Copied") }));
-      tr.appendChild(btnTd);
-      table.appendChild(tr);
-    }
-    card.appendChild(table);
-    sec.appendChild(card);
-    box.appendChild(sec);
-  }
-
-  // 2. 合并/运行后 → 正向 → 反向 → 其他 → 说明（与 PromptHistory 顺序一致）
-  const runtime = run.summaryPrompt
-    ? [{ node_id: "", title: isZh ? "合并提示词" : "Merged prompt", class_type: "", key: "summary", text: run.summaryPrompt }]
-    : [];
-  const sections = [
-    phPromptSection(L.runtime, runtime, "ph-prompt-card-pos"),
-    phPromptSection(L.positive, run.positivePrompts, "ph-prompt-card-pos"),
-    phPromptSection(L.negative, run.negativePrompts, "ph-prompt-card-neg"),
-    phPromptSection(L.other, run.otherPrompts, "ph-prompt-card-other"),
-    phPromptSection(L.notes, run.notes, "ph-prompt-card-other"),
-  ];
-  for (const sec of sections) if (sec) box.appendChild(sec);
-  if (!sections.some(Boolean)) box.appendChild(el("div", { class: "tig-empty-hint", text: t.noPrompt }));
-
-  // 3. 输出图像/视频
-  const images = run.images || [];
-  if (images.length) {
-    const sec = el("div", { class: "ph-section" });
-    sec.appendChild(el("div", { class: "ph-section-title", text: `${L.outputs} (${images.length})` }));
+    sec.appendChild(el("div", { class: "ph-section-title", text: `${t.outputs} (${images.length})` }));
     const gal = el("div", { class: "ph-gallery" });
     for (const im of images) {
       const card = el("div", { class: "ph-thumb-card" });
@@ -1338,25 +2220,115 @@ function openPromptPanel(run) {
       if (src) {
         const img = el("img", { src, alt: imageDisplayName(im), title: imageDisplayName(im) });
         img.addEventListener("click", () => openLightbox(im, run));
-        img.addEventListener("error", () => img.replaceWith(el("div", { text: isZh ? "文件不可用" : "Missing", style: "padding:18px 8px;text-align:center;color:#8b949e" })));
+        img.addEventListener("error", () => img.replaceWith(el("div", { text: t.fileMissing, class: "ph-thumb-miss" })));
         card.appendChild(img);
       }
+      const metaRow = el("div", { class: "ph-thumb-meta" });
+      const w = Number(im.width) || 0, h = Number(im.height) || 0;
+      metaRow.appendChild(el("span", { text: w > 0 && h > 0 ? `${w}×${h}` : (isVideoItem(im) ? "▶ " + t.video : "") }));
+      if (!isVideoItem(im)) {
+        metaRow.appendChild(el("button", {
+          class: "ph-btn ph-btn-xs",
+          text: t.copyImg,
+          onClick: () => copyImageToClipboard(im, run),
+        }));
+      }
+      card.appendChild(metaRow);
       const name = el("div", { class: "ph-thumb-name", text: imageDisplayName(im), title: imageDisplayName(im) });
-      name.addEventListener("click", () => copyText(imageDisplayName(im), isZh ? "文件名已复制" : "Copied"));
+      name.addEventListener("click", () => copyText(imageDisplayName(im), t.copiedFilename));
       card.appendChild(name);
-      if (isVideoItem(im)) card.appendChild(el("div", { text: "▶ " + t.video, style: "padding:2px 6px;color:#f2cc60" }));
       gal.appendChild(card);
     }
     sec.appendChild(gal);
-    box.appendChild(sec);
+    frag.appendChild(sec);
   }
 
-  // 4. 节点参数（可筛选，和 PromptHistory 的节点卡片一致）
-  const nodes = run.nodes || [];
+  // 1. 基本信息（与 PromptHistory 详情头一致）
+  const info = el("div", { class: "ph-section" });
+  const infoTitle = el("div", { class: "ph-section-title" });
+  infoTitle.appendChild(el("span", { text: t.basicInfo }));
+  infoTitle.appendChild(el("button", {
+    class: "ph-btn",
+    text: t.copyJson,
+    onClick: () => copyText(runRecordJsonText(run), t.copiedJson),
+  }));
+  info.appendChild(infoTitle);
+  const it = el("table", { class: "ph-param-table" });
+  const addInfo = (k, v, copyVal) => {
+    const tr = el("tr");
+    tr.appendChild(el("td", { class: "ph-param-key", text: k }));
+    tr.appendChild(el("td", { class: "ph-param-val", text: String(v == null || v === "" ? "-" : v) }));
+    const btnTd = el("td", { class: "ph-param-act" });
+    if (copyVal) {
+      btnTd.appendChild(el("button", {
+        class: "ph-btn ph-btn-xs",
+        text: t.copy,
+        onClick: () => copyText(String(copyVal), t.copied),
+      }));
+    }
+    tr.appendChild(btnTd);
+    it.appendChild(tr);
+  };
+  addInfo(t.workflowName, run.workflowName, run.workflowName || "");
+  addInfo(t.workflowId, run.workflowId, run.workflowId || "");
+  addInfo("Prompt ID", run.promptId, run.promptId || "");
+  addInfo(t.total, fmtTime(run.totalMs));
+  if (run.time) addInfo(t.time, new Date(Number(run.time)).toLocaleString());
+  info.appendChild(it);
+  frag.appendChild(info);
+
+  // 2. 随机种子优先
+  const seeds = Array.isArray(run.seeds) ? run.seeds : [];
+  if (seeds.length) {
+    const sec = el("div", { class: "ph-section" });
+    const sh = el("div", { class: "ph-section-title" });
+    sh.appendChild(el("span", { text: `${t.seeds} (${seeds.length})` }));
+    sh.appendChild(el("button", {
+      class: "ph-btn",
+      text: seeds.length === 1 ? t.copySeed : t.copyAllSeeds,
+      onClick: () => copyText(runSeedsCopyText(run), t.copiedSeeds),
+    }));
+    sec.appendChild(sh);
+    const card = el("div", { class: "ph-prompt-card ph-prompt-card-other" });
+    const table = el("table", { class: "ph-param-table" });
+    for (const s of seeds) {
+      const tr = el("tr");
+      tr.appendChild(el("td", { class: "ph-param-key", text: `#${s.node_id || ""} ${s.title || ""} (${s.key || ""})` }));
+      tr.appendChild(el("td", { class: "ph-param-val ph-seed-val", text: String(s.value) }));
+      const btnTd = el("td", { class: "ph-param-act" });
+      btnTd.appendChild(el("button", {
+        class: "ph-btn ph-btn-xs",
+        text: t.copy,
+        onClick: () => copyText(String(s.value), t.copiedSeedOne),
+      }));
+      tr.appendChild(btnTd);
+      table.appendChild(tr);
+    }
+    card.appendChild(table);
+    sec.appendChild(card);
+    frag.appendChild(sec);
+  }
+
+  // 3. 合并/运行后 → 正向 → 反向 → 其他 → 说明（与 PromptHistory 顺序一致）
+  const runtime = displayedRuntimePrompts(run);
+  const seenPrompts = new Set(runtime.map((p) => normPromptText(p.text)).filter(Boolean));
+  const sections = [
+    phPromptSection(t.runtimeText, runtime, "ph-prompt-card-pos"),
+    phPromptSection(t.positivePrompt, dedupPromptEntries(run.positivePrompts, seenPrompts), "ph-prompt-card-pos"),
+    phPromptSection(t.negativePrompt, dedupPromptEntries(run.negativePrompts, seenPrompts), "ph-prompt-card-neg"),
+    phPromptSection(t.otherPrompt, dedupPromptEntries(run.otherPrompts, seenPrompts), "ph-prompt-card-other"),
+    phPromptSection(t.notes, dedupPromptEntries(run.notes, seenPrompts), "ph-prompt-card-other"),
+    phPromptSection(t.modelSelections, run.modelSelections, "ph-prompt-card-model"),
+  ];
+  for (const sec of sections) if (sec) frag.appendChild(sec);
+  if (!sections.some(Boolean)) frag.appendChild(el("div", { class: "tig-empty-hint", text: t.noPrompt }));
+
+  // 5. 节点参数（可筛选，与 PromptHistory 节点卡片一致）
+  const nodes = Array.isArray(run.nodes) ? run.nodes : [];
   const nodeSec = el("div", { class: "ph-section" });
   const nh = el("div", { class: "ph-section-title" });
-  nh.appendChild(el("span", { text: `${L.nodes} (${nodes.length})` }));
-  const filter = el("input", { class: "ph-input", type: "text", placeholder: L.filter });
+  nh.appendChild(el("span", { text: `${t.params} (${nodes.length})` }));
+  const filter = el("input", { class: "ph-input", type: "text", placeholder: t.filterNodes });
   nh.appendChild(filter);
   nodeSec.appendChild(nh);
   const container = el("div");
@@ -1367,7 +2339,7 @@ function openPromptPanel(run) {
       const blob = `${n.node_id || ""} ${n.title || ""} ${n.class_type || ""} ${JSON.stringify(n.params || {})}`.toLowerCase();
       if (k && !blob.includes(k)) continue;
       const card = el("details", { class: "ph-node-card" });
-      if (k || nodes.length <= 8) card.open = true;
+      if (k || (!compact && nodes.length <= 8)) card.open = true;
       card.appendChild(el("summary", { class: "ph-node-summary" }, [
         el("span", { text: `#${n.node_id || ""}  ${n.title || ""}` }),
         el("span", { class: "ph-node-class", text: n.class_type || "" }),
@@ -1385,12 +2357,12 @@ function openPromptPanel(run) {
         for (const [lk, lv] of links) {
           const tr = el("tr");
           tr.appendChild(el("td", { class: "ph-param-key", text: "↗ " + lk }));
-          tr.appendChild(el("td", { class: "ph-param-val", text: String(lv) }));
+          tr.appendChild(el("td", { class: "ph-param-val ph-link-val", text: String(lv) }));
           table.appendChild(tr);
         }
         card.appendChild(table);
       } else {
-        card.appendChild(el("div", { text: L.noParams, style: "padding:8px 12px;font-size:12px;color:#8b949e" }));
+        card.appendChild(el("div", { text: t.noStaticParams, class: "ph-no-params" }));
       }
       container.appendChild(card);
     }
@@ -1398,8 +2370,21 @@ function openPromptPanel(run) {
   filter.addEventListener("input", () => renderNodes(filter.value));
   renderNodes();
   nodeSec.appendChild(container);
-  box.appendChild(nodeSec);
+  frag.appendChild(nodeSec);
 
+  return frag;
+}
+
+function openPromptPanel(run) {
+  closePromptPanel();
+  const t = T[lang()];
+  const wrap = el("div", { class: "tig-prompt-panel", id: "tig-prompt-panel" });
+  const box = el("div", { class: "tig-prompt-box" });
+  const head = el("div", { class: "tig-prompt-h" });
+  head.appendChild(el("h3", { text: t.detail + " · " + (run.workflowName || run.promptId || run.id) }));
+  head.appendChild(el("button", { class: "tig-icon-btn", text: "✕", onClick: closePromptPanel }));
+  box.appendChild(head);
+  box.appendChild(buildPromptHistoryDetailContent(run, { compact: false }));
   wrap.appendChild(box);
   wrap.addEventListener("click", (e) => { if (e.target === wrap) closePromptPanel(); });
   document.body.appendChild(wrap);
@@ -1446,7 +2431,7 @@ function applyExecutedSeedsAsFixed(promptDict) {
 
 // ---- 图形化路径选择器（移植自 ComfyUI-PromptHistory）----
 function proFolderPicker(initialPath, onSelect) {
-  const isZh = lang() === "zh";
+  const isZh = ["zh", "zh-TW"].includes(lang());
   const L = {
     title: isZh ? "选择存储目录" : "Choose storage folder",
     up: isZh ? "↑ 上级" : "↑ Up", roots: isZh ? "磁盘根目录" : "Roots",
@@ -1456,7 +2441,7 @@ function proFolderPicker(initialPath, onSelect) {
     quickCurrent: isZh ? "当前" : "Current", quickHome: isZh ? "主目录" : "Home",
     quickOutput: isZh ? "输出目录" : "Output",
   };
-  const backdrop = el("div", { style: "position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:16px" });
+  const backdrop = el("div", { style: "position:fixed;inset:0;z-index:2147483680;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:16px" });
   const dlg = el("div", { style: "width:min(680px,94vw);max-height:86vh;background:var(--tig-page,#161b22);border:1px solid var(--tig-line-str,#30363d);border-radius:10px;box-shadow:0 14px 36px rgba(0,0,0,.65);display:flex;flex-direction:column;color:var(--tig-text,#c9d1d9);font-size:13px;overflow:hidden" });
   const close = () => { document.removeEventListener("keydown", onKey); backdrop.remove(); };
   const onKey = (e) => { if (e.key === "Escape") close(); };
@@ -1662,7 +2647,8 @@ async function proUploadFiles(fileList) {
     const data = await resp.json();
     if (!data?.ok) throw new Error(data?.error || "upload failed");
     flashToast(t.uploadDone.replace("{n}", String(data.count || fileList.length)));
-    if (data.run) { runs.unshift(data.run); renderSide(); renderGallery(); }
+    if (Array.isArray(data.runs) && data.runs.length) { for (const nr of data.runs) runs.unshift(nr); renderSide(); renderGallery(); }
+    else if (data.run) { runs.unshift(data.run); renderSide(); renderGallery(); }
   } catch (e) {
     flashToast(t.uploadFail.replace("{msg}", e?.message || e));
   }
@@ -1797,9 +2783,10 @@ async function openAsWorkflow(image) {
   if (typeof app.handleFile !== "function") throw new Error("handleFile unavailable");
   // file_button = 用户主动选择文件。图片→恢复内嵌原工作流；视频→官方建 LoadVideo 节点。
   await app.handleFile(file, "file_button");
-  // 历史记录PRO：打开工作流后把随机种子固定为生成时的值
+  // 历史记录PRO：按「固定随机种子 (Fixed)」开关决定是否在打开工作流后固定种子
   try {
-    const imageRun = runs.find((r) => (r.images || []).some((im) => im.filename === image.filename));
+    if (getPinSeedSetting()) {
+      const imageRun = runs.find((r) => (r.images || []).some((im) => im.filename === image.filename));
     const seeds = imageRun?.seeds || [];
     if (seeds.length) {
       const pd = {};
@@ -1811,12 +2798,36 @@ async function openAsWorkflow(image) {
       const n = applyExecutedSeedsAsFixed(pd);
       if (n) flashToast(T[lang()].seedFixed.replace("{n}", String(n)));
     }
+    }
   } catch (_) {}
   return { name: withExt };
 }
 
 /* ------------------------------------------------------------- disk state */
 
+const COLLAPSED_KEY = "TimeImage.ImageGallery.CollapsedFolders";
+let collapsedFolders = new Set();
+try {
+  const raw = JSON.parse(localStorage.getItem(COLLAPSED_KEY) || "[]");
+  if (Array.isArray(raw)) collapsedFolders = new Set(raw.filter((x) => typeof x === "string"));
+} catch (_) {}
+function saveCollapsedFolders() {
+  try { localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...collapsedFolders])); } catch (_) {}
+}
+function dispFolder(name, t = T[lang()]) {
+  const f = String(name || "默认");
+  const def = t.defaultFolder || "Default";
+  if (f === "默认") return def;
+  if (f.startsWith("默认/")) return def + f.slice(3);
+  return f;
+}
+function isFolderHidden(folder) {
+  const parts = String(folder).split("/");
+  for (let i = 1; i < parts.length; i++) {
+    if (collapsedFolders.has(parts.slice(0, i).join("/"))) return true;
+  }
+  return false;
+}
 let folders = ["默认"];
 let runs = [];
 let currentFolder = "默认";
@@ -1858,13 +2869,94 @@ async function loadState() {
   }
 }
 
-async function setGalleryRoot(value) {
+let migrateDataOnSwitch = true;
+
+function showMigrationNoticeModal({ count, oldDir, oldSize }) {
+  const t = T[lang()];
+  const prev = document.getElementById("tig-migration-modal");
+  if (prev) prev.remove();
+  const wrap = el("div", { class: "tig-prompt-panel", id: "tig-migration-modal", style: "z-index:2147483670" });
+  const box = el("div", { class: "tig-prompt-box", style: "width:min(520px,94vw);padding:0;overflow:hidden" });
+  const close = () => {
+    document.removeEventListener("keydown", onKey);
+    wrap.remove();
+  };
+  const onKey = (e) => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+  wrap.addEventListener("mousedown", (e) => { if (e.target === wrap) close(); });
+
+  const header = el("div", {
+    style: "display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--tig-div);background:var(--tig-panel)",
+  }, [el("strong", { text: "✅ " + t.migrateDoneTitle })]);
+  box.appendChild(header);
+
+  const summary = count > 0
+    ? t.migrateDoneSummary.replace("{count}", String(count))
+    : t.migrateDoneSkippedSummary;
+
+  const warnBox = el("div", {
+    style: "padding:10px 12px;border-radius:6px;background:rgba(210,153,34,0.10);border:1px solid rgba(210,153,34,0.38);display:flex;flex-direction:column;gap:6px;font-size:12.5px",
+  }, [
+    el("div", {}, [
+      el("span", { style: "color:var(--tig-dim)", text: t.migrateOldPathLabel }),
+      el("code", { style: "word-break:break-all;color:var(--tig-warn);font-family:ui-monospace,Consolas,monospace", text: oldDir }),
+    ]),
+    el("div", {}, [
+      el("span", { style: "color:var(--tig-dim)", text: t.migrateOldSizeLabel }),
+      el("strong", { style: "color:var(--tig-text)", text: oldSize || "0 B" }),
+    ]),
+    el("div", { style: "margin-top:4px;color:var(--tig-text)", text: t.migrateOldNote }),
+  ]);
+
+  const body = el("div", {
+    style: "padding:16px;display:flex;flex-direction:column;gap:12px;line-height:1.6;font-size:13px",
+  }, [
+    el("div", { text: summary }),
+    warnBox,
+  ]);
+  box.appendChild(body);
+
+  const foot = el("div", {
+    style: "display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:10px 16px;border-top:1px solid var(--tig-div);background:var(--tig-panel)",
+  }, [
+    el("button", {
+      type: "button",
+      class: "tig-btn-sm",
+      text: t.copyPathBtn,
+      onClick: () => copyText(oldDir, t.copied),
+    }),
+    el("button", {
+      type: "button",
+      class: "tig-btn-sm",
+      text: t.gotItBtn,
+      style: "background:var(--tig-pri);border-color:var(--tig-pri);color:#fff;font-weight:600",
+      onClick: close,
+    }),
+  ]);
+  box.appendChild(foot);
+  wrap.appendChild(box);
+  document.body.appendChild(wrap);
+}
+
+async function setGalleryRoot(value, migrate = migrateDataOnSwitch) {
   const t = T[lang()];
   try {
-    const data = await jsonPost("/time-image/gallery/root", { root: value });
+    const data = await jsonPost("/time-image/gallery/root", { root: value, migrate: Boolean(migrate) });
     galleryRoot = typeof data.root === "string" ? data.root : "";
     if (rootInputEl) { rootInputEl.value = galleryRoot; rootInputEl.title = galleryRoot; }
-    if (rootStatusEl) rootStatusEl.textContent = t.rootOk.replace("{path}", galleryRoot);
+    const count = Number(data.migratedCount) || 0;
+    const oldDir = String(data.oldDir || "");
+    const oldSize = String(data.oldDirSizeHuman || "0 B");
+    if (rootStatusEl) {
+      rootStatusEl.textContent = (migrate && count > 0)
+        ? t.migrateDoneSummary.replace("{count}", String(count))
+        : t.rootOk.replace("{path}", galleryRoot);
+    }
+    if (migrate && oldDir) {
+      showMigrationNoticeModal({ count, oldDir, oldSize });
+    } else {
+      flashToast(t.rootOk.replace("{path}", galleryRoot));
+    }
     await refresh();
     return true;
   } catch (_) {
@@ -2219,8 +3311,53 @@ function ensureStyles() {
     .tig-collab{font-size:10px;opacity:.7;padding:2px 12px;color:var(--tig-dim);text-align:center}
     .tig-collab a{color:var(--tig-pri);text-decoration:underline;cursor:pointer}
     /* 搜索/筛选栏 */
-    .tig-filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;
+    .tig-filterbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 16px 8px;
       border-bottom:1px solid var(--tig-div);background:var(--tig-panel)}
+    .tig-switch{display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;white-space:nowrap;user-select:none;color:var(--tig-text)}
+    .tig-switch input{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+    .tig-switch-track{position:relative;display:inline-block;width:32px;height:18px;border-radius:999px;
+      background:var(--tig-glass-2,rgba(255,255,255,.16));border:1px solid var(--tig-line-str,var(--tig-bd));
+      transition:background .18s ease,border-color .18s ease;flex-shrink:0;box-sizing:border-box}
+    .tig-switch-track::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;
+      background:var(--tig-dim,#cbd5e1);transition:transform .18s ease,background .18s ease}
+    .tig-switch input:checked+.tig-switch-track{background:var(--tig-pri,#5d93f5);border-color:var(--tig-pri,#5d93f5)}
+    .tig-switch input:checked+.tig-switch-track::after{transform:translateX(14px);background:#fff}
+    .tig-switch input:focus-visible+.tig-switch-track{box-shadow:0 0 0 2px var(--tig-sage-glow,rgba(93,147,245,.45))}
+    .tig-datebar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 16px;
+      border-bottom:1px solid var(--tig-div);background:var(--tig-glass-3);font-size:11.5px;color:var(--tig-dim)}
+    .tig-date-btn{background:var(--tig-glass-2);color:var(--tig-text);border:1px solid var(--tig-line-str);
+      border-radius:6px;padding:3px 9px;font-size:11.5px;cursor:pointer;min-width:108px;text-align:left;
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;transition:border-color .14s}
+    .tig-date-btn:hover,.tig-date-btn.active{border-color:var(--tig-pri);color:var(--tig-pri)}
+    .tig-date-preset{background:var(--tig-glass-2);color:var(--tig-dim);border:1px solid var(--tig-div);
+      border-radius:6px;padding:2px 8px;font-size:11px;cursor:pointer;transition:all .14s}
+    .tig-date-preset:hover{color:var(--tig-text);border-color:var(--tig-line-str)}
+    .tig-date-preset.active{background:var(--tig-pri);border-color:var(--tig-pri);color:#fff}
+    .tig-date-stat{margin-left:auto;font-size:11px;color:var(--tig-pri)}
+    .tig-cal-popup{position:fixed;z-index:2147483660;width:246px;box-sizing:border-box;padding:10px;border-radius:10px;
+      background:var(--tig-panel);border:1px solid var(--tig-line-str);box-shadow:var(--tig-shadow);
+      color:var(--tig-text);font-size:12px;user-select:none}
+    .tig-cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+    .tig-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+    .tig-cal-wd{font-size:11px;color:var(--tig-dim);padding:2px 0}
+    .tig-cal-day{border:1px solid transparent;border-radius:5px;padding:4px 0;cursor:pointer;
+      background:transparent;color:var(--tig-text);font-size:12px}
+    .tig-cal-day:hover{background:var(--tig-glass-2)}
+    .tig-cal-day.today{border-color:var(--tig-pri)}
+    .tig-cal-day.sel{background:var(--tig-pri);color:#fff;font-weight:600}
+    .tig-cal-time{display:flex;align-items:center;justify-content:center;gap:6px;
+      margin-top:8px;padding-top:8px;border-top:1px solid var(--tig-div);color:var(--tig-dim)}
+    .tig-cal-num{width:54px;min-width:0;max-width:54px;flex:0 0 54px;box-sizing:border-box;
+      text-align:center;background:var(--tig-bg);color:var(--tig-text);border:1px solid var(--tig-line-str);
+      border-radius:6px;padding:3px 6px;font-size:12px;outline:none}
+    .tig-cal-num:focus{border-color:var(--tig-pri)}
+    .tig-cal-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;
+      margin-top:8px;padding-top:8px;border-top:1px solid var(--tig-div)}
+    .tig-cal-ok{background:var(--tig-pri);border-color:var(--tig-pri);color:#fff}
+    .tig-send-row{background:var(--tig-warn);border-color:var(--tig-warn);color:#1a1e1d;font-weight:600}
+    .tig-send-row:hover{filter:brightness(1.08);background:var(--tig-warn);color:#1a1e1d}
+    .tig-send-row.tig-done{background:var(--tig-ok);border-color:var(--tig-ok);color:#fff}
+    .tig-send-row.tig-fail{background:var(--tig-err);border-color:var(--tig-err);color:#fff}
     .tig-search{flex:1;min-width:220px;display:flex;gap:6px}
     .tig-search input{flex:1;background:var(--tig-glass-2);color:var(--tig-text);
       border:1px solid var(--tig-line-str);border-radius:7px;padding:6px 10px;font-size:12px;
@@ -2251,41 +3388,99 @@ function ensureStyles() {
     .tig-prompt-table th{color:var(--tig-pri);background:var(--tig-glass-2)}
     .tig-diff-changed td{background:rgba(201,164,123,.14)}
     .tig-empty-hint{opacity:.6;font-size:12px;padding:10px 0}
-    /* 详情面板：沿用 PromptHistory 的 node-code 呈现（联合研发，样式一致） */
-    .ph-btn{background:#282e38;color:#e6edf3;border:1px solid #3c4452;border-radius:6px;
-      padding:4px 9px;font-size:11.5px;cursor:pointer;white-space:nowrap}
-    .ph-btn:hover{background:#333a47}
-    .ph-section{margin-bottom:16px}
-    .ph-section-title{font-size:13px;font-weight:600;color:#c9d1d9;margin:0 0 8px;
-      display:flex;align-items:center;justify-content:space-between;gap:8px}
-    .ph-prompt-card{background:#101318;border:1px solid #2b313b;border-radius:8px;
-      padding:10px 12px;margin-bottom:8px}
-    .ph-prompt-card-pos{border-left:3px solid #3fb950}
-    .ph-prompt-card-neg{border-left:3px solid #f85149}
-    .ph-prompt-card-other{border-left:3px solid #58a6ff}
+    /* 详情面板：沿用 PromptHistory 的 node-code 呈现并适配主题变量 */
+    .ph-btn{background:var(--tig-glass-2);color:var(--tig-text);border:1px solid var(--tig-line-str);border-radius:6px;
+      padding:3px 9px;font-size:11.5px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+    .ph-btn:hover{background:var(--tig-sage-deep);border-color:var(--tig-pri);color:#fff}
+    .ph-btn-xs{padding:2px 7px;font-size:11px}
+    .ph-section{margin-bottom:14px}
+    .ph-section:last-child{margin-bottom:0}
+    .ph-section-title{font-size:12.5px;font-weight:600;color:var(--tig-text);margin:0 0 7px;
+      display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .ph-prompt-card{background:var(--tig-card);border:1px solid var(--tig-div);border-radius:8px;
+      padding:8px 11px;margin-bottom:7px}
+    .ph-prompt-card-pos{border-left:3px solid var(--tig-ok)}
+    .ph-prompt-card-neg{border-left:3px solid var(--tig-err)}
+    .ph-prompt-card-other{border-left:3px solid var(--tig-info)}
+    .ph-prompt-card-model{border-left:3px solid var(--tig-warn,#E0AE5B)}
     .ph-prompt-meta{display:flex;justify-content:space-between;align-items:center;
-      font-size:11.5px;color:#8b949e;margin-bottom:6px;gap:8px}
+      font-size:11px;color:var(--tig-dim);margin-bottom:5px;gap:8px;flex-wrap:wrap}
     .ph-prompt-text{margin:0;white-space:pre-wrap;word-break:break-word;
-      font-size:13px;line-height:1.5;color:#f0f6fc}
+      font-size:12.5px;line-height:1.5;color:var(--tig-text);font-family:var(--font-family,sans-serif)}
     .ph-gallery{display:flex;flex-wrap:wrap;gap:10px}
-    .ph-thumb-card{width:120px;background:#101318;border:1px solid #2b313b;
-      border-radius:8px;overflow:hidden;font-size:11px;color:#9ba5b4}
-    .ph-thumb-card img{width:120px;height:120px;object-fit:cover;display:block;cursor:zoom-in}
-    .ph-thumb-name{padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .ph-node-card{background:#11151b;border:1px solid #282e38;border-radius:8px;
-      margin-bottom:8px;overflow:hidden}
-    .ph-node-summary{padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;
-      align-items:center;font-size:12.5px;background:#1b1f27;user-select:none;gap:8px}
-    .ph-node-summary:hover{background:#222732}
-    .ph-node-class{color:#79c0ff;font-size:11.5px}
-    .ph-param-table{width:100%;border-collapse:collapse;font-size:12px}
-    .ph-param-table td{padding:5px 10px;border-top:1px solid #232832;
+    .ph-thumb-card{width:136px;background:var(--tig-card);border:1px solid var(--tig-div);
+      border-radius:8px;overflow:hidden;font-size:11px;color:var(--tig-dim)}
+    .ph-thumb-card img{width:136px;height:136px;object-fit:cover;display:block;cursor:zoom-in}
+    .ph-thumb-meta{display:flex;align-items:center;justify-content:space-between;gap:4px;
+      padding:4px 6px 0;font-size:10.5px;color:var(--tig-info)}
+    .ph-thumb-name{padding:3px 6px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;color:var(--tig-text)}
+    .ph-thumb-name:hover{color:var(--tig-pri)}
+    .ph-thumb-miss{padding:18px 8px;text-align:center;color:var(--tig-dim)}
+    .ph-node-card{background:var(--tig-card);border:1px solid var(--tig-div);border-radius:8px;
+      margin-bottom:7px;overflow:hidden}
+    .ph-node-summary{padding:7px 11px;cursor:pointer;display:flex;justify-content:space-between;
+      align-items:center;font-size:12px;background:var(--tig-glass-2);color:var(--tig-text);user-select:none;gap:8px}
+    .ph-node-summary:hover{border-color:var(--tig-bd-hover);opacity:.95}
+    .ph-node-class{color:var(--tig-pri);font-size:11px}
+    .ph-param-table{width:100%;border-collapse:collapse;font-size:11.5px}
+    .ph-param-table td{padding:4px 9px;border-top:1px solid var(--tig-div);
       vertical-align:top;word-break:break-word}
-    .ph-param-key{width:180px;color:#9ba5b4;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-    .ph-param-val{color:#e6edf3;white-space:pre-wrap;
+    .ph-param-key{width:180px;color:var(--tig-dim);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    .ph-param-val{color:var(--tig-text);white-space:pre-wrap;
       font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-    .ph-input{background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:6px;
-      padding:4px 8px;font-size:12px;outline:none}
+    .ph-param-act{width:58px;text-align:right;white-space:nowrap}
+    .ph-seed-val{font-weight:600;color:var(--tig-warn)}
+    .ph-link-val{color:var(--tig-dim)}
+    .ph-no-params{padding:7px 11px;font-size:11.5px;color:var(--tig-dim)}
+    .ph-input{background:var(--tig-bg);color:var(--tig-text);border:1px solid var(--tig-line-str);border-radius:6px;
+      padding:3px 8px;font-size:11.5px;outline:none;min-width:170px}
+    .ph-input:focus{border-color:var(--tig-pri)}
+    /* 历史模式单条记录内联 PromptHistory 详情与快捷复制区 */
+    .tig-wf-badge{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;
+      font-size:11px;background:var(--tig-glass-2);border:1px solid var(--tig-line-str);color:var(--tig-pri);
+      max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .tig-runbody{display:flex;align-items:stretch;gap:12px;padding:10px 12px}
+    .tig-runbody>.tig-grid{padding:0;flex:0 0 auto;max-width:min(364px,42%);align-items:center;justify-content:center;align-content:center}
+    .tig-run-ph{flex:1;min-width:0;border-left:1px solid var(--tig-div);padding:0 0 0 12px;
+      display:flex;flex-direction:column;gap:7px;justify-content:flex-start}
+    .tig-ph-drawer-wrap{border-top:1px solid var(--tig-div);background:var(--tig-glass-3);padding:10px 12px}
+    @media (max-width:780px){
+      .tig-runbody{flex-direction:column}
+      .tig-runbody>.tig-grid{max-width:100%}
+      .tig-run-ph{border-left:none;border-top:1px solid var(--tig-div);padding:8px 0 0}
+    }
+    .tig-ph-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+    .tig-ph-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:11px;color:var(--tig-dim)}
+    .tig-ph-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:5px;
+      background:var(--tig-card);border:1px solid var(--tig-div);font-size:11px;color:var(--tig-dim);
+      font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    .tig-ph-pill-click{cursor:pointer}
+    .tig-ph-pill-click:hover{border-color:var(--tig-pri);color:var(--tig-pri)}
+    .tig-ph-actions{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-left:auto}
+    .tig-ph-btn{background:var(--tig-glass-2);color:var(--tig-text);border:1px solid var(--tig-line-str);
+      border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;white-space:nowrap;
+      transition:background .14s,border-color .14s,color .14s}
+    .tig-ph-btn:hover{background:var(--tig-sage-deep);border-color:var(--tig-pri);color:#fff}
+    .tig-ph-toggle{color:var(--tig-pri);font-weight:600}
+    .tig-ph-slot-a.on{background:var(--tig-pri);border-color:var(--tig-pri);color:#fff;font-weight:600}
+    .tig-ph-slot-b.on{background:var(--tig-warn);border-color:var(--tig-warn);color:#1a1e1d;font-weight:600}
+    .tig-ph-preview{display:flex;flex-direction:column;gap:5px;flex:1;min-height:0}
+    .tig-ph-seeds{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+    .tig-ph-seed-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;
+      background:var(--tig-card);border:1px solid var(--tig-div);border-left:2px solid var(--tig-warn);
+      color:var(--tig-warn);font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+      cursor:pointer;transition:border-color .14s,background .14s}
+    .tig-ph-seed-chip:hover{border-color:var(--tig-warn);background:var(--tig-glass-2)}
+    .tig-ph-seed-lbl{color:var(--tig-dim);font-family:var(--font-family,sans-serif)}
+    .tig-ph-pline{display:flex;align-items:flex-start;gap:8px;padding:6px 10px;border-radius:6px;
+      background:var(--tig-card);border:1px solid var(--tig-div);font-size:12px;line-height:1.5}
+    .tig-ph-pline-pos{border-left:3px solid var(--tig-ok);flex:1;min-height:64px}
+    .tig-ph-pline-neg{border-left:3px solid var(--tig-err)}
+    .tig-ph-pline-txt{flex:1;min-width:0;color:var(--tig-text);white-space:pre-wrap;word-break:break-word;
+      max-height:220px;overflow-y:auto;padding-right:4px}
+    .tig-ph-pline-neg .tig-ph-pline-txt{max-height:96px;overflow-y:auto}
+    .tig-ph-drawer{padding:10px 12px;border-radius:8px;background:var(--tig-panel);
+      border:1px solid var(--tig-line-str)}
     /* 更新日志铃铛弹层 */
     .tig-updates-pop{position:fixed;top:60px;right:16px;width:min(420px,90vw);max-height:70vh;overflow:auto;
       background:#1b2423;color:#e6efef;border:1px solid #3a4b49;
@@ -2341,10 +3536,12 @@ function ensureStyles() {
     .tig-folder.tig-fav{color:var(--tig-err);font-weight:700}
     .tig-folder.tig-fav.active{background:var(--tig-err);border:1px solid var(--tig-err);color:#fff}
     .tig-folder .tig-fname{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-    .tig-folder .tig-fcount{font-size:11px;opacity:.65}
-    .tig-fdel{border:none;background:transparent;color:var(--tig-err);font-size:14px;cursor:pointer;
-      padding:0 3px;line-height:1;opacity:.55}
-    .tig-fdel:hover{opacity:1}
+    .tig-folder .tig-fcount{flex:0 0 28px;text-align:right;font-size:11px;opacity:.65}
+    .tig-folder .tig-fcollapse-spacer{flex:0 0 auto;width:16px;height:16px}
+    .tig-folder .tig-fcollapse{flex:0 0 auto;width:16px;height:16px;padding:0;border:0;background:transparent;
+      color:var(--tig-err,#E88A8A);font-size:11px;line-height:16px;cursor:pointer;border-radius:3px;opacity:.6}
+    .tig-folder .tig-fcollapse:hover{background:rgba(255,255,255,.12);opacity:1}
+    .tig-folder.active .tig-fcollapse{color:#fff;opacity:.9}
     .tig-sidefoot{padding:8px;border-top:1px solid var(--tig-line);display:flex;gap:6px}
     .tig-sidefoot-2{border-top:none;padding-top:0}
     .tig-sidefoot .tig-btn-sm{flex:1;padding:6px 4px}
@@ -2356,7 +3553,23 @@ function ensureStyles() {
       padding:5px 6px;font-size:11px;font-family:var(--font-family,sans-serif)}
     .tig-root-btns{display:flex;gap:6px}
     .tig-root-btns .tig-btn-sm{flex:1;padding:5px 4px}
-    .tig-root-status{font-size:10px;opacity:.65;line-height:1.35;word-break:break-all;min-height:14px}
+    .tig-root-status{font-size:10px;opacity:.7;line-height:1.35;word-break:break-all;min-height:14px}
+    .tig-side-settings{padding:6px 8px;border-top:1px solid var(--tig-line);display:flex;justify-content:flex-end;align-items:center}
+    .tig-settings-btn{background:var(--tig-glass-2);color:var(--tig-text);border:1px solid var(--tig-line-str);
+      border-radius:7px;padding:4px 10px;cursor:pointer;font-size:12px;display:inline-flex;align-items:center;gap:4px;
+      transition:background .15s,border-color .15s}
+    .tig-settings-btn:hover{background:var(--tig-sage-deep);border-color:var(--tig-pri);color:#fff}
+    .tig-set-sec{background:var(--tig-card);border:1px solid var(--tig-div);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+    .tig-set-sec:last-child{margin-bottom:0}
+    .tig-set-title{font-size:13px;font-weight:700;color:var(--tig-text);margin:0 0 8px}
+    .tig-set-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;color:var(--tig-dim)}
+    .tig-set-row:last-child{margin-bottom:0}
+    .tig-set-num{width:70px;background:var(--tig-bg);color:var(--tig-text);border:1px solid var(--tig-line-str);
+      border-radius:6px;padding:4px 7px;font-size:12px;text-align:center}
+    .tig-preset-btn{background:var(--tig-glass-2);color:var(--tig-text);border:1px solid var(--tig-line-str);
+      border-radius:6px;padding:4px 12px;cursor:pointer;font-size:12px;transition:all .14s}
+    .tig-preset-btn:hover{border-color:var(--tig-pri);color:var(--tig-pri)}
+    .tig-preset-btn.active{background:var(--tig-pri);border-color:var(--tig-pri);color:#fff;font-weight:600}
     .tig-main{flex:1;display:flex;flex-direction:column;min-width:0;
       background:var(--tig-bg)}
     .tig-body{flex:1;overflow:auto;padding:14px 16px}
@@ -2387,22 +3600,25 @@ function ensureStyles() {
       min-width:140px;max-width:min(420px,60vw)}
     .tig-grid{display:flex;flex-wrap:wrap;gap:10px;padding:12px}
     /* 历史记录PRO：图书馆模式 —— 图片整齐网格排列 */
-    .tig-libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+    .tig-libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tig-lib-min,150px),1fr));
       gap:12px;padding:12px;align-content:start}
     .tig-libcard{background:var(--tig-card);border:1px solid var(--tig-bd);border-radius:9px;
       overflow:hidden;transition:border-color .15s,transform .15s,box-shadow .15s}
     .tig-libcard:hover{border-color:var(--tig-sage);transform:translateY(-2px);
       box-shadow:0 6px 18px rgba(0,0,0,.35)}
     .tig-libpic{position:relative;width:100%;aspect-ratio:1/1;overflow:hidden;cursor:zoom-in;
-      background:var(--tig-card)}
-    .tig-libpic img{width:100%;height:100%;object-fit:contain;object-position:center top;display:block}
+      background:var(--tig-card);display:flex;align-items:center;justify-content:center}
+    .tig-libpic img,.tig-libpic video{width:100%;height:100%;object-fit:contain;object-position:center center;display:block}
     .tig-libname{padding:7px 8px 2px;font-size:11px;color:var(--tig-sage-soft);font-weight:600;
       white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .tig-libres{padding:0 8px 8px;font-size:10px;color:var(--tig-dim);opacity:.82}
-    .tig-thumb{width:172px;height:172px;border-radius:9px;overflow:hidden;cursor:zoom-in;
+    .tig-libres{display:flex;align-items:center;justify-content:space-between;gap:6px;
+      padding:2px 8px 8px;font-size:10px;color:var(--tig-dim)}
+    .tig-libres span{opacity:.85;white-space:nowrap}
+    .tig-thumb{width:var(--tig-thumb-w,172px);height:var(--tig-thumb-h,172px);border-radius:9px;overflow:hidden;cursor:zoom-in;
       background:var(--tig-card);border:1px solid var(--tig-bd);position:relative;
+      display:flex;align-items:center;justify-content:center;
       transition:border-color .15s,box-shadow .15s,transform .15s}
-    .tig-thumb img{width:100%;height:100%;object-fit:contain;object-position:center top;display:block}
+    .tig-thumb img,.tig-thumb video{width:100%;height:100%;object-fit:contain;object-position:center center;display:block}
     .tig-thumb:hover{border-color:var(--tig-sage);transform:translateY(-2px)}
     .tig-thumb.active{border-color:var(--tig-sage-soft);
       box-shadow:0 0 0 2px var(--tig-sage-glow),0 6px 18px rgba(0,0,0,.4)}
@@ -2418,7 +3634,7 @@ function ensureStyles() {
     .tig-del:hover{transform:scale(1.1);background:var(--tig-err);opacity:1}
     .tig-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;
       font-size:11px;opacity:.6;text-align:center;padding:8px;box-sizing:border-box}
-    .tig-lb{position:fixed;inset:0;background:rgba(26,34,33,.96);z-index:2147483200;
+    .tig-lb{position:fixed;inset:0;background:rgba(26,34,33,.96);z-index:2147483690;
       -webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%);
       display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
       padding:16px;box-sizing:border-box}
@@ -2476,7 +3692,7 @@ function ensureStyles() {
     .tig-lbtools button.tig-fail{background:var(--tig-err)!important;color:#fff!important;
       border-color:var(--tig-err)!important}
     /* A/B compare overlay */
-    .tig-cmp{position:fixed;inset:0;background:rgba(26,34,33,.97);z-index:2147483300;display:flex;flex-direction:column;
+    .tig-cmp{position:fixed;inset:0;background:rgba(26,34,33,.97);z-index:2147483695;display:flex;flex-direction:column;
       -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
       color:var(--tig-text);font-family:var(--font-family,sans-serif)}
     .tig-cmpbar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--tig-float-a);
@@ -2662,6 +3878,36 @@ function installDrag() {
 let lightboxSeq = [];       // [{ image, run }] of the currently visible set
 let lightboxAt = 0;
 const compareSlots = { a: null, b: null };  // each { image, run }
+function compareSlotKey(image, run) {
+  return `${run?.id || ""}\u0000${image?.filename || image?.thumb || image?.full || ""}`;
+}
+function syncAllCompareSlotUI() {
+  const keyA = compareSlots.a ? compareSlotKey(compareSlots.a.image, compareSlots.a.run) : "";
+  const keyB = compareSlots.b ? compareSlotKey(compareSlots.b.image, compareSlots.b.run) : "";
+  document.querySelectorAll(".tig-ph-slot-a, .tig-slot-a").forEach((b) => {
+    b.classList.toggle("on", Boolean(keyA && b.dataset.tigSlotKey === keyA));
+  });
+  document.querySelectorAll(".tig-ph-slot-b, .tig-slot-b").forEach((b) => {
+    b.classList.toggle("on", Boolean(keyB && b.dataset.tigSlotKey === keyB));
+  });
+}
+function toggleCompareSlot(slot, image, run) {
+  const k = compareSlotKey(image, run);
+  const other = slot === "a" ? "b" : "a";
+  const curKey = compareSlots[slot] ? compareSlotKey(compareSlots[slot].image, compareSlots[slot].run) : "";
+  if (curKey && curKey === k) {
+    compareSlots[slot] = null;
+    syncAllCompareSlotUI();
+    return false;
+  }
+  compareSlots[slot] = { image, run };
+  const otherKey = compareSlots[other] ? compareSlotKey(compareSlots[other].image, compareSlots[other].run) : "";
+  if (otherKey && otherKey === k) {
+    compareSlots[other] = null;
+  }
+  syncAllCompareSlotUI();
+  return true;
+}
 
 function isVideoItem(image) {
   if (!image) return false;
@@ -2755,12 +4001,21 @@ function renderLightbox(index) {
   const btnA = el("button", { class: "tig-slot-a", text: t.setA, title: t.setA });
   const btnB = el("button", { class: "tig-slot-b", text: t.setB, title: t.setB });
   const btnCmp = el("button", { text: t.compare, title: t.compare });
-  if (compareSlots.a && compareSlots.a.image === image && compareSlots.a.run === run) btnA.classList.add("on");
-  if (compareSlots.b && compareSlots.b.image === image && compareSlots.b.run === run) btnB.classList.add("on");
-  const markA = () => { compareSlots.a = { image, run }; btnA.classList.add("on"); };
-  const markB = () => { compareSlots.b = { image, run }; btnB.classList.add("on"); };
-  btnA.addEventListener("click", (e) => { e.stopPropagation(); markA(); });
-  btnB.addEventListener("click", (e) => { e.stopPropagation(); markB(); });
+  const lbSlotKey = compareSlotKey(image, run);
+  btnA.dataset.tigSlotKey = lbSlotKey;
+  btnB.dataset.tigSlotKey = lbSlotKey;
+  if (compareSlots.a && compareSlotKey(compareSlots.a.image, compareSlots.a.run) === lbSlotKey) btnA.classList.add("on");
+  if (compareSlots.b && compareSlotKey(compareSlots.b.image, compareSlots.b.run) === lbSlotKey) btnB.classList.add("on");
+  btnA.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const on = toggleCompareSlot("a", image, run);
+    flashToast(on ? t.setA + " ✓" : t.setA + " ×");
+  });
+  btnB.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const on = toggleCompareSlot("b", image, run);
+    flashToast(on ? t.setB + " ✓" : t.setB + " ×");
+  });
   btnCmp.addEventListener("click", (e) => {
     e.stopPropagation();
     if (!compareSlots.a || !compareSlots.b) { alert(t.compareNeed); return; }
@@ -2773,7 +4028,7 @@ function renderLightbox(index) {
     openAnnotate(image, original);
   });
   // 提示词：显示这张图对应工作流里出现的所有提示词（正向/反向/其他节点）
-  const btnPrompts = el("button", { text: t.prompts, title: t.prompts, onClick: (e) => {
+  const btnPrompts = el("button", { text: t.detail, title: t.detail, onClick: (e) => {
     e.stopPropagation();
     const original = runs.find((r) => r.id === run.id) || run;
     openPromptPanel(original);
@@ -2819,7 +4074,13 @@ function renderLightbox(index) {
       btnWorkflow.disabled = false;
     }
   });
-  const tools = el("div", { class: "tig-lbtools" }, [btnA, btnB, btnCmp, btnEdit, btnPrompts, btnSend, btnWorkflow]);
+  const origRunForLb = runs.find((r) => r.id === run.id) || run;
+  const isUploadedVidLb = video && isUploadRecord(origRunForLb);
+  const lbToolBtns = [];
+  if (!video) lbToolBtns.push(btnA, btnB, btnCmp);
+  lbToolBtns.push(btnEdit);
+  if (!isUploadedVidLb) lbToolBtns.push(btnPrompts, btnSend, btnWorkflow);
+  const tools = el("div", { class: "tig-lbtools" }, lbToolBtns);
   stage.appendChild(prev);
   stage.appendChild(next);
 
@@ -3479,13 +4740,45 @@ function renderLibrary(shown, t) {
     grid.appendChild(el("div", { class: "tig-libcard" }, [
       pic,
       el("div", { class: "tig-libname", text: label, title: label }),
-      el("div", { class: "tig-libres", text: res }),
+      el("div", { class: "tig-libres" }, [
+        el("span", { text: res }),
+        !isVideoItem(image)
+          ? el("button", {
+              type: "button",
+              class: "ph-btn ph-btn-xs",
+              text: t.copyImg,
+              onClick: (e) => { e.stopPropagation(); copyImageToClipboard(image, original); },
+            })
+          : el("span", { text: "▶ " + t.video }),
+      ]),
     ]));
   }
   modalBody.appendChild(grid);
 }
 
+function isUploadRecord(r) {
+  if (!r) return false;
+  if (r.origin === "upload") return true;
+  // 兼容旧后端（未返回 origin）或历史已上传记录：无工作流、无提示词、无节点、无种子且总时长为 0
+  const hasPrompt = Boolean(
+    r.summaryPrompt
+    || (Array.isArray(r.positivePrompts) && r.positivePrompts.length)
+    || (Array.isArray(r.negativePrompts) && r.negativePrompts.length)
+    || (Array.isArray(r.otherPrompts) && r.otherPrompts.length)
+  );
+  const hasMeta = Boolean(
+    r.promptId || r.workflowId || r.workflowName
+    || (Array.isArray(r.seeds) && r.seeds.length)
+    || (Array.isArray(r.nodes) && r.nodes.length)
+    || Number(r.nodeCount) > 0
+    || (Array.isArray(r.samplers) && r.samplers.length)
+    || Number(r.totalMs) > 0
+  );
+  return !hasPrompt && !hasMeta;
+}
+
 function renderGallery() {
+  try { if (typeof proFilter._fillWorkflows === "function") proFilter._fillWorkflows(); } catch (_) {}
   if (!modalBody) return;
   const t = T[lang()];
   if (metaEl) {
@@ -3507,13 +4800,29 @@ function renderGallery() {
     return;
   }
 
-  for (const run of shown) {
+  const expandedList = [];
+  for (const r of shown) {
+    const rImgs = r.images || [];
+    const isUp = isUploadRecord(r);
+    if (isUp && rImgs.length > 1) {
+      for (const im of rImgs) {
+        expandedList.push({ ...r, images: [im], _origRun: runs.find((x) => x.id === r.id) || r });
+      }
+    } else {
+      expandedList.push({ ...r, _origRun: runs.find((x) => x.id === r.id) || r });
+    }
+  }
+  for (const run of expandedList) {
     const imgs = run.images || [];
-    const original = runs.find((r) => r.id === run.id) || run;
+    const original = run._origRun || runs.find((r) => r.id === run.id) || run;
+    const isUploadRun = isUploadRecord(original) || isUploadRecord(run);
+    const isUploadVideo = isUploadRun && imgs.length > 0 && imgs.every((im) => isVideoItem(im));
     // The header shows the ACTIVE image's resolution; the row below shows its
     // display name + note, both editable in place. Default active is the last
     // image; hovering a thumbnail switches the active image.
     const resEl = el("span", { text: "…" });
+    const sizeEl = el("span", { text: "—" });
+    const lastVidItem = [...imgs].reverse().find((im) => isVideoItem(im)) || null;
     const nameEl = el("span", { class: "tig-rname tig-iedit", title: t.inlineEditHint });
     const noteEl = el("span", { class: "tig-rnote tig-iedit", title: t.inlineEditHint });
     const thumbs = [];
@@ -3523,6 +4832,44 @@ function renderGallery() {
     const applyInfo = (image) => {
       const w = Number(image.width) || 0, h = Number(image.height) || 0;
       resEl.textContent = w > 0 && h > 0 ? `${w} × ${h}` : "…";
+      const renderSizeText = (bytes, dur, isVid) => {
+        const szTxt = fmtBytes(bytes);
+        if (isVid) {
+          const durTxt = fmtVideoDur(dur);
+          if (szTxt && durTxt) return `${szTxt}（${durTxt}）`;
+          if (szTxt) return szTxt;
+          if (durTxt) return `（${durTxt}）`;
+          return "—";
+        }
+        return szTxt || "—";
+      };
+      const isVidMode = isVideoItem(image) || Boolean(lastVidItem);
+      const target = isVidMode ? (isVideoItem(image) ? image : lastVidItem) : image;
+      const curBytes = Number(target.sizeBytes || target._probedSize || 0);
+      const curDur = Number(target.durationSec || target._probedDur || 0);
+      sizeEl.textContent = renderSizeText(curBytes, curDur, isVidMode);
+      const probeUrl = target.full || "";
+      if (probeUrl && (curBytes <= 0 || (isVidMode && curDur <= 0))) {
+        const jobs = [];
+        if (curBytes <= 0) {
+          jobs.push(probeMediaSize(probeUrl).then((b) => { if (b > 0) target._probedSize = b; }));
+        }
+        if (isVidMode && curDur <= 0) {
+          jobs.push(probeVideoDur(probeUrl).then((d) => { if (d > 0) target._probedDur = d; }));
+        }
+        Promise.all(jobs).then(() => {
+          const curTarget = (isVideoItem(activeImage) || lastVidItem)
+            ? (isVideoItem(activeImage) ? activeImage : lastVidItem)
+            : activeImage;
+          if (curTarget === target) {
+            sizeEl.textContent = renderSizeText(
+              Number(target.sizeBytes || target._probedSize || 0),
+              Number(target.durationSec || target._probedDur || 0),
+              isVidMode
+            );
+          }
+        });
+      }
       // 有自定义名字时只显示自定义名字；否则去掉上传时间戳前缀与扩展名。
       nameEl.textContent = imageDisplayName(image);
       if (image.note) {
@@ -3584,15 +4931,15 @@ function renderGallery() {
     };
 
     const head = el("div", { class: "tig-runhead" });
-    head.appendChild(el("span", {}, [el("span", { class: "tig-k", text: t.resolution + ": " }), resEl]));
-    head.appendChild(el("span", {}, [el("span", { class: "tig-k", text: t.total + ": " }), el("span", { text: fmtTime(run.totalMs) })]));
-    // Keep the header compact: show only the slowest sampler here. Full
-    // per-sampler detail is still available by clicking the image to enlarge.
-    if (Array.isArray(run.samplers) && run.samplers.length) {
-      const slowest = run.samplers.reduce((a, b) => (Number(b.ms) > Number(a.ms) ? b : a));
-      // 名字精简：不再显示 "Samplers:" 前缀，只留 "采样器名: 时间"。
-      head.appendChild(el("span", {}, [el("span", { text: `${slowest.name}: ${fmtTime(slowest.ms)}` })]));
+    if (run.time) {
+      head.appendChild(el("span", { class: "tig-k", text: new Date(Number(run.time)).toLocaleString(undefined, { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }) }));
     }
+    if (run.workflowName) {
+      head.appendChild(el("span", { class: "tig-wf-badge", text: run.workflowName, title: run.workflowName }));
+    }
+    head.appendChild(el("span", {}, [el("span", { class: "tig-k", text: t.resolution + ": " }), resEl]));
+    head.appendChild(el("span", {}, [el("span", { class: "tig-k", text: t.sizeLabel + ": " }), sizeEl]));
+    head.appendChild(el("span", {}, [el("span", { class: "tig-k", text: t.total + ": " }), el("span", { text: fmtTime(run.totalMs) })]));
     // Name + note live in this same header row (no separate second row).
     head.appendChild(el("span", { class: "tig-info-item" }, [el("span", { class: "tig-k", text: t.image + ": " }), nameEl]));
     head.appendChild(el("span", { class: "tig-info-item" }, [el("span", { class: "tig-k", text: t.note + ": " }), noteEl]));
@@ -3600,7 +4947,7 @@ function renderGallery() {
     const actions = el("div", { class: "tig-actions" });
     const move = el("select", { class: "tig-select", title: t.moveTo });
     for (const f of folders) {
-      const opt = el("option", { text: f });
+      const opt = el("option", { text: dispFolder(f), value: f });
       if (f === run.folder) opt.selected = true;
       move.appendChild(opt);
     }
@@ -3610,14 +4957,50 @@ function renderGallery() {
     });
     actions.appendChild(el("span", { class: "tig-k", text: t.moveTo + ":" }));
     actions.appendChild(move);
-    // 历史记录PRO：详情（提示词/种子/参数）
-    actions.appendChild(el("button", { class: "tig-detail-btn", text: t.detail,
-      title: t.prompts, onClick: () => openPromptPanel(original) }));
+    // 加载工作流（上传素材不显示）
+    if (imgs.length && !isUploadRun) {
+      const btnSendRow = el("button", {
+        class: "tig-detail-btn tig-send-row",
+        text: t.sendToLoad,
+        title: t.sendToLoadTip,
+      });
+      btnSendRow.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        const target = activeImage || imgs[Math.max(0, pickPrimaryImage(imgs))];
+        if (!target || btnSendRow.disabled) return;
+        btnSendRow.disabled = true;
+        btnSendRow.textContent = t.sendBusy;
+        try {
+          await sendToLoadImage(target);
+          btnSendRow.textContent = t.sendDone;
+          btnSendRow.classList.add("tig-done");
+        } catch (err) {
+          btnSendRow.textContent = t.sendFail.replace("{msg}", err?.message || String(err));
+          btnSendRow.classList.add("tig-fail");
+        } finally {
+          btnSendRow.disabled = false;
+          setTimeout(() => {
+            if (!btnSendRow.isConnected) return;
+            btnSendRow.textContent = t.sendToLoad;
+            btnSendRow.classList.remove("tig-done", "tig-fail");
+          }, 1800);
+        }
+      });
+      actions.appendChild(btnSendRow);
+    }
+    // 历史记录PRO：详情（上传素材不显示）
+    if (!isUploadRun) {
+      actions.appendChild(el("button", { class: "tig-detail-btn", text: t.detail,
+        title: t.prompts, onClick: () => openPromptPanel(original) }));
+    }
     // 行头部不再显示整次记录的删除 ×（保留每张图右上角的 ✕ 删单张）。
     head.appendChild(actions);
 
     const grid = el("div", { class: "tig-grid" });
-    for (const image of run.images || []) {
+    // 列表模式按 PromptHistory 缩略图策略仅显示 1 个代表输出，全部输出可在详情中查看
+    const primaryIdx = imgs.length ? Math.max(0, Math.min(imgs.length - 1, pickPrimaryImage(imgs))) : -1;
+    const displayImgs = primaryIdx >= 0 ? [imgs[primaryIdx]] : [];
+    for (const image of displayImgs) {
       let inner;
       if (image.thumb) {
         const img = el("img", { src: image.thumb + "&t=" + run.time, alt: image.filename });
@@ -3661,8 +5044,9 @@ function renderGallery() {
       delBtn.addEventListener("click", async (e) => {
         e.stopPropagation();
         try {
+          const origIdx = Array.isArray(original.images) ? original.images.indexOf(image) : -1;
           const data = await jsonPost("/time-image/gallery/delete-image", {
-            id: original.id, index,
+            id: original.id, index: origIdx >= 0 ? origIdx : index,
           });
           if (data?.runs) { runs = data.runs; renderSide(); renderGallery(); }
         } catch (_) {}
@@ -3678,10 +5062,142 @@ function renderGallery() {
       grid.appendChild(thumb);
     }
 
-    // Default to the last image in this group (matches "最后一张" request).
-    if (thumbs.length) setActive(imgs[imgs.length - 1], thumbs[thumbs.length - 1]);
+    // 选中列表显示的代表主图
+    if (thumbs.length && displayImgs.length) {
+      setActive(displayImgs[0], thumbs[0]);
+    }
 
-    modalBody.appendChild(el("div", { class: "tig-run" }, [head, grid]));
+    // 历史记录PRO：单条记录内联 PromptHistory 详情与常用复制功能
+    const seeds = Array.isArray(original.seeds) ? original.seeds : [];
+    const rtList = isUploadRun ? [] : displayedRuntimePrompts(original);
+    const posList = textEntries(original.positivePrompts).filter((p) => (p.text || "").trim());
+    const negList = textEntries(original.negativePrompts).filter((p) => (p.text || "").trim());
+    const othList = textEntries(original.otherPrompts).filter((p) => (p.text || "").trim());
+    const allPromptsTxt = runAllPromptText(original);
+    const hasDetails = Boolean(
+      seeds.length || rtList.length || original.summaryPrompt || posList.length || negList.length
+      || (original.otherPrompts || []).length || (original.notes || []).length
+      || (original.modelSelections || []).length
+      || (original.nodes || []).length || original.promptId || original.workflowName
+    );
+    const phBox = el("div", { class: "tig-run-ph" });
+    const phBar = el("div", { class: "tig-ph-bar" });
+    const phMeta = el("div", { class: "tig-ph-meta" });
+    const nodeCount = Number(original.nodeCount) || (Array.isArray(original.nodes) ? original.nodes.length : 0);
+    if (imgs.length && !isUploadVideo) {
+      const btnRowA = el("button", { type: "button", class: "tig-ph-btn tig-ph-slot-a", text: t.setA, title: t.setA });
+      const btnRowB = el("button", { type: "button", class: "tig-ph-btn tig-ph-slot-b", text: t.setB, title: t.setB });
+      const rowPrimaryImg = isUploadRun ? imgs[0] : (imgs[Math.max(0, pickPrimaryImage(imgs))] || imgs[0]);
+      const rowSlotKey = compareSlotKey(rowPrimaryImg, original);
+      btnRowA.dataset.tigSlotKey = rowSlotKey;
+      btnRowB.dataset.tigSlotKey = rowSlotKey;
+      if (compareSlots.a && compareSlotKey(compareSlots.a.image, compareSlots.a.run) === rowSlotKey) btnRowA.classList.add("on");
+      if (compareSlots.b && compareSlotKey(compareSlots.b.image, compareSlots.b.run) === rowSlotKey) btnRowB.classList.add("on");
+      btnRowA.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const target = isUploadRun ? imgs[0] : (activeImage || imgs[Math.max(0, pickPrimaryImage(imgs))] || imgs[0]);
+        if (!target) return;
+        const on = toggleCompareSlot("a", target, original);
+        flashToast(on ? t.setA + " ✓" : t.setA + " ×");
+      });
+      btnRowB.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const target = isUploadRun ? imgs[0] : (activeImage || imgs[Math.max(0, pickPrimaryImage(imgs))] || imgs[0]);
+        if (!target) return;
+        const on = toggleCompareSlot("b", target, original);
+        flashToast(on ? t.setB + " ✓" : t.setB + " ×");
+      });
+      phMeta.appendChild(btnRowA);
+      phMeta.appendChild(btnRowB);
+    }
+    if (phMeta.childNodes.length) phBar.appendChild(phMeta);
+
+    const phActions = el("div", { class: "tig-ph-actions" });
+    if (nodeCount > 0) {
+      phActions.appendChild(el("span", { class: "tig-ph-pill", text: t.nodesCount.replace("{n}", String(nodeCount)) }));
+    }
+    if (seeds.length) {
+      const sRow = el("div", { class: "tig-ph-seeds" });
+      for (const s of seeds.slice(0, 4)) {
+        const chip = el("span", {
+          class: "tig-ph-seed-chip",
+          title: `${t.clickCopySeed} (#${s.node_id || ""} ${s.title || ""} ${s.key || ""})`,
+          onClick: () => copyText(String(s.value), t.copiedSeedOne),
+        }, [
+          el("span", { class: "tig-ph-seed-lbl", text: `#${s.node_id || ""} ${s.title || s.key || "seed"}:` }),
+          el("span", { text: String(s.value) }),
+        ]);
+        sRow.appendChild(chip);
+      }
+      phActions.appendChild(sRow);
+    }
+    if (seeds.length && !isUploadRun) {
+      phActions.appendChild(el("button", {
+        class: "tig-ph-btn",
+        text: seeds.length === 1 ? t.copySeed : t.copyAllSeeds,
+        onClick: () => copyText(runSeedsCopyText(original), t.copiedSeeds),
+      }));
+    }
+    if (negList.length && !isUploadVideo) {
+      phActions.appendChild(el("button", {
+        class: "tig-ph-btn",
+        text: t.copyNeg,
+        onClick: () => copyText(negList.map((p) => p.text || "").join("\n\n"), t.copiedNeg),
+      }));
+    }
+    if (imgs.length && !isUploadVideo) {
+      const copyImgBtn = el("button", {
+        class: "tig-ph-btn",
+        text: t.copyImg,
+        onClick: () => {
+          const target = activeImage || imgs[Math.max(0, pickPrimaryImage(imgs))];
+          if (target) copyImageToClipboard(target, original);
+        },
+      });
+      phActions.appendChild(copyImgBtn);
+    }
+
+    const previewEl = el("div", { class: "tig-ph-preview" });
+    const drawerEl = el("div", { class: "tig-ph-drawer" });
+    const runKey = original.id || original.promptId || "";
+    const toggleBtn = el("button", { class: "tig-ph-btn tig-ph-toggle" });
+
+    // 紧凑预览（收起状态下展示正向/合并与反向提示词）
+    if (isUploadRun) {
+      previewEl.appendChild(el("div", { class: "tig-ph-pline", style: "border-left:3px solid var(--tig-bd);opacity:.78;align-items:center;min-height:48px" }, [
+        el("span", { class: "tig-ph-pline-txt", text: t.uploadedNoRecord }),
+      ]));
+    }
+    const rtFull = rtList.map((p) => (p.text || "").trim()).filter(Boolean).join("\n\n");
+    const posFull = isUploadRun ? "" : posList.map((p) => (p.text || "").trim()).filter(Boolean).join("\n\n");
+    const othFull = othList.map((p) => (p.text || "").trim()).filter(Boolean).join("\n\n");
+    const posPreview = isUploadRun ? "" : (rtFull || posFull || othFull || (original.summaryPrompt || ""));
+    if (posPreview) {
+      previewEl.appendChild(el("div", { class: "tig-ph-pline tig-ph-pline-pos" }, [
+        el("span", { class: "tig-ph-pline-txt", text: posPreview, title: posPreview }),
+        el("button", { class: "ph-btn ph-btn-xs", text: t.copy, onClick: () => copyText(posPreview, t.copiedPos) }),
+      ]));
+    }
+    const negPreview = negList.map((p) => (p.text || "").trim()).filter(Boolean).join("\n\n");
+    if (negPreview) {
+      previewEl.appendChild(el("div", { class: "tig-ph-pline tig-ph-pline-neg" }, [
+        el("span", { class: "tig-ph-pline-txt", text: negPreview, title: negPreview }),
+        el("button", { class: "ph-btn ph-btn-xs", text: t.copy, onClick: () => copyText(negPreview, t.copiedNeg) }),
+      ]));
+    }
+
+    const drawerWrap = el("div", { class: "tig-ph-drawer-wrap" }, [drawerEl]);
+    previewEl.style.display = previewEl.childNodes.length ? "flex" : "none";
+    drawerWrap.style.display = "none";
+
+    phBar.appendChild(phActions);
+    phBox.appendChild(phBar);
+    if (previewEl.childNodes.length) phBox.appendChild(previewEl);
+
+    const runBody = el("div", { class: "tig-runbody" }, [grid, phBox]);
+    const cardParts = [head, runBody];
+    if (hasDetails) cardParts.push(drawerWrap);
+    modalBody.appendChild(el("div", { class: "tig-run" }, cardParts));
   }
 }
 
@@ -3696,6 +5212,7 @@ function renderSide() {
   }, [
     el("span", { class: "tig-fname", text: t.all }),
     el("span", { class: "tig-fcount", text: String(runs.length) }),
+    el("span", { class: "tig-fcollapse-spacer" }),
   ]);
   sideBody.appendChild(allRow);
 
@@ -3706,12 +5223,15 @@ function renderSide() {
   }, [
     el("span", { class: "tig-fname", text: "♥ " + t.favorites }),
     el("span", { class: "tig-fcount", text: String(favoriteCount()) }),
+    el("span", { class: "tig-fcollapse-spacer" }),
   ]);
   sideBody.appendChild(favRow);
 
-  // 层级文件夹：父在前、子紧随父后，保持稳定的字典序
+  // 层级文件夹：父在前、子紧随父后，父节点可折叠子文件夹
   const sortedFolders = [...folders].sort((a, b) => a.localeCompare(b, "zh"));
+  const hasChildren = (f) => sortedFolders.some((x) => x.startsWith(f + "/"));
   for (const folder of sortedFolders) {
+    if (isFolderHidden(folder)) continue;
     const depth = folder.split("/").length - 1;
     const leaf = folder.split("/").slice(-1)[0];
     const count = runs.filter((r) => (r.folder || "默认") === folder).length;
@@ -3720,24 +5240,26 @@ function renderSide() {
       style: depth ? ("padding-left:" + (10 + depth * 14) + "px") : "",
       onClick: () => { currentFolder = folder; persistFolder(); renderSide(); renderGallery(); },
     });
-    const nameSpan = el("span", { class: "tig-fname", title: folder });
-    nameSpan.textContent = (depth ? "↳ " : "") + leaf;
+    const nameSpan = el("span", { class: "tig-fname", title: dispFolder(folder, t) });
+    nameSpan.textContent = (depth ? "↳ " : "") + dispFolder(leaf, t);
     row.appendChild(nameSpan);
     row.appendChild(el("span", { class: "tig-fcount", text: String(count) }));
-    if (folder !== "默认") {
+    if (hasChildren(folder)) {
+      const collapsed = collapsedFolders.has(folder);
       row.appendChild(el("button", {
-        class: "tig-fdel", text: "×", title: t.delFolder,
-        onClick: async (e) => {
+        class: "tig-fcollapse",
+        text: collapsed ? "▸" : "▾",
+        title: collapsed ? t.expandFolder : t.collapseFolder,
+        onClick: (e) => {
           e.stopPropagation();
-          if (!confirm(t.delFolderConfirm.replace("{name}", folder))) return;
-          const data = await jsonPost("/time-image/gallery/folder/delete", { name: folder });
-          if (data?.runs) {
-            runs = data.runs; folders = data.folders || folders;
-            if (currentFolder === folder || currentFolder.startsWith(folder + "/")) currentFolder = "默认";
-            persistFolder(); renderSide(); renderGallery();
-          }
+          if (collapsed) collapsedFolders.delete(folder);
+          else collapsedFolders.add(folder);
+          saveCollapsedFolders();
+          renderSide();
         },
       }));
+    } else {
+      row.appendChild(el("span", { class: "tig-fcollapse-spacer" }));
     }
     sideBody.appendChild(row);
   }
@@ -3759,6 +5281,162 @@ async function refresh() {
   }
 }
 
+function openSettingsModal() {
+  const prev = document.getElementById("tig-settings-modal");
+  if (prev) prev.remove();
+  const t = T[lang()];
+  const wrap = el("div", { class: "tig-prompt-panel", id: "tig-settings-modal" });
+  const box = el("div", { class: "tig-prompt-box", style: "width:min(540px,92vw)" });
+  const close = () => wrap.remove();
+
+  const head = el("div", { class: "tig-prompt-h" }, [
+    el("h3", { text: "⚙ " + t.settings }),
+    el("button", { class: "tig-icon-btn", text: "✕", onClick: close }),
+  ]);
+  box.appendChild(head);
+
+  // 1. 存储路径设置（按钮数量、名称与逻辑完全对齐 ComfyUI-PromptHistory）
+  rootInputEl.placeholder = t.storageDirPh;
+  const migChk = el("input", { type: "checkbox", style: "margin:0" });
+  migChk.checked = migrateDataOnSwitch;
+  migChk.addEventListener("change", () => { migrateDataOnSwitch = migChk.checked; });
+  const migLabel = el("label", {
+    class: "tig-btn-sm",
+    style: "display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none",
+  }, [migChk, el("span", { text: t.migrate })]);
+
+  const storageSec = el("div", { class: "tig-set-sec" }, [
+    el("div", { class: "tig-set-title", text: t.settingsStorage }),
+    el("div", { class: "tig-set-row" }, [rootInputEl]),
+    el("div", { class: "tig-set-row", style: "gap:6px" }, [
+      el("button", {
+        type: "button",
+        class: "tig-btn-sm",
+        text: t.browseDirBtn,
+        onClick: () => proFolderPicker(rootInputEl.value.trim() || galleryRoot, (picked) => {
+          rootInputEl.value = picked;
+        }),
+      }),
+      migLabel,
+      el("button", {
+        type: "button",
+        class: "tig-btn-sm",
+        text: t.saveSwitch,
+        style: "background:var(--tig-pri);border-color:var(--tig-pri);color:#fff;font-weight:600",
+        onClick: () => setGalleryRoot(rootInputEl.value.trim(), migChk.checked),
+      }),
+      el("button", {
+        type: "button",
+        class: "tig-btn-sm",
+        text: t.resetDefault,
+        onClick: () => setGalleryRoot("", migChk.checked),
+      }),
+    ]),
+    rootStatusEl,
+  ]);
+  rootInputEl.value = galleryRoot;
+  rootInputEl.title = galleryRoot;
+  box.appendChild(storageSec);
+
+  // 2. 缩略图尺寸档次设置（沿用 PromptHistory：省流 / 默认 / 清晰）
+  const cur = getThumbSizeCfg();
+  const wIn = el("input", { class: "tig-set-num", type: "number", min: "80", max: "360", value: String(cur.thumb_w) });
+  const hIn = el("input", { class: "tig-set-num", type: "number", min: "80", max: "360", value: String(cur.thumb_h) });
+  const libIn = el("input", { class: "tig-set-num", type: "number", min: "100", max: "300", value: String(cur.lib_min) });
+  const presetBtns = [];
+  const syncPresetActive = (pName) => {
+    for (const [k, b] of presetBtns) b.classList.toggle("active", k === pName);
+  };
+  const makePresetBtn = (key, label) => {
+    const btn = el("button", {
+      type: "button",
+      class: "tig-preset-btn",
+      text: label,
+      onClick: () => {
+        const p = THUMB_SIZE_PRESETS[key];
+        wIn.value = String(p.thumb_w);
+        hIn.value = String(p.thumb_h);
+        libIn.value = String(p.lib_min);
+        setThumbSizeCfg(p);
+        syncPresetActive(key);
+        flashToast(t.thumbSaved.replace("{w}", String(p.thumb_w)).replace("{h}", String(p.thumb_h)));
+      },
+    });
+    presetBtns.push([key, btn]);
+    return btn;
+  };
+  const thumbSec = el("div", { class: "tig-set-sec" }, [
+    el("div", { class: "tig-set-title", text: t.settingsThumb }),
+    el("div", { class: "tig-set-row" }, [
+      makePresetBtn("lite", t.presetLite),
+      makePresetBtn("default", t.presetDefault),
+      makePresetBtn("sharp", t.presetSharp),
+    ]),
+    el("div", { class: "tig-set-row" }, [
+      el("span", { text: t.thumbSizeHist + ":" }),
+      wIn, el("span", { text: "×" }), hIn, el("span", { text: "px" }),
+    ]),
+    el("div", { class: "tig-set-row" }, [
+      el("span", { text: t.thumbSizeLib + ":" }),
+      libIn, el("span", { text: "px" }),
+    ]),
+    el("div", { class: "tig-set-row" }, [
+      el("button", {
+        type: "button",
+        class: "tig-btn-sm",
+        text: t.saveThumbBtn,
+        style: "background:var(--tig-pri);border-color:var(--tig-pri);color:#fff;font-weight:600",
+        onClick: () => {
+          const saved = setThumbSizeCfg({
+            thumb_w: Number(wIn.value), thumb_h: Number(hIn.value), lib_min: Number(libIn.value), preset: "custom",
+          });
+          wIn.value = String(saved.thumb_w);
+          hIn.value = String(saved.thumb_h);
+          libIn.value = String(saved.lib_min);
+          syncPresetActive("custom");
+          flashToast(t.thumbSaved.replace("{w}", String(saved.thumb_w)).replace("{h}", String(saved.thumb_h)));
+        },
+      }),
+      el("button", {
+        type: "button",
+        class: "tig-btn-sm",
+        text: t.resetThumbBtn,
+        onClick: () => {
+          const saved = setThumbSizeCfg(DEFAULT_THUMB_SIZE);
+          wIn.value = String(saved.thumb_w);
+          hIn.value = String(saved.thumb_h);
+          libIn.value = String(saved.lib_min);
+          syncPresetActive("default");
+          flashToast(t.thumbSaved.replace("{w}", String(saved.thumb_w)).replace("{h}", String(saved.thumb_h)));
+        },
+      }),
+    ]),
+  ]);
+  syncPresetActive(cur.preset);
+  box.appendChild(thumbSec);
+
+  // 3. 恢复工作流时固定随机种子（从筛选栏移入设置）
+  const pinChk = el("input", { type: "checkbox", style: "margin:0" });
+  pinChk.checked = getPinSeedSetting();
+  pinChk.addEventListener("change", () => setPinSeedSetting(pinChk.checked));
+  const pinLabel = el("label", {
+    class: "tig-btn-sm",
+    style: "display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none",
+    title: t.pinSeedTip,
+  }, [pinChk, el("span", { text: t.pinSeed })]);
+  box.appendChild(el("div", { class: "tig-set-sec" }, [
+    el("div", { class: "tig-set-title", text: t.settingsRestore }),
+    el("div", { class: "tig-set-row" }, [pinLabel]),
+    el("div", { class: "tig-set-row" }, [
+      el("span", { style: "font-size:11px;color:var(--tig-dim)", text: t.pinSeedTip }),
+    ]),
+  ]));
+
+  wrap.appendChild(box);
+  wrap.addEventListener("click", (e) => { if (e.target === wrap) close(); });
+  document.body.appendChild(wrap);
+}
+
 function openModal() {
   if (modal && modal.isConnected) { modal.remove(); return; }
   const t = T[lang()];
@@ -3773,7 +5451,7 @@ function openModal() {
   rootInputEl.addEventListener("keydown", (e) => {
     if (e.key === "Enter") setGalleryRoot(rootInputEl.value.trim());
   });
-  rootStatusEl = el("div", { class: "tig-root-status", text: t.rootHint });
+  rootStatusEl = el("div", { class: "tig-root-status", text: "" });
 
   const side = el("div", { class: "tig-side" }, [
     el("div", { class: "tig-sidehead" }, [el("span", { text: t.folders })]),
@@ -3803,46 +5481,35 @@ function openModal() {
         inp.addEventListener("change", () => { proUploadFolder(inp.files); inp.remove(); });
         document.body.appendChild(inp); inp.click();
       } }),
-    ]),
-    el("div", { class: "tig-root" }, [
-      el("span", { class: "tig-root-label", text: t.rootPath }),
-      rootInputEl,
-      el("div", { class: "tig-root-btns" }, [
-        el("button", { class: "tig-btn-sm", text: t.rootApply,
-          onClick: () => setGalleryRoot(rootInputEl.value.trim()) }),
-        el("button", { class: "tig-btn-sm", text: lang() === "zh" ? "📁 浏览" : "📁 Browse", title: t.rootPath,
-          onClick: () => proFolderPicker(rootInputEl.value.trim() || galleryRoot, (p) => {
-            rootInputEl.value = p; setGalleryRoot(p);
-          }) }),
-        el("button", { class: "tig-btn-sm", text: t.rootReset,
-          onClick: () => setGalleryRoot("") }),
-      ]),
-      rootStatusEl,
+      el("button", { class: "tig-btn-sm", text: "🗑 " + t.delSelectedFolder, title: t.delFolder, onClick: async () => {
+        const folder = currentFolder;
+        if (!folders.includes(folder) || folder === "默认") {
+          flashToast(t.delFolderPickHint);
+          return;
+        }
+        if (!confirm(t.delFolderConfirm.replace("{name}", dispFolder(folder, t)))) return;
+        const data = await jsonPost("/time-image/gallery/folder/delete", { name: folder });
+        if (data?.runs) {
+          runs = data.runs; folders = data.folders || folders;
+          currentFolder = "默认";
+          persistFolder(); renderSide(); renderGallery();
+        }
+      } }),
     ]),
   ]);
 
   const main = el("div", { class: "tig-main" }, [modalBody]);
-  const clearBtn = el("button", { class: "tig-btn-sm", text: t.clear, onClick: async () => {
-    // Clear is scoped to the current folder now. "全部" maps to the default
-    // folder, a concrete folder clears only itself, and the favourites view
-    // only removes fav flags. Favourites/folders are never wiped by accident.
-    let folder = currentFolder;
-    if (folder === "全部") folder = "默认";
-    const msg = folder === FAV_KEY
-      ? t.clearFavConfirm
-      : t.clearFolderConfirm.replace("{name}", folder);
-    if (!confirm(msg)) return;
-    const data = await jsonPost("/time-image/gallery/clear", { folder });
-    if (data?.runs) {
-      runs = data.runs;
-      folders = data.folders || folders;
-      renderSide(); renderGallery();
-    }
-  } });
-
   const head = el("div", { class: "tig-head" }, [
     el("span", { class: "tig-title", text: t.gallery }),
     el("div", { class: "tig-head-tools" }, [
+      el("button", {
+        type: "button",
+        class: "tig-btn-sm",
+        text: "⚙ " + t.settings,
+        title: t.settingsStorage + " / " + t.settingsThumb + " / " + t.settingsRestore,
+        style: "padding:5px 10px;white-space:nowrap",
+        onClick: () => openSettingsModal(),
+      }),
       (function () {
         const group = el("div", { class: "tig-view-group" });
         viewBtnHistory = el("button", {
@@ -3884,9 +5551,6 @@ function openModal() {
           onClick: (e) => { e.stopPropagation(); proToggleUpdates(b); } });
         return b;
       })(),
-      el("button", { class: "tig-btn-sm", text: t.openCompare, title: t.openCompareTip,
-        onClick: () => { if (modal && modal.isConnected) modal.style.display = "none"; openCompareView(null, true); } }),
-      clearBtn,
       el("button", { class: "tig-btn-sm", text: t.close, onClick: () => modal?.remove() }),
     ]),
   ]);
@@ -3897,33 +5561,138 @@ function openModal() {
   searchInput.addEventListener("input", () => { proFilter.query = searchInput.value; renderGallery(); });
   const wfSel = el("select", { class: "tig-sel", title: t.filterWorkflow });
   function fillWorkflows() {
-    const cur = wfSel.value || proFilter.workflow || "all";
+    const cur = proFilter.workflow || wfSel.value || "all";
+    const opts = proWorkflowOptions();
     wfSel.replaceChildren();
     wfSel.appendChild(el("option", { value: "all", text: t.allWorkflows }));
-    for (const [id, name] of proWorkflowOptions()) {
-      wfSel.appendChild(el("option", { value: id, text: (name || id).slice(0, 40) + " ×" }));
+    let hasCur = cur === "all";
+    for (const [id, name] of opts) {
+      if (id === cur) hasCur = true;
+      wfSel.appendChild(el("option", { value: id, text: (name || id).slice(0, 40) }));
     }
-    wfSel.value = cur;
+    wfSel.value = hasCur ? cur : "all";
+    if (!hasCur && cur !== "all") proFilter.workflow = "all";
   }
   fillWorkflows();
   wfSel.addEventListener("change", () => { proFilter.workflow = wfSel.value; renderGallery(); });
-  const favChk = el("input", { type: "checkbox" });
-  favChk.checked = proFilter.favOnly;
-  favChk.addEventListener("change", () => { proFilter.favOnly = favChk.checked; renderGallery(); });
-  const favLbl = el("label", { style: "display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer" }, [favChk, document.createTextNode(t.favOnly)]);
+  // 时间筛选栏（PromptHistory 自定义日历选择器，放在顶部搜索栏下面）
+  const dateFromBtn = el("button", { type: "button", class: "tig-date-btn" });
+  const dateToBtn = el("button", { type: "button", class: "tig-date-btn" });
+  const dateDayBtn = el("button", { type: "button", class: "tig-date-btn" });
+  dateFromBtn.dataset.tigDateTrigger = "1";
+  dateToBtn.dataset.tigDateTrigger = "1";
+  dateDayBtn.dataset.tigDateTrigger = "1";
+  const dateStatEl = el("span", { class: "tig-date-stat" });
+
+  const syncDateUI = () => {
+    const hasAny = Boolean(proFilter.dateFrom || proFilter.dateTo || proFilter.dateDay);
+    dateFromBtn.textContent = proFilter.dateFrom ? proFilter.dateFrom.replace("T", " ") : t.dateFrom;
+    dateToBtn.textContent = proFilter.dateTo ? proFilter.dateTo.replace("T", " ") : t.dateTo;
+    dateDayBtn.textContent = proFilter.dateDay || t.dateDay;
+    dateFromBtn.classList.toggle("active", Boolean(proFilter.dateFrom));
+    dateToBtn.classList.toggle("active", Boolean(proFilter.dateTo));
+    dateDayBtn.classList.toggle("active", Boolean(proFilter.dateDay));
+    if (hasAny) {
+      dateStatEl.textContent = t.dateMatched.replace("{n}", String(visibleRuns().length));
+    } else {
+      dateStatEl.textContent = "";
+    }
+  };
+
+  dateFromBtn.addEventListener("click", () => {
+    openTigDatePicker(dateFromBtn, {
+      withTime: true, defaultHour: 0, defaultMin: 0, value: proFilter.dateFrom,
+      onChange: (val) => { proFilter.dateFrom = val; proFilter.dateDay = ""; renderGallery(); syncDateUI(); },
+    });
+  });
+  dateToBtn.addEventListener("click", () => {
+    openTigDatePicker(dateToBtn, {
+      withTime: true, defaultHour: 23, defaultMin: 59, value: proFilter.dateTo,
+      onChange: (val) => { proFilter.dateTo = val; proFilter.dateDay = ""; renderGallery(); syncDateUI(); },
+    });
+  });
+  dateDayBtn.addEventListener("click", () => {
+    openTigDatePicker(dateDayBtn, {
+      withTime: false, value: proFilter.dateDay,
+      onChange: (val) => { proFilter.dateDay = val; if (val) { proFilter.dateFrom = ""; proFilter.dateTo = ""; } renderGallery(); syncDateUI(); },
+    });
+  });
+
+  // PromptHistory 缩略图策略（视频优先 / 最后一张 / 第一张），放在时间筛选右侧
+  const thumbPickSel = el("select", { class: "tig-sel", style: "padding:3px 7px;font-size:11.5px;max-width:260px" }, [
+    el("option", { value: "video_first", text: t.thumbPickVideo }),
+    el("option", { value: "last", text: t.thumbPickLast }),
+    el("option", { value: "first", text: t.thumbPickFirst }),
+  ]);
+  thumbPickSel.value = getThumbPickRule();
+  thumbPickSel.addEventListener("change", () => {
+    setThumbPickRule(thumbPickSel.value);
+    renderGallery();
+  });
+  const openCmpBtn = el("button", {
+    type: "button",
+    class: "tig-btn-sm",
+    style: "padding:3px 9px;font-size:11.5px",
+    text: t.openCompare,
+    title: t.openCompareTip,
+    onClick: () => {
+      if (modal && modal.isConnected) modal.style.display = "none";
+      openCompareView(null, true);
+    },
+  });
+  const thumbPickWrap = el("div", { style: "display:flex;align-items:center;gap:6px;margin-left:auto" }, [
+    dateStatEl,
+    openCmpBtn,
+    thumbPickSel,
+  ]);
+
+  const uploadsChk = el("input", { type: "checkbox" });
+  uploadsChk.checked = Boolean(proFilter.uploadsOnly);
+  uploadsChk.addEventListener("change", () => {
+    proFilter.uploadsOnly = uploadsChk.checked;
+    renderGallery();
+  });
+  const uploadsLbl = el("label", { class: "tig-switch" }, [
+    uploadsChk,
+    el("span", { class: "tig-switch-track" }),
+    el("span", { text: t.uploadsOnly }),
+  ]);
+
+  const dateBar = el("div", { class: "tig-datebar" }, [
+    wfSel,
+    uploadsLbl,
+    el("span", { text: "·" }),
+    el("span", { text: t.dateFilter + ":" }),
+    dateFromBtn,
+    el("span", { text: "→" }),
+    dateToBtn,
+    el("span", { text: "·" }),
+    dateDayBtn,
+    el("button", { type: "button", class: "tig-date-preset", text: t.dateClear, onClick: () => {
+      proFilter.dateFrom = ""; proFilter.dateTo = ""; proFilter.dateDay = ""; renderGallery(); syncDateUI();
+    } }),
+    el("button", { type: "button", class: "tig-date-preset", text: t.clearFilters, onClick: () => {
+      proFilter.workflow = "all"; proFilter.uploadsOnly = false;
+      proFilter.dateFrom = ""; proFilter.dateTo = ""; proFilter.dateDay = "";
+      uploadsChk.checked = false; fillWorkflows(); renderGallery(); syncDateUI();
+    } }),
+    thumbPickWrap,
+  ]);
+  syncDateUI();
+
   const filterBar = el("div", { class: "tig-filterbar" }, [
     el("div", { class: "tig-search" }, [searchInput,
       el("button", { class: "tig-icon-btn", text: t.searchClear, onClick: () => {
-        proFilter.query = ""; proFilter.workflow = "all"; proFilter.favOnly = false;
-        searchInput.value = ""; fillWorkflows(); favChk.checked = false; renderGallery();
+        proFilter.query = "";
+        searchInput.value = "";
+        renderGallery();
       } }),
     ]),
-    wfSel, favLbl,
   ]);
   proFilter._wfSel = wfSel;
   proFilter._fillWorkflows = fillWorkflows;
 
-  const panel = el("div", { class: "tig-panel tig-glass" }, [head, filterBar, el("div", { class: "tig-content" }, [side, main])]);
+  const panel = el("div", { class: "tig-panel tig-glass" }, [head, filterBar, dateBar, el("div", { class: "tig-content" }, [side, main])]);
   modal = el("div", { class: "tig-overlay", onClick: (e) => { if (e.target === modal) modal.remove(); } }, [panel]);
   // 历史记录PRO：拖入素材上传到当前文件夹
   let dropMask = null;
@@ -3954,6 +5723,7 @@ function ensureUI() {
   uiReady = true;
   ensureStyles();
   try { proApplyTheme(); } catch (_) {}
+  try { applyThumbSizeCfg(); } catch (_) {}
   button = el("div", { class: "tig-btn", text: "T", title: T[lang()].open });
   document.body.appendChild(button);
   applyButtonPos();
