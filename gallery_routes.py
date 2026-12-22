@@ -1089,6 +1089,90 @@ async def gallery_delete_folder(request):
     })
 
 
+def _is_upload_record(run):
+    if not isinstance(run, dict):
+        return False
+    if str(run.get("origin", "") or "") == "upload":
+        return True
+    has_prompt = bool(
+        run.get("summaryPrompt")
+        or run.get("positivePrompts")
+        or run.get("negativePrompts")
+        or run.get("otherPrompts")
+    )
+    has_meta = bool(
+        run.get("promptId")
+        or run.get("workflowId")
+        or run.get("workflowName")
+        or run.get("seeds")
+        or run.get("nodes")
+        or int(run.get("nodeCount", 0) or 0) > 0
+        or run.get("samplers")
+        or int(run.get("totalMs", 0) or 0) > 0
+    )
+    return not has_prompt and not has_meta
+
+
+@PromptServer.instance.routes.post("/time-image/gallery/cleanup")
+async def gallery_cleanup(request):
+    """Delete history runs older than ``days`` days.
+
+    Hard safety guarantees:
+    - Uploaded media records are NEVER deleted.
+    - Records containing ANY favourited image are NEVER deleted.
+    """
+    import asyncio
+
+    try:
+        payload = await request.json()
+    except (ValueError, web.HTTPException):
+        payload = {}
+    try:
+        days = int(payload.get("days", 0) if isinstance(payload, dict) else 0)
+    except (TypeError, ValueError):
+        days = 0
+    if days <= 0:
+        return web.json_response({"ok": False, "error": "invalid days"}, status=400)
+
+    cutoff_ms = int((time.time() - days * 86400) * 1000)
+
+    def commit():
+        data = _read()
+        runs = data.get("runs", [])
+        kept = []
+        deleted = 0
+        for run in runs:
+            # 1) Never delete uploaded media
+            if _is_upload_record(run):
+                kept.append(run)
+                continue
+            # 2) Never delete records that contain any favourited image
+            imgs = run.get("images", []) or []
+            if any(bool(im.get("fav", False)) for im in imgs):
+                kept.append(run)
+                continue
+            # 3) Keep records without a valid timestamp or newer than cutoff
+            ts = int(run.get("time", 0) or 0)
+            if ts <= 0 or ts >= cutoff_ms:
+                kept.append(run)
+                continue
+            _drop_thumbs(run)
+            _drop_archive_run(run.get("id", ""))
+            deleted += 1
+        data["runs"] = kept
+        _write(data)
+        return data, deleted
+
+    data, deleted = await asyncio.to_thread(commit)
+    return web.json_response({
+        "ok": True,
+        "days": days,
+        "deleted": deleted,
+        "folders": data["folders"],
+        "runs": [_public_run(r) for r in data["runs"]],
+    })
+
+
 @PromptServer.instance.routes.post("/time-image/gallery/move")
 async def gallery_move(request):
     import asyncio
