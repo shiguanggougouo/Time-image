@@ -3899,7 +3899,7 @@ function getEnabled() {
     const v = app.ui?.settings?.getSettingValue?.(SETTING_ID);
     if (v !== undefined) return !!v;
   } catch (_) {}
-  return false;
+  return true;
 }
 
 function getExcludePreview() {
@@ -5988,7 +5988,7 @@ const settingDef = {
   id: SETTING_ID,
   name: S_ZH ? "启用历史记录PRO" : "Enable History PRO",
   type: "boolean",
-  defaultValue: false,
+  defaultValue: true,
   category: ["Time Image", SETTING_CATEGORY, "main"],
   tooltip: S_ZH
     ? PRO_DESC_ZH + "\n\n开启后显示右下角可拖动的 T 按钮，点它打开历史记录PRO。"
