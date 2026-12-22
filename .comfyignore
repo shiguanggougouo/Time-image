@@ -6,6 +6,7 @@ docs/
 __pycache__/
 *.pyc
 *.bak*
+*.removed-*
 AGENTS.md
 # NOTE: web/ and locales/ MUST ship in the archive - the prompt node
 # needs its front-end extension and UI translations to work.

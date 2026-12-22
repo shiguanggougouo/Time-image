@@ -62,7 +62,12 @@ const T = {
   zh: {
     gallery: "历史记录PRO",
     runs: "次生成",
-    total: "总时长",
+    total: "生成时长",
+    onlyDiff: "仅看差异",
+    cmpGroupField: "分组 / 字段",
+    cmpBasic: "基础",
+    cmpSame: "两条记录在当前筛选下完全一致。",
+    cmpEmpty: "（空）",
     samplers: "Samplers",
     none: "无",
     empty: "暂无生成记录",
@@ -73,7 +78,7 @@ const T = {
     open: "打开历史记录PRO",
     noThumb: "预览不可用",
     time: "时间",
-    image: "图像",
+    image: "名称",
     resolution: "分辨率",
     sizeLabel: "大小",
     lbHint: "滚轮缩放 · 按住拖动 · 双击复位 · 点击空白处关闭",
@@ -87,7 +92,7 @@ const T = {
     uploadsOnly: "仅显示上传素材",
     noParentFolder: "请先选中一个具体文件夹，再新建子文件夹",
     delFolder: "删除文件夹",
-    delSelectedFolder: "删除选中文件夹",
+    delSelectedFolder: "删选中文件夹",
     delFolderPickHint: "请先选中要删除的自定义文件夹",
     newFolderPrompt: "输入新文件夹名称：",
     delFolderConfirm: "删除文件夹「{name}」？其中的记录会移到「默认」，图像不会删除。",
@@ -285,11 +290,22 @@ const T = {
     gotItBtn: "我知道了",
     pinSeed: "恢复时固定随机种子",
     pinSeedTip: "开启后，打开工作流时自动回填记录中的实际种子并将控制模式设为 fixed",
+    prevPage: "上一页",
+    nextPage: "下一页",
+    pageJump: "跳转",
+    pageOf: "第 {n} / {total} 页",
+    itemsTotal: "共 {n} 条 · 每页 {page} 条",
+    pageSizeInfo: "每页显示：历史 {h} 条 · 图书馆 {l} 个",
   },
   en: {
     gallery: "History Pro",
     runs: "runs",
-    total: "Total time",
+    total: "Generation time",
+    onlyDiff: "Differences only",
+    cmpGroupField: "Group / Field",
+    cmpBasic: "Basic",
+    cmpSame: "The two records are identical under this filter.",
+    cmpEmpty: "(empty)",
     samplers: "Samplers",
     none: "None",
     empty: "No generation records yet",
@@ -300,7 +316,7 @@ const T = {
     open: "Open History Pro",
     noThumb: "Preview unavailable",
     time: "Time",
-    image: "Image",
+    image: "Name",
     resolution: "Resolution",
     sizeLabel: "Size",
     lbHint: "Scroll to zoom · drag to pan · double-click to reset · click empty area to close",
@@ -414,7 +430,7 @@ const T = {
     themeDefault: "Default (celadon)",
     themeDark: "Dark (PromptHistory)",
     themeLight: "Light",
-    langBtn: "Language",
+    langBtn: "Lang",
     updates: "Changelog",
     updatesTitle: "History Pro changelog",
     collab: "History Pro is co-developed by",
@@ -512,11 +528,22 @@ const T = {
     gotItBtn: "Got it",
     pinSeed: "Pin seed on restore",
     pinSeedTip: "When enabled, opening a workflow restores the executed seed and sets control_after_generate to fixed",
+    prevPage: "Previous",
+    nextPage: "Next",
+    pageJump: "Go",
+    pageOf: "Page {n} / {total}",
+    itemsTotal: "{n} items · {page} per page",
+    pageSizeInfo: "Per page: History {h} · Library {l}",
   },
   "zh-TW": {
     gallery: "歷史記錄PRO",
     runs: "次生成",
-    total: "總時長",
+    total: "生成時長",
+    onlyDiff: "僅看差異",
+    cmpGroupField: "分組 / 欄位",
+    cmpBasic: "基礎",
+    cmpSame: "兩筆記錄在目前篩選下完全一致。",
+    cmpEmpty: "（空）",
     samplers: "Samplers",
     none: "無",
     empty: "暫無生成記錄",
@@ -527,7 +554,7 @@ const T = {
     open: "打開歷史記錄PRO",
     noThumb: "預覽不可用",
     time: "時間",
-    image: "圖像",
+    image: "名稱",
     resolution: "解析度",
     sizeLabel: "大小",
     lbHint: "滾輪縮放 · 按住拖動 · 雙擊復位 · 點擊空白處關閉",
@@ -541,7 +568,7 @@ const T = {
     uploadsOnly: "僅顯示上傳素材",
     noParentFolder: "請先選取一個具體資料夾，再新建子資料夾",
     delFolder: "刪除資料夾",
-    delSelectedFolder: "刪除選中資料夾",
+    delSelectedFolder: "刪選中資料夾",
     delFolderPickHint: "請先選中要刪除的自訂資料夾",
     newFolderPrompt: "輸入新資料夾名稱：",
     delFolderConfirm: "刪除資料夾「{name}」？其中的記錄會移到「預設」，圖像不會刪除。",
@@ -738,11 +765,22 @@ const T = {
     gotItBtn: "我知道了",
     pinSeed: "恢復時固定隨機種子",
     pinSeedTip: "開啟後，打開工作流時自動回填記錄中的實際種子並將控制模式設為 fixed",
+    prevPage: "上一頁",
+    nextPage: "下一頁",
+    pageJump: "跳轉",
+    pageOf: "第 {n} / {total} 頁",
+    itemsTotal: "共 {n} 條 · 每頁 {page} 條",
+    pageSizeInfo: "每頁顯示：歷史 {h} 條 · 圖書館 {l} 個",
   },
   ja: {
     gallery: "履歴PRO",
     runs: "回生成",
-    total: "合計時間",
+    total: "生成時間",
+    onlyDiff: "差分のみ",
+    cmpGroupField: "グループ / 項目",
+    cmpBasic: "基本",
+    cmpSame: "現在の絞り込みでは2件の記録は完全一致です。",
+    cmpEmpty: "（空）",
     samplers: "Samplers",
     none: "なし",
     empty: "生成履歴がありません",
@@ -753,7 +791,7 @@ const T = {
     open: "履歴PROを開く",
     noThumb: "プレビューを利用できません",
     time: "時間",
-    image: "画像",
+    image: "名前",
     resolution: "解像度",
     sizeLabel: "サイズ",
     lbHint: "ホイールで拡大縮小 · ドラッグで移動 · ダブルクリックで復位 · 空白をクリックで閉じる",
@@ -964,11 +1002,22 @@ const T = {
     gotItBtn: "確認しました",
     pinSeed: "復元時にシード固定",
     pinSeedTip: "オンにするとワークフローを開く際に実行時のシードを復元し control_after_generate を fixed にします",
+    prevPage: "前のページ",
+    nextPage: "次のページ",
+    pageJump: "移動",
+    pageOf: "{n} / {total} ページ",
+    itemsTotal: "{n} 件 · 1ページ {page} 件",
+    pageSizeInfo: "1ページあたり：履歴 {h} 件 · ライブラリ {l} 件",
   },
   ko: {
     gallery: "기록 PRO",
     runs: "회 생성",
-    total: "총 소요 시간",
+    total: "생성 시간",
+    onlyDiff: "차이만 보기",
+    cmpGroupField: "그룹 / 필드",
+    cmpBasic: "기본",
+    cmpSame: "현재 필터에서 두 기록은 완전히 동일합니다.",
+    cmpEmpty: "(비어 있음)",
     samplers: "Samplers",
     none: "없음",
     empty: "생성 기록이 없습니다",
@@ -979,7 +1028,7 @@ const T = {
     open: "기록 PRO 열기",
     noThumb: "미리보기를 사용할 수 없습니다",
     time: "시간",
-    image: "이미지",
+    image: "이름",
     resolution: "해상도",
     sizeLabel: "크기",
     lbHint: "휠로 확대/축소 · 드래그로 이동 · 더블클릭으로 초기화 · 빈 곳 클릭 시 닫기",
@@ -1190,11 +1239,22 @@ const T = {
     gotItBtn: "확인",
     pinSeed: "복원 시 시드 고정",
     pinSeedTip: "켜면 워크플로를 열 때 실행된 시드를 복원하고 control_after_generate를 fixed로 설정합니다",
+    prevPage: "이전 페이지",
+    nextPage: "다음 페이지",
+    pageJump: "이동",
+    pageOf: "{n} / {total} 페이지",
+    itemsTotal: "총 {n}건 · 페이지당 {page}건",
+    pageSizeInfo: "페이지당 표시: 기록 {h}건 · 라이브러리 {l}개",
   },
   es: {
     gallery: "Historial PRO",
     runs: "generaciones",
-    total: "Tiempo total",
+    total: "Tiempo de generación",
+    onlyDiff: "Solo diferencias",
+    cmpGroupField: "Grupo / Campo",
+    cmpBasic: "Básico",
+    cmpSame: "Ambos registros son idénticos con este filtro.",
+    cmpEmpty: "(vacío)",
     samplers: "Samplers",
     none: "Ninguno",
     empty: "No hay registros de generación",
@@ -1205,7 +1265,7 @@ const T = {
     open: "Abrir Historial PRO",
     noThumb: "Vista previa no disponible",
     time: "Hora",
-    image: "Imagen",
+    image: "Nombre",
     resolution: "Resolución",
     sizeLabel: "Tamaño",
     lbHint: "Rueda para zoom · arrastrar para mover · doble clic para restablecer · clic en vacío para cerrar",
@@ -1416,6 +1476,12 @@ const T = {
     gotItBtn: "Entendido",
     pinSeed: "Fijar semilla al restaurar",
     pinSeedTip: "Al abrir un flujo de trabajo, restaura la semilla ejecutada y establece control_after_generate en fixed",
+    prevPage: "Anterior",
+    nextPage: "Siguiente",
+    pageJump: "Ir",
+    pageOf: "Página {n} / {total}",
+    itemsTotal: "{n} elementos · {page} por página",
+    pageSizeInfo: "Por página: Historial {h} · Biblioteca {l}",
   },
 };
 
@@ -1434,7 +1500,7 @@ function syncViewButtons() {
 function proSetView(mode) {
   try { localStorage.setItem(PRO_VIEW_KEY, mode === "library" ? "library" : "history"); } catch (_) {}
   syncViewButtons();
-  renderGallery();
+  renderGallery(true);
 }
 
 function lang() {
@@ -1987,7 +2053,7 @@ function dedupPromptEntries(list, seen) {
     return true;
   });
 }
-// 两条记录的参数对比（总时长/种子/提示词/节点参数），带"仅看差异"
+// 两条记录的参数对比（基础/提示词/种子/模型选择/节点参数），带"仅看差异"
 function proCompareDetail(runA, runB) {
   closePromptPanel();
   const t = T[lang()];
@@ -2000,28 +2066,47 @@ function proCompareDetail(runA, runB) {
 
   const onlyDiff = el("input", { type: "checkbox" });
   const onlyDiffLbl = el("label", { style: "display:flex;align-items:center;gap:5px;font-size:12px;margin-bottom:10px" },
-    [onlyDiff, document.createTextNode("仅看差异")]);
+    [onlyDiff, document.createTextNode(t.onlyDiff)]);
   box.appendChild(onlyDiffLbl);
 
   const rows = [];
+  const fmtCell = (v) => (v !== null && typeof v === "object" ? JSON.stringify(v) : String(v ?? ""));
   const push = (group, key, va, vb) => {
-    const sa = typeof va === "object" ? JSON.stringify(va) : String(va ?? "");
-    const sb = typeof vb === "object" ? JSON.stringify(vb) : String(vb ?? "");
+    const sa = fmtCell(va), sb = fmtCell(vb);
     rows.push({ group, key, sa, sb, changed: sa !== sb });
   };
-  push("基础", t.total, fmtTime(runA?.totalMs || 0), fmtTime(runB?.totalMs || 0));
-  push("基础", t.workflowName, runA?.workflowName || "-", runB?.workflowName || "-");
-  push("基础", t.workflowId, runA?.workflowId || "-", runB?.workflowId || "-");
+  push(t.cmpBasic, t.total, fmtTime(runA?.totalMs || 0), fmtTime(runB?.totalMs || 0));
+  push(t.cmpBasic, t.workflowName, runA?.workflowName || "-", runB?.workflowName || "-");
+  push(t.cmpBasic, t.workflowId, runA?.workflowId || "-", runB?.workflowId || "-");
+  // 与详情弹窗保持同一套取数：运行后输出走 displayedRuntimePrompts 兜底，
+  // 正向/反向/其他/说明按同一 seen 集合去重，A/B 各自独立去重。
   const join = (arr) => textEntries(arr).map((p) => p.text).join("\n---\n");
-  push(t.prompts, t.runtimeText, join(runA?.runtimeTexts), join(runB?.runtimeTexts));
-  push(t.prompts, t.positivePrompt, join(runA?.positivePrompts), join(runB?.positivePrompts));
-  push(t.prompts, t.negativePrompt, join(runA?.negativePrompts), join(runB?.negativePrompts));
+  const promptSections = (run) => {
+    const rt = displayedRuntimePrompts(run);
+    const seen = new Set(rt.map((p) => normPromptText(p.text)).filter(Boolean));
+    return [
+      [t.runtimeText, rt],
+      [t.positivePrompt, dedupPromptEntries(run?.positivePrompts, seen)],
+      [t.negativePrompt, dedupPromptEntries(run?.negativePrompts, seen)],
+      [t.otherPrompt, dedupPromptEntries(run?.otherPrompts, seen)],
+      [t.notes, dedupPromptEntries(run?.notes, seen)],
+      [t.modelSelections, textEntries(run?.modelSelections)],
+    ];
+  };
+  const secA = promptSections(runA), secB = promptSections(runB);
+  for (let i = 0; i < secA.length; i++) {
+    push(t.prompts, secA[i][0], join(secA[i][1]), join(secB[i][1]));
+  }
   const mapSeeds = (r) => Object.fromEntries((r?.seeds || []).map((s) => [`#${s.node_id} ${s.title || ""}.${s.key || ""}`, s.value]));
   const sa = mapSeeds(runA), sb = mapSeeds(runB);
   for (const k of new Set([...Object.keys(sa), ...Object.keys(sb)])) push(t.seeds, k, sa[k], sb[k]);
   const mapParams = (r) => {
     const out = {};
-    for (const n of (r?.nodes || [])) for (const [k, v] of Object.entries(n.params || {})) out[`#${n.node_id} ${n.title || ""} · ${k}`] = v;
+    for (const n of (r?.nodes || [])) {
+      const prefix = `#${n.node_id} ${n.title || ""}`;
+      for (const [k, v] of Object.entries(n.params || {})) out[`${prefix} · ${k}`] = v;
+      for (const [k, v] of Object.entries(n.links || {})) out[`${prefix} · ↗ ${k}`] = v;
+    }
     return out;
   };
   const pa = mapParams(runA), pb = mapParams(runB);
@@ -2031,18 +2116,18 @@ function proCompareDetail(runA, runB) {
   function render() {
     tableWrap.replaceChildren();
     const shown = rows.filter((r) => !onlyDiff.checked || r.changed);
-    if (!shown.length) { tableWrap.appendChild(el("div", { class: "tig-empty-hint", text: "两条记录在当前筛选下完全一致。" })); return; }
+    if (!shown.length) { tableWrap.appendChild(el("div", { class: "tig-empty-hint", text: t.cmpSame })); return; }
     const table = el("table", { class: "tig-prompt-table" });
     const htr = el("tr");
-    htr.appendChild(el("th", { text: "分组 / 字段" }));
+    htr.appendChild(el("th", { text: t.cmpGroupField }));
     htr.appendChild(el("th", { text: "A" }));
     htr.appendChild(el("th", { text: "B" }));
     table.appendChild(htr);
     for (const r of shown) {
       const tr = el("tr", r.changed ? "tig-diff-changed" : "");
-      tr.appendChild(el("td", { text: `[${r.group}] ${r.key}` }));
-      tr.appendChild(el("td", { text: r.sa || "（空）" }));
-      tr.appendChild(el("td", { text: r.sb || "（空）" }));
+      tr.appendChild(el("td", { class: "tig-cmp-key", text: `[${r.group}] ${r.key}` }));
+      tr.appendChild(el("td", { text: r.sa || t.cmpEmpty }));
+      tr.appendChild(el("td", { text: r.sb || t.cmpEmpty }));
       table.appendChild(tr);
     }
     tableWrap.appendChild(table);
@@ -3181,6 +3266,12 @@ function installListeners() {
 let button = null;
 let modal = null;
 let modalBody = null;
+const HISTORY_PAGE_SIZE = 20;
+let galleryPage = 1;
+let galleryPageMax = 1;
+let pagerBar = null;
+let pagerPrevBtn = null, pagerNextBtn = null, pagerJumpIn = null, pagerJumpBtn = null;
+let pagerCountEl = null, pagerInfoEl = null;
 let sideBody = null;
 let metaEl = null;
 let lightbox = null;
@@ -3234,10 +3325,15 @@ function ensureStyles() {
       /* 描边 */
       --tig-bd:#354443;          /* 边框 淡青灰 */
       /* 历史记录PRO 语言下拉框 */
-      .tig-lang-wrap{display:inline-flex;align-items:center;gap:5px;}
-      .tig-lang-label{font-size:11px;color:var(--tig-dim,#B9C7C6);white-space:nowrap;}
-      .tig-lang-select{background:var(--tig-float,#2C3938);color:var(--tig-text,#E6EFEF);border:1px solid var(--tig-bd,#354443);border-radius:6px;padding:3px 6px;font-size:12px;outline:none;cursor:pointer;max-width:110px;}
-      .tig-lang-select:hover{border-color:var(--tig-bd-hover,#455C5B);}
+      .tig-lang-wrap{display:inline-flex;align-items:center;gap:4px;box-sizing:border-box;height:28px;
+        padding:0 6px 0 9px;background:var(--tig-glass-2,rgba(39,51,50,.72));
+        border:1px solid var(--tig-line-str,var(--tig-bd,#354443));border-radius:7px;
+        -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+        transition:background .15s,border-color .15s}
+      .tig-lang-wrap:hover{border-color:var(--tig-bd-hover,#455C5B);background:var(--tig-sage-deep,var(--tig-float,#2C3938))}
+      .tig-lang-label{font-size:11px;color:var(--tig-dim,#B9C7C6);white-space:nowrap;opacity:.85}
+      .tig-lang-select{background:transparent;color:var(--tig-text,#E6EFEF);border:0;border-radius:0;
+        padding:0 2px;font-size:12px;outline:none;cursor:pointer;max-width:92px}
       .tig-lang-select option{background:var(--tig-float,#2C3938);color:var(--tig-text,#E6EFEF);}
       --tig-bd-hover:#455C5B;    /* 边框 hover 雾青蓝 */
       --tig-div:#2F3C3B;         /* 分割线 极深青灰 */
@@ -3296,7 +3392,7 @@ function ensureStyles() {
       border-radius:7px;min-width:30px;height:28px;padding:0 8px;cursor:pointer;font-size:12px;
       transition:background .15s,border-color .15s}
     .tig-icon-btn:hover{background:var(--tig-sage-deep);color:#fff}
-    /* 历史 / 图书馆 视图切换：一整个胶囊，左右各占一半，图标直接显示 */
+    /* 历史 / 图书馆 / 打开对比：三键整体为一个胶囊，图标直接显示 */
     .tig-view-group{display:inline-flex;align-items:center;padding:0;gap:0;
       background:var(--tig-glass-2);border:1px solid var(--tig-line-str);border-radius:999px;
       overflow:hidden}
@@ -3371,7 +3467,7 @@ function ensureStyles() {
     .tig-detail-btn:hover{background:var(--tig-sage-deep);color:#fff}
     .tig-prompt-panel{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;
       align-items:center;justify-content:center;z-index:2147483650}
-    .tig-prompt-box{width:min(760px,92vw);max-height:86vh;overflow:auto;background:var(--tig-page);
+    .tig-prompt-box{width:min(960px,94vw);max-height:86vh;overflow:auto;background:var(--tig-page);
       color:var(--tig-text);border:1px solid var(--tig-line-str);border-radius:14px;padding:18px 20px;
       box-shadow:var(--tig-shadow)}
     .tig-prompt-h{display:flex;align-items:center;gap:10px;margin-bottom:12px}
@@ -3382,9 +3478,12 @@ function ensureStyles() {
       padding:8px 10px;margin-bottom:6px;font-size:12px;line-height:1.55;white-space:pre-wrap;
       word-break:break-word;font-family:var(--font-family,sans-serif)}
     .tig-prompt-item .tig-prompt-meta{font-size:10px;opacity:.6;margin-bottom:4px}
-    .tig-prompt-table{width:100%;border-collapse:collapse;font-size:11px}
+    .tig-prompt-table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:11px}
     .tig-prompt-table th,.tig-prompt-table td{border:1px solid var(--tig-div);padding:5px 8px;text-align:left;
       vertical-align:top;word-break:break-word}
+    .tig-prompt-table th:first-child,.tig-prompt-table td:first-child{width:24%}
+    .tig-prompt-table th:not(:first-child),.tig-prompt-table td:not(:first-child){width:38%}
+    .tig-cmp-key{white-space:pre-wrap}
     .tig-prompt-table th{color:var(--tig-pri);background:var(--tig-glass-2)}
     .tig-diff-changed td{background:rgba(201,164,123,.14)}
     .tig-empty-hint{opacity:.6;font-size:12px;padding:10px 0}
@@ -3511,9 +3610,14 @@ function ensureStyles() {
       box-shadow:var(--tig-shadow),inset 0 1px 0 rgba(255,255,255,.10);
       display:flex;flex-direction:column;overflow:hidden;
       font-family:var(--font-family,sans-serif)}
-    .tig-head{display:flex;align-items:center;gap:12px;padding:12px 16px;
+    .tig-head{position:relative;display:flex;align-items:center;gap:12px;padding:12px 16px;
       border-bottom:1px solid var(--tig-div);
       background:var(--tig-panel)}
+    .tig-head-center{position:absolute;left:50%;top:calc(50% + .5px);transform:translate(-50%,-50%);z-index:2;display:flex}
+    @media (max-width:820px){
+      .tig-head{flex-wrap:wrap}
+      .tig-head-center{position:static;top:auto;transform:none;order:-1;width:100%;justify-content:center}
+    }
     .tig-title{font-size:16px;font-weight:700;flex:1;color:var(--tig-sage-soft);letter-spacing:.5px}
     .tig-meta{font-size:12px;opacity:.82;color:var(--tig-sage-soft)}
     .tig-btn-sm{background:var(--tig-glass-2);color:var(--tig-text);
@@ -3573,6 +3677,18 @@ function ensureStyles() {
     .tig-main{flex:1;display:flex;flex-direction:column;min-width:0;
       background:var(--tig-bg)}
     .tig-body{flex:1;overflow:auto;padding:14px 16px}
+    .tig-pager{flex:0 0 auto;display:none;align-items:center;justify-content:space-between;gap:10px;
+      padding:8px 16px;border-top:1px solid var(--tig-div);background:var(--tig-panel);font-size:12px}
+    .tig-pager-count{color:var(--tig-dim);white-space:nowrap}
+    .tig-pager-ctrls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .tig-pager-btn{background:var(--tig-glass-2);color:var(--tig-text);border:1px solid var(--tig-line-str);
+      border-radius:6px;padding:4px 10px;font-size:11.5px;cursor:pointer}
+    .tig-pager-btn:hover:not(:disabled){border-color:var(--tig-sage);color:var(--tig-pri)}
+    .tig-pager-btn:disabled{opacity:.4;cursor:default}
+    .tig-pager-info{color:var(--tig-sage-soft);white-space:nowrap}
+    .tig-pager-jump{display:flex;align-items:center;gap:5px}
+    .tig-pager-input{width:52px;background:var(--tig-glass-2);color:var(--tig-text);
+      border:1px solid var(--tig-line-str);border-radius:6px;padding:3px 6px;font-size:11.5px;text-align:center}
     .tig-empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
       gap:8px;opacity:.75;text-align:center}
     .tig-empty b{font-size:18px;color:var(--tig-sage-soft)}
@@ -4534,12 +4650,12 @@ function openCompareView(state, allowEmpty) {
     el("span", { class: "tig-cmptitle", text: t.compare }),
     wipeBtn, horizontalBtn, verticalBtn, swapBtn, playBtn, replayBtn,
     (function () {
-      const b = el("button", { text: "📊 " + t.params, title: t.params });
-      b.addEventListener("click", () => {
+      const paramsBtn = el("button", { text: "📊 " + t.params, title: t.params });
+      paramsBtn.addEventListener("click", () => {
         if (!a?.run || !b?.run) { flashToast(t.noPrompt); return; }
         proCompareDetail(a.run, b.run);
       });
-      return b;
+      return paramsBtn;
     })(),
     el("span", { class: "tig-cmpdivider-v" }),
     localABtn, localBBtn,
@@ -4672,16 +4788,86 @@ function visibleRuns() {
   return base.filter(proRunMatches);
 }
 
-// 图书馆模式：扁平化全部图片，网格整齐排列，每格只显示 图片 + 分辨率 + 名字。
+// ---- 历史 / 图书馆分页 ----
+// 历史模式固定每页 20 条；图书馆模式按「图书馆卡片宽度」和当前可视区域估算一屏可见的卡片数。
+function libraryPageSize(cfg) {
+  const c = cfg || getThumbSizeCfg();
+  const minW = Math.max(100, Math.min(300, Number(c.lib_min) || DEFAULT_THUMB_SIZE.lib_min));
+  const bw = modalBody?.clientWidth || 1050;
+  const bh = modalBody?.clientHeight || 680;
+  const gap = 12, pad = 12, cardFoot = 48;
+  const innerW = Math.max(minW, bw - pad * 2);
+  const cols = Math.max(1, Math.floor((innerW + gap) / (minW + gap)));
+  const colW = (innerW - (cols - 1) * gap) / cols;
+  const cardH = Math.max(minW, colW) + cardFoot;
+  const innerH = Math.max(cardH, bh - pad * 2);
+  const rows = Math.max(1, Math.floor((innerH + gap) / (cardH + gap)));
+  return Math.max(1, cols * rows);
+}
+function clampGalleryPage(totalPages) {
+  const prev = galleryPage;
+  galleryPage = Math.min(Math.max(1, galleryPage), Math.max(1, totalPages));
+  galleryPageMax = Math.max(1, totalPages);
+  return { page: galleryPage, changed: galleryPage !== prev };
+}
+function updatePager(total, pageSize, totalPages) {
+  if (!pagerBar) return;
+  const t = T[lang()];
+  pagerBar.style.display = totalPages > 1 ? "flex" : "none";
+  pagerCountEl.textContent = t.itemsTotal.replace("{n}", String(total)).replace("{page}", String(pageSize));
+  pagerInfoEl.textContent = t.pageOf.replace("{n}", String(galleryPage)).replace("{total}", String(totalPages));
+  pagerPrevBtn.textContent = "‹ " + t.prevPage;
+  pagerNextBtn.textContent = t.nextPage + " ›";
+  pagerJumpBtn.textContent = t.pageJump;
+  pagerJumpIn.max = String(totalPages);
+  pagerJumpIn.value = String(galleryPage);
+  pagerPrevBtn.disabled = galleryPage <= 1;
+  pagerNextBtn.disabled = galleryPage >= totalPages;
+  pagerJumpBtn.disabled = totalPages <= 1;
+}
+function gotoGalleryPage(n) {
+  const target = Math.min(Math.max(1, Math.round(Number(n) || 1)), galleryPageMax);
+  galleryPage = target;
+  renderGallery(false, true);
+}
+function createPagerBar() {
+  const t = T[lang()];
+  pagerCountEl = el("span", { class: "tig-pager-count" });
+  pagerInfoEl = el("span", { class: "tig-pager-info" });
+  pagerPrevBtn = el("button", { type: "button", class: "tig-pager-btn", text: "‹ " + t.prevPage,
+    onClick: () => gotoGalleryPage(galleryPage - 1) });
+  pagerNextBtn = el("button", { type: "button", class: "tig-pager-btn", text: t.nextPage + " ›",
+    onClick: () => gotoGalleryPage(galleryPage + 1) });
+  pagerJumpIn = el("input", { class: "tig-pager-input", type: "number", min: "1", step: "1", value: "1" });
+  pagerJumpBtn = el("button", { type: "button", class: "tig-pager-btn", text: t.pageJump,
+    onClick: () => gotoGalleryPage(pagerJumpIn.value) });
+  pagerJumpIn.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); gotoGalleryPage(pagerJumpIn.value); }
+  });
+  pagerBar = el("div", { class: "tig-pager" }, [
+    pagerCountEl,
+    el("div", { class: "tig-pager-ctrls" }, [
+      pagerPrevBtn,
+      pagerInfoEl,
+      el("span", { class: "tig-pager-jump" }, [pagerJumpIn, pagerJumpBtn]),
+      pagerNextBtn,
+    ]),
+  ]);
+  return pagerBar;
+}
+
+let pagerResizeTimer = null;
+window.addEventListener("resize", () => {
+  if (!modal?.isConnected || viewMode() !== "library") return;
+  clearTimeout(pagerResizeTimer);
+  pagerResizeTimer = setTimeout(() => {
+    if (modal?.isConnected && viewMode() === "library") renderGallery(false, true);
+  }, 250);
+});
+
+// 图书馆模式：扁平化当前页的图片，网格整齐排列，每格只显示 图片 + 分辨率 + 名字。
 // 保留收藏 / 删除 / 备注改名 / 点击开灯箱，交互与历史模式一致。
-function renderLibrary(shown, t) {
-  const all = [];
-  for (const run of shown) {
-    const original = runs.find((r) => r.id === run.id) || run;
-    for (const image of (run.images || [])) {
-      all.push({ image, original, run });
-    }
-  }
+function renderLibrary(all, t) {
   if (!all.length) {
     const isFav = currentFolder === FAV_KEY;
     modalBody.appendChild(el("div", { class: "tig-empty" }, [
@@ -4777,10 +4963,11 @@ function isUploadRecord(r) {
   return !hasPrompt && !hasMeta;
 }
 
-function renderGallery() {
+function renderGallery(resetPage, scrollTop) {
   try { if (typeof proFilter._fillWorkflows === "function") proFilter._fillWorkflows(); } catch (_) {}
   if (!modalBody) return;
   const t = T[lang()];
+  if (resetPage) galleryPage = 1;
   if (metaEl) {
     metaEl.textContent = currentFolder === FAV_KEY
       ? `${favoriteCount()} ${t.favorites}`
@@ -4789,8 +4976,22 @@ function renderGallery() {
   modalBody.replaceChildren();
 
   const shown = visibleRuns();
-  if (viewMode() === "library") { renderLibrary(shown, t); return; }
+  if (viewMode() === "library") {
+    const all = [];
+    for (const run of shown) {
+      const original = runs.find((r) => r.id === run.id) || run;
+      for (const image of (run.images || [])) all.push({ image, original, run });
+    }
+    const pageSize = libraryPageSize();
+    const totalPages = Math.max(1, Math.ceil(all.length / pageSize));
+    const { changed } = clampGalleryPage(totalPages);
+    renderLibrary(all.slice((galleryPage - 1) * pageSize, galleryPage * pageSize), t);
+    updatePager(all.length, pageSize, totalPages);
+    if (resetPage || changed || scrollTop) modalBody.scrollTop = 0;
+    return;
+  }
   if (!shown.length) {
+    updatePager(0, HISTORY_PAGE_SIZE, 1);
     const isFav = currentFolder === FAV_KEY;
     const box = el("div", { class: "tig-empty" }, [
       el("b", { text: isFav ? t.favorites : t.empty }),
@@ -4812,7 +5013,11 @@ function renderGallery() {
       expandedList.push({ ...r, _origRun: runs.find((x) => x.id === r.id) || r });
     }
   }
-  for (const run of expandedList) {
+  const historyPageSize = HISTORY_PAGE_SIZE;
+  const totalPages = Math.max(1, Math.ceil(expandedList.length / historyPageSize));
+  const { changed } = clampGalleryPage(totalPages);
+  const pageList = expandedList.slice((galleryPage - 1) * historyPageSize, galleryPage * historyPageSize);
+  for (const run of pageList) {
     const imgs = run.images || [];
     const original = run._origRun || runs.find((r) => r.id === run.id) || run;
     const isUploadRun = isUploadRecord(original) || isUploadRecord(run);
@@ -5199,6 +5404,8 @@ function renderGallery() {
     if (hasDetails) cardParts.push(drawerWrap);
     modalBody.appendChild(el("div", { class: "tig-run" }, cardParts));
   }
+  updatePager(expandedList.length, historyPageSize, totalPages);
+  if (resetPage || changed || scrollTop) modalBody.scrollTop = 0;
 }
 
 function renderSide() {
@@ -5208,7 +5415,7 @@ function renderSide() {
 
   const allRow = el("div", {
     class: "tig-folder" + (currentFolder === "全部" ? " active" : ""),
-    onClick: () => { currentFolder = "全部"; persistFolder(); renderSide(); renderGallery(); },
+    onClick: () => { currentFolder = "全部"; persistFolder(); renderSide(); renderGallery(true); },
   }, [
     el("span", { class: "tig-fname", text: t.all }),
     el("span", { class: "tig-fcount", text: String(runs.length) }),
@@ -5219,7 +5426,7 @@ function renderSide() {
   const favRow = el("div", {
     class: "tig-folder tig-fav" + (currentFolder === FAV_KEY ? " active" : ""),
     title: t.favHint,
-    onClick: () => { currentFolder = FAV_KEY; persistFolder(); renderSide(); renderGallery(); },
+    onClick: () => { currentFolder = FAV_KEY; persistFolder(); renderSide(); renderGallery(true); },
   }, [
     el("span", { class: "tig-fname", text: "♥ " + t.favorites }),
     el("span", { class: "tig-fcount", text: String(favoriteCount()) }),
@@ -5238,7 +5445,7 @@ function renderSide() {
     const row = el("div", {
       class: "tig-folder" + (currentFolder === folder ? " active" : ""),
       style: depth ? ("padding-left:" + (10 + depth * 14) + "px") : "",
-      onClick: () => { currentFolder = folder; persistFolder(); renderSide(); renderGallery(); },
+      onClick: () => { currentFolder = folder; persistFolder(); renderSide(); renderGallery(true); },
     });
     const nameSpan = el("span", { class: "tig-fname", title: dispFolder(folder, t) });
     nameSpan.textContent = (depth ? "↳ " : "") + dispFolder(leaf, t);
@@ -5343,6 +5550,17 @@ function openSettingsModal() {
   const wIn = el("input", { class: "tig-set-num", type: "number", min: "80", max: "360", value: String(cur.thumb_w) });
   const hIn = el("input", { class: "tig-set-num", type: "number", min: "80", max: "360", value: String(cur.thumb_h) });
   const libIn = el("input", { class: "tig-set-num", type: "number", min: "100", max: "300", value: String(cur.lib_min) });
+  const pageSizeInfoEl = el("div", {
+    class: "tig-set-row",
+    style: "font-size:11px;color:var(--tig-dim);margin-top:-4px",
+  });
+  const syncPageSizeInfo = () => {
+    const libCfg = { lib_min: Number(libIn.value) || DEFAULT_THUMB_SIZE.lib_min };
+    pageSizeInfoEl.textContent = t.pageSizeInfo
+      .replace("{h}", String(HISTORY_PAGE_SIZE))
+      .replace("{l}", String(libraryPageSize(libCfg)));
+  };
+  for (const inp of [wIn, hIn, libIn]) inp.addEventListener("input", syncPageSizeInfo);
   const presetBtns = [];
   const syncPresetActive = (pName) => {
     for (const [k, b] of presetBtns) b.classList.toggle("active", k === pName);
@@ -5359,6 +5577,8 @@ function openSettingsModal() {
         libIn.value = String(p.lib_min);
         setThumbSizeCfg(p);
         syncPresetActive(key);
+        syncPageSizeInfo();
+        renderGallery(true);
         flashToast(t.thumbSaved.replace("{w}", String(p.thumb_w)).replace("{h}", String(p.thumb_h)));
       },
     });
@@ -5380,6 +5600,7 @@ function openSettingsModal() {
       el("span", { text: t.thumbSizeLib + ":" }),
       libIn, el("span", { text: "px" }),
     ]),
+    pageSizeInfoEl,
     el("div", { class: "tig-set-row" }, [
       el("button", {
         type: "button",
@@ -5394,6 +5615,8 @@ function openSettingsModal() {
           hIn.value = String(saved.thumb_h);
           libIn.value = String(saved.lib_min);
           syncPresetActive("custom");
+          syncPageSizeInfo();
+          renderGallery(true);
           flashToast(t.thumbSaved.replace("{w}", String(saved.thumb_w)).replace("{h}", String(saved.thumb_h)));
         },
       }),
@@ -5407,12 +5630,15 @@ function openSettingsModal() {
           hIn.value = String(saved.thumb_h);
           libIn.value = String(saved.lib_min);
           syncPresetActive("default");
+          syncPageSizeInfo();
+          renderGallery(true);
           flashToast(t.thumbSaved.replace("{w}", String(saved.thumb_w)).replace("{h}", String(saved.thumb_h)));
         },
       }),
     ]),
   ]);
   syncPresetActive(cur.preset);
+  syncPageSizeInfo();
   box.appendChild(thumbSec);
 
   // 3. 恢复工作流时固定随机种子（从筛选栏移入设置）
@@ -5461,7 +5687,7 @@ function openModal() {
         const name = (prompt(t.newFolderPrompt) || "").trim();
         if (!name) return;
         const data = await jsonPost("/time-image/gallery/folder", { name });
-        if (data?.folders) { folders = data.folders; currentFolder = name; persistFolder(); renderSide(); renderGallery(); }
+        if (data?.folders) { folders = data.folders; currentFolder = name; persistFolder(); renderSide(); renderGallery(true); }
       } }),
       el("button", { class: "tig-btn-sm", text: "+ " + t.newSubFolder, title: t.newSubFolderPrompt, onClick: async () => {
         const parent = (currentFolder === "全部" || currentFolder === FAV_KEY || currentFolder === "默认")
@@ -5470,7 +5696,7 @@ function openModal() {
         if (!name) return;
         const full = parent === "默认" ? name : (parent + "/" + name);
         const data = await jsonPost("/time-image/gallery/folder", { name: full });
-        if (data?.folders) { folders = data.folders; currentFolder = full; persistFolder(); renderSide(); renderGallery(); }
+        if (data?.folders) { folders = data.folders; currentFolder = full; persistFolder(); renderSide(); renderGallery(true); }
       } }),
     ]),
     el("div", { class: "tig-sidefoot tig-sidefoot-2" }, [
@@ -5492,15 +5718,44 @@ function openModal() {
         if (data?.runs) {
           runs = data.runs; folders = data.folders || folders;
           currentFolder = "默认";
-          persistFolder(); renderSide(); renderGallery();
+          persistFolder(); renderSide(); renderGallery(true);
         }
       } }),
     ]),
   ]);
 
-  const main = el("div", { class: "tig-main" }, [modalBody]);
+  const main = el("div", { class: "tig-main" }, [modalBody, createPagerBar()]);
   const head = el("div", { class: "tig-head" }, [
     el("span", { class: "tig-title", text: t.gallery }),
+    (function () {
+      const group = el("div", { class: "tig-view-group" });
+      viewBtnHistory = el("button", {
+        class: "tig-icon-btn tig-view-btn",
+        text: "📜",
+        title: t.viewHistory,
+        onClick: () => proSetView("history"),
+      });
+      viewBtnLibrary = el("button", {
+        class: "tig-icon-btn tig-view-btn",
+        text: "▦",
+        title: t.viewLibrary,
+        onClick: () => proSetView("library"),
+      });
+      const viewBtnCompare = el("button", {
+        class: "tig-icon-btn tig-view-btn",
+        text: "⇄",
+        title: t.openCompare + " · " + t.openCompareTip,
+        onClick: () => {
+          if (modal && modal.isConnected) modal.style.display = "none";
+          openCompareView(null, true);
+        },
+      });
+      group.appendChild(viewBtnHistory);
+      group.appendChild(viewBtnLibrary);
+      group.appendChild(viewBtnCompare);
+      syncViewButtons();
+      return el("div", { class: "tig-head-center" }, [group]);
+    })(),
     el("div", { class: "tig-head-tools" }, [
       el("button", {
         type: "button",
@@ -5511,28 +5766,9 @@ function openModal() {
         onClick: () => openSettingsModal(),
       }),
       (function () {
-        const group = el("div", { class: "tig-view-group" });
-        viewBtnHistory = el("button", {
-          class: "tig-icon-btn tig-view-btn",
-          text: "📜",
-          title: t.viewHistory,
-          onClick: () => proSetView("history"),
-        });
-        viewBtnLibrary = el("button", {
-          class: "tig-icon-btn tig-view-btn",
-          text: "▦",
-          title: t.viewLibrary,
-          onClick: () => proSetView("library"),
-        });
-        group.appendChild(viewBtnHistory);
-        group.appendChild(viewBtnLibrary);
-        syncViewButtons();
-        return group;
-      })(),
-      (function () {
-        const wrap = el("div", { class: "tig-lang-wrap" });
-        wrap.appendChild(el("span", { class: "tig-lang-label", text: "Language" }));
-        const sel = el("select", { class: "tig-lang-select", title: t.langBtn });
+        const wrap = el("div", { class: "tig-lang-wrap", title: t.langBtn });
+        wrap.appendChild(el("span", { class: "tig-lang-label", text: t.langBtn }));
+        const sel = el("select", { class: "tig-lang-select" });
         for (const item of PRO_LANGS) {
           const opt = el("option", { text: item.label, value: item.code });
           sel.appendChild(opt);
@@ -5558,7 +5794,7 @@ function openModal() {
   // 搜索/筛选栏
   const searchInput = el("input", { type: "text", placeholder: t.searchPh });
   searchInput.value = proFilter.query;
-  searchInput.addEventListener("input", () => { proFilter.query = searchInput.value; renderGallery(); });
+  searchInput.addEventListener("input", () => { proFilter.query = searchInput.value; renderGallery(true); });
   const wfSel = el("select", { class: "tig-sel", title: t.filterWorkflow });
   function fillWorkflows() {
     const cur = proFilter.workflow || wfSel.value || "all";
@@ -5574,7 +5810,7 @@ function openModal() {
     if (!hasCur && cur !== "all") proFilter.workflow = "all";
   }
   fillWorkflows();
-  wfSel.addEventListener("change", () => { proFilter.workflow = wfSel.value; renderGallery(); });
+  wfSel.addEventListener("change", () => { proFilter.workflow = wfSel.value; renderGallery(true); });
   // 时间筛选栏（PromptHistory 自定义日历选择器，放在顶部搜索栏下面）
   const dateFromBtn = el("button", { type: "button", class: "tig-date-btn" });
   const dateToBtn = el("button", { type: "button", class: "tig-date-btn" });
@@ -5602,19 +5838,19 @@ function openModal() {
   dateFromBtn.addEventListener("click", () => {
     openTigDatePicker(dateFromBtn, {
       withTime: true, defaultHour: 0, defaultMin: 0, value: proFilter.dateFrom,
-      onChange: (val) => { proFilter.dateFrom = val; proFilter.dateDay = ""; renderGallery(); syncDateUI(); },
+      onChange: (val) => { proFilter.dateFrom = val; proFilter.dateDay = ""; renderGallery(true); syncDateUI(); },
     });
   });
   dateToBtn.addEventListener("click", () => {
     openTigDatePicker(dateToBtn, {
       withTime: true, defaultHour: 23, defaultMin: 59, value: proFilter.dateTo,
-      onChange: (val) => { proFilter.dateTo = val; proFilter.dateDay = ""; renderGallery(); syncDateUI(); },
+      onChange: (val) => { proFilter.dateTo = val; proFilter.dateDay = ""; renderGallery(true); syncDateUI(); },
     });
   });
   dateDayBtn.addEventListener("click", () => {
     openTigDatePicker(dateDayBtn, {
       withTime: false, value: proFilter.dateDay,
-      onChange: (val) => { proFilter.dateDay = val; if (val) { proFilter.dateFrom = ""; proFilter.dateTo = ""; } renderGallery(); syncDateUI(); },
+      onChange: (val) => { proFilter.dateDay = val; if (val) { proFilter.dateFrom = ""; proFilter.dateTo = ""; } renderGallery(true); syncDateUI(); },
     });
   });
 
@@ -5629,20 +5865,8 @@ function openModal() {
     setThumbPickRule(thumbPickSel.value);
     renderGallery();
   });
-  const openCmpBtn = el("button", {
-    type: "button",
-    class: "tig-btn-sm",
-    style: "padding:3px 9px;font-size:11.5px",
-    text: t.openCompare,
-    title: t.openCompareTip,
-    onClick: () => {
-      if (modal && modal.isConnected) modal.style.display = "none";
-      openCompareView(null, true);
-    },
-  });
   const thumbPickWrap = el("div", { style: "display:flex;align-items:center;gap:6px;margin-left:auto" }, [
     dateStatEl,
-    openCmpBtn,
     thumbPickSel,
   ]);
 
@@ -5650,7 +5874,7 @@ function openModal() {
   uploadsChk.checked = Boolean(proFilter.uploadsOnly);
   uploadsChk.addEventListener("change", () => {
     proFilter.uploadsOnly = uploadsChk.checked;
-    renderGallery();
+    renderGallery(true);
   });
   const uploadsLbl = el("label", { class: "tig-switch" }, [
     uploadsChk,
@@ -5669,12 +5893,12 @@ function openModal() {
     el("span", { text: "·" }),
     dateDayBtn,
     el("button", { type: "button", class: "tig-date-preset", text: t.dateClear, onClick: () => {
-      proFilter.dateFrom = ""; proFilter.dateTo = ""; proFilter.dateDay = ""; renderGallery(); syncDateUI();
+      proFilter.dateFrom = ""; proFilter.dateTo = ""; proFilter.dateDay = ""; renderGallery(true); syncDateUI();
     } }),
     el("button", { type: "button", class: "tig-date-preset", text: t.clearFilters, onClick: () => {
       proFilter.workflow = "all"; proFilter.uploadsOnly = false;
       proFilter.dateFrom = ""; proFilter.dateTo = ""; proFilter.dateDay = "";
-      uploadsChk.checked = false; fillWorkflows(); renderGallery(); syncDateUI();
+      uploadsChk.checked = false; fillWorkflows(); renderGallery(true); syncDateUI();
     } }),
     thumbPickWrap,
   ]);
@@ -5685,7 +5909,7 @@ function openModal() {
       el("button", { class: "tig-icon-btn", text: t.searchClear, onClick: () => {
         proFilter.query = "";
         searchInput.value = "";
-        renderGallery();
+        renderGallery(true);
       } }),
     ]),
   ]);

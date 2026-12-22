@@ -2,7 +2,7 @@
 
 > **授权声明 / License**：本项目采用[专有个人使用许可](LICENSE)——**允许自由安装和使用，用本节点创作的图像可用于商业用途；但未经作者书面许可，不得修改源码 / 前端资源 / 目录数据后重新分发，不得打包进其他节点或插件，也不得以其他名称发布衍生版本。** 唯一官方渠道为 ComfyUI Manager / Registry（`time-image`、`time-charstudio`）及作者 GitHub 仓库。
 
-Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版本 **2.9.2**）。整套节点默认使用统一的深绿色系，也可以在画布上单独调整某个节点的颜色。下面按顺序介绍：
+Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版本 **2.9.3**）。整套节点默认使用统一的深绿色系，也可以在画布上单独调整某个节点的颜色。下面按顺序介绍：
 
 | 顺序 | 节点 | 适合做什么 |
 | --- | --- | --- |
@@ -88,7 +88,7 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 
 ### 功能一：完整历史记录
 
-每次生成是一张卡片，头部一排显示分辨率、总时长、采样器耗时、图像名和备注，点名字可直接改名。卡片下方是这次的缩略图：视频带 `▶ 视频` 角标；每张图**左上**是 `✎`（改名/备注）和红心（收藏），**右上**是 `✕`（删除单张）。点缩略图进入灯箱，可缩放平移、用 `←` `→` 翻看上一张/下一张，`Esc` 关闭。默认只收录「保存图像」的输出，不收临时预览。
+每次生成是一张卡片，头部一排显示分辨率、生成时长、采样器耗时、图像名和备注，点名字可直接改名。卡片下方是这次的缩略图：视频带 `▶ 视频` 角标；每张图**左上**是 `✎`（改名/备注）和红心（收藏），**右上**是 `✕`（删除单张）。点缩略图进入灯箱，可缩放平移、用 `←` `→` 翻看上一张/下一张，`Esc` 关闭。默认只收录「保存图像」的输出，不收临时预览。
 
 ![完整历史记录：卡片头部一排信息，缩略图左上改名收藏、右上删除](docs/gallery-history-info.png)
 
@@ -386,7 +386,7 @@ IMAGE / MASK 的透传节点，兼作空值保护：
 
 # English
 
-Time image is a small pack of **nineteen ComfyUI nodes** (current version **2.9.2**). All nodes share a default green palette, which can still be changed per node on the canvas. The nodes are introduced below in order:
+Time image is a small pack of **nineteen ComfyUI nodes** (current version **2.9.3**). All nodes share a default green palette, which can still be changed per node on the canvas. The nodes are introduced below in order:
 
 | Order | Node | What it is for |
 | --- | --- | --- |
