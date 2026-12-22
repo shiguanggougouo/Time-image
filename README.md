@@ -6,8 +6,8 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 
 | 顺序 | 节点 | 适合做什么 |
 | --- | --- | --- |
-| 1 | **Time・提示词 + 图像 + 分辨率** | 写提示词、放参考图、设置生成尺寸。 |
-| 2 | **历史记录PRO（浮动图像库按钮 T）**（全局功能，不是节点；默认开启，画布出现可拖动的 T 按钮） | 三大核心：历史记录PRO 自动留存提示词、种子与参数并支持素材复用与工作流恢复；分类图书馆整理、收藏与归档素材；全能对比支持 A/B、视频同步与完整参数对比。 |
+| 1 | **历史记录PRO**（全局功能，不是节点；默认开启，画布出现可拖动的 T 按钮） | 三大核心：历史记录PRO 自动留存提示词、种子与参数并支持素材复用与工作流恢复；分类图书馆整理、收藏与归档素材；全能对比支持 A/B、视频同步与完整参数对比。 |
+| 2 | **Time・提示词 + 图像 + 分辨率** | 写提示词、放参考图、设置生成尺寸。 |
 | 3 | **Time・Res Fixer (Img/Mask)** | 将已有图像和可选遮罩对齐到指定倍数的尺寸。 |
 | 4 | **Time・全景图查看器** | 交互查看全景图，并将当前视角或选中的多视角透视图输出。 |
 | 5 | **Time・文字标签** | 在画布直接显示说明文字；双击编辑，右键设置字号和颜色。 |
@@ -36,51 +36,7 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 
 手动安装：把 `Time-image` 文件夹放入 `ComfyUI/custom_nodes/`，然后启动 ComfyUI。
 
-## 1. Time・提示词 + 图像 + 分辨率
-
-![提示词、图片和分辨率节点](docs/prompt-image-resolution.png)
-
-这个节点把提示词、参考图和目标宽高放在一起。默认只显示提示词；勾选 **图片（Images）** 或 **分辨率（Resolution）** 后，才会展开相应设置。
-
-保存工作流时，图片、分辨率、限制图像最大边、使用图像 1 分辨率，以及每张图的启用状态都会一起保存；切换到其他工作流再切回来时，会按工作流保存的状态恢复。
-
-### 使用步骤
-
-1. **写提示词**：在提示词框输入内容。先导入图片，再输入 `@` 可从已导入图片中选择；选中后会插入带缩略图的 `<Picture N>` 标记。直接输入 `@图1`、`@图像1` 也会自动转成同样的标记。
-2. **添加参考图（可选）**：打开 **图片**，点击 `+` 或把图片拖到节点里，最多 10 张。每张图片旁可单独启用或停用；点击 **替换图1**、**替换图2** 等按钮可更换对应图片，点击缩略图右上角 `×` 删除，点击缩略图可放大预览。英文界面会显示 **Replace Image 1** 等文字。
-3. **设置尺寸（可选）**：打开 **分辨率**，选择「宽高比」「自定宽高」或「百万像素」模式。宽高比模式包含 `2:1` 和 `1:2`，并可设定边长像素；自定宽高模式可直接输入宽度和高度。尺寸对齐可选「关闭」、8、16、32 或 64。
-4. **连接输入/输出**：打开 **图片** 后，节点左侧会出现 `image_1`、`image_2` … 输入口，数量与图片框总数一致（包含最后一个 `+` 空白框）。把外部图像接到某个输入口，它会控制同编号输出 `image_N`，并覆盖该编号的节点内图片；被控制的图片框边框会变黄，原来的「替换图N」按钮会变成黄色的「已输入」。将 `宽度`、`高度` 接到需要宽高的节点；将 `提示词` 接到文本编码节点（例如 CLIP Text Encode）的文本输入；将 `图像 1`、`图像 2` 等接到模型的图像输入。
-
-### 图片设置
-
-- 图片通过 ComfyUI 上传到 `ComfyUI/input/time_image/`，不需要手动复制文件，也不经过外部服务。
-- 勾选每张图旁的复选框可决定是否输出该图；关闭某张图不会改变其它图片的编号。
-- 勾选 **限制图像最大边** 后，可选择最大边像素，节点只会缩小超过该尺寸的图片，不会放大小图。
-- **所有图像对齐倍数** 可将启用的输入图统一对齐到「关闭」、8、16、32 或 64 的倍数。
-- 图像输入端口随图片框总数增减（包含 `+` 空白框）；若只有 1 个框，就只有 1 个输入口。
-- 外部图像接到 `image_N` 后，该端口会覆盖同编号的节点内图片，输出 `image_N` 即为外部图像；对应图片框边框会变黄，「替换图N」按钮会变成黄色的「已输入」。
-- 输出端口随导入图片或外部输入增减（最多 `image_10`）；停用的图片仍占一个编号，对应输出为空。
-
-### 分辨率设置
-
-- **边长像素**：输入边长像素，并选择它表示最小边还是最大边；另一边按宽高比计算。支持预设，也支持手动输入 64–16384。
-- **百万像素**：直接输入百万像素目标，节点按宽高比计算最终宽高。
-- **自定义宽高**：分别输入宽度和高度像素；所选对齐倍数仍会应用到最终尺寸。
-- **对齐倍数**：选择「关闭」、8、16、32 或 64。选择「关闭」时取整到像素；选择数值时会将宽高对齐到该倍数。
-- **使用图像 1 分辨率**：仅在 **图片** 和 **分辨率** 都启用时显示；使用第一张图的宽高（包括外部输入覆盖的图像 1），替代自定义分辨率。启用时需要先导入或接入图像 1。
-- 底部绿色结果行实时显示最终 MP 和宽高，例如 `1.05 MP · 1024 × 1024`。关闭 **分辨率** 时，宽高输出为 `1024 × 1024`。
-
-> `<Picture N>` 是提示词里的引用标记，不会自动把图片接进模型。使用图像编辑或多图模型时，也要把对应的 `image_N` 输出连到模型。
-
-### 输出
-
-| 输出 | 类型 | 内容 |
-| --- | --- | --- |
-| `宽度`（`width`）、`高度`（`height`） | `INT` | 最终宽高。 |
-| `提示词`（`prompt`） | `STRING` | 引用图片的位置会输出为 `<Picture N>`。 |
-| `图像 1` … `图像 10`（`image_1` … `image_10`） | `IMAGE` | 按导入图片动态显示；编号与缩略图顺序一致。 |
-
-## 2. 历史记录PRO（浮动图像库按钮 T）
+## 1. 历史记录PRO
 
 **历史记录PRO 是全局功能，不是画布节点**，由 Time ai × Peace286 联合研发。设置中的「启用历史记录PRO」**默认开启**，画布上会出现可拖动的 **T** 按钮（位置自动记忆）；单击打开浮动图像库，顶部中央的 `📜 历史`、`▦ 图书馆`、`⇄ 打开对比` 三键胶囊集中切换三大核心视图。
 
@@ -140,6 +96,50 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 ![A/B 对比：中缝模式，拖动分缝揭示 A/B 两张图](docs/image-gallery-ab-compare.jpg)
 
 ![A/B 对比：横向模式左右并排播放两个视频](docs/gallery-ab-horizontal-video.jpg)
+
+## 2. Time・提示词 + 图像 + 分辨率
+
+![提示词、图片和分辨率节点](docs/prompt-image-resolution.png)
+
+这个节点把提示词、参考图和目标宽高放在一起。默认只显示提示词；勾选 **图片（Images）** 或 **分辨率（Resolution）** 后，才会展开相应设置。
+
+保存工作流时，图片、分辨率、限制图像最大边、使用图像 1 分辨率，以及每张图的启用状态都会一起保存；切换到其他工作流再切回来时，会按工作流保存的状态恢复。
+
+### 使用步骤
+
+1. **写提示词**：在提示词框输入内容。先导入图片，再输入 `@` 可从已导入图片中选择；选中后会插入带缩略图的 `<Picture N>` 标记。直接输入 `@图1`、`@图像1` 也会自动转成同样的标记。
+2. **添加参考图（可选）**：打开 **图片**，点击 `+` 或把图片拖到节点里，最多 10 张。每张图片旁可单独启用或停用；点击 **替换图1**、**替换图2** 等按钮可更换对应图片，点击缩略图右上角 `×` 删除，点击缩略图可放大预览。英文界面会显示 **Replace Image 1** 等文字。
+3. **设置尺寸（可选）**：打开 **分辨率**，选择「宽高比」「自定宽高」或「百万像素」模式。宽高比模式包含 `2:1` 和 `1:2`，并可设定边长像素；自定宽高模式可直接输入宽度和高度。尺寸对齐可选「关闭」、8、16、32 或 64。
+4. **连接输入/输出**：打开 **图片** 后，节点左侧会出现 `image_1`、`image_2` … 输入口，数量与图片框总数一致（包含最后一个 `+` 空白框）。把外部图像接到某个输入口，它会控制同编号输出 `image_N`，并覆盖该编号的节点内图片；被控制的图片框边框会变黄，原来的「替换图N」按钮会变成黄色的「已输入」。将 `宽度`、`高度` 接到需要宽高的节点；将 `提示词` 接到文本编码节点（例如 CLIP Text Encode）的文本输入；将 `图像 1`、`图像 2` 等接到模型的图像输入。
+
+### 图片设置
+
+- 图片通过 ComfyUI 上传到 `ComfyUI/input/time_image/`，不需要手动复制文件，也不经过外部服务。
+- 勾选每张图旁的复选框可决定是否输出该图；关闭某张图不会改变其它图片的编号。
+- 勾选 **限制图像最大边** 后，可选择最大边像素，节点只会缩小超过该尺寸的图片，不会放大小图。
+- **所有图像对齐倍数** 可将启用的输入图统一对齐到「关闭」、8、16、32 或 64 的倍数。
+- 图像输入端口随图片框总数增减（包含 `+` 空白框）；若只有 1 个框，就只有 1 个输入口。
+- 外部图像接到 `image_N` 后，该端口会覆盖同编号的节点内图片，输出 `image_N` 即为外部图像；对应图片框边框会变黄，「替换图N」按钮会变成黄色的「已输入」。
+- 输出端口随导入图片或外部输入增减（最多 `image_10`）；停用的图片仍占一个编号，对应输出为空。
+
+### 分辨率设置
+
+- **边长像素**：输入边长像素，并选择它表示最小边还是最大边；另一边按宽高比计算。支持预设，也支持手动输入 64–16384。
+- **百万像素**：直接输入百万像素目标，节点按宽高比计算最终宽高。
+- **自定义宽高**：分别输入宽度和高度像素；所选对齐倍数仍会应用到最终尺寸。
+- **对齐倍数**：选择「关闭」、8、16、32 或 64。选择「关闭」时取整到像素；选择数值时会将宽高对齐到该倍数。
+- **使用图像 1 分辨率**：仅在 **图片** 和 **分辨率** 都启用时显示；使用第一张图的宽高（包括外部输入覆盖的图像 1），替代自定义分辨率。启用时需要先导入或接入图像 1。
+- 底部绿色结果行实时显示最终 MP 和宽高，例如 `1.05 MP · 1024 × 1024`。关闭 **分辨率** 时，宽高输出为 `1024 × 1024`。
+
+> `<Picture N>` 是提示词里的引用标记，不会自动把图片接进模型。使用图像编辑或多图模型时，也要把对应的 `image_N` 输出连到模型。
+
+### 输出
+
+| 输出 | 类型 | 内容 |
+| --- | --- | --- |
+| `宽度`（`width`）、`高度`（`height`） | `INT` | 最终宽高。 |
+| `提示词`（`prompt`） | `STRING` | 引用图片的位置会输出为 `<Picture N>`。 |
+| `图像 1` … `图像 10`（`image_1` … `image_10`） | `IMAGE` | 按导入图片动态显示；编号与缩略图顺序一致。 |
 
 ## 3. Time・Res Fixer (Img/Mask)
 
@@ -410,8 +410,8 @@ Time image is a small pack of **nineteen ComfyUI nodes** (current version **2.9.
 
 | Order | Node | What it is for |
 | --- | --- | --- |
-| 1 | **Time・Prompt + Images + Resolution** | Write a prompt, add reference images, and set the output size. |
-| 2 | **History PRO (Floating image gallery button T)** (global feature, not a node; enabled by default, draggable T button on the canvas) | Three cores: History PRO keeps prompts, seeds and parameters with asset reuse and workflow restoration; Classified Library organises, favourites and archives assets; All-round Comparison supports A/B, synchronised video and full parameter comparison. |
+| 1 | **History PRO** (global feature, not a node; enabled by default, draggable T button on the canvas) | Three cores: History PRO keeps prompts, seeds and parameters with asset reuse and workflow restoration; Classified Library organises, favourites and archives assets; All-round Comparison supports A/B, synchronised video and full parameter comparison. |
+| 2 | **Time・Prompt + Images + Resolution** | Write a prompt, add reference images, and set the output size. |
 | 3 | **Time・Res Fixer (Img/Mask)** | Align an existing image and an optional mask to dimensions divisible by a chosen multiple. |
 | 4 | **Time・Panorama Viewer** | Inspect a panorama and output the current camera view or a selected multi-view perspective. |
 | 5 | **Time・Text Label** | Show text on the canvas; double-click to edit and right-click to set its size and color. |
@@ -440,51 +440,7 @@ These nodes do not download models or model weights. The image compositing node 
 
 Manual install: put the `Time-image` folder in `ComfyUI/custom_nodes/`, then start ComfyUI.
 
-## 1. Time・Prompt + Images + Resolution
-
-![The prompt, images and resolution node](docs/prompt-image-resolution.png)
-
-This node keeps the prompt, reference images and target width/height together. By default only the prompt is visible; tick **Images** or **Resolution** to reveal the corresponding settings.
-
-When you save a workflow, the Images and Resolution switches, the maximum-edge limit, Use Image 1 resolution, and each image's enabled state are saved with it and restored when you return to that workflow.
-
-### Your first workflow in four steps
-
-1. **Write the prompt:** type in the prompt box. Import images first, then type `@` to pick one; a `<Picture N>` marker with a thumbnail is inserted. Typing `@图1` or `@图像1` is converted to the same marker automatically.
-2. **Add reference images (optional):** enable **Images**, press `+` or drag files onto the node — up to 10. Each image can be enabled or disabled on its own. Use the **Replace Image 1**, **Replace Image 2**, … buttons to swap an image, the `×` on a thumbnail to delete it, and click a thumbnail to enlarge it. The Chinese UI shows **替换图1** and so on.
-3. **Set the size (optional):** enable **Resolution**, then select **Aspect Ratio**, **Custom Size** or **Megapixels**. Aspect Ratio includes `2:1` and `1:2`, with an edge-pixel setting; Custom Size lets you enter width and height directly. Alignment can be `OFF`, 8, 16, 32 or 64.
-4. **Wire inputs and outputs:** with **Images** enabled, the left side of the node shows `image_1`, `image_2`, … inputs. The number of inputs matches the number of visible image boxes, including the final `+` empty box. Connecting an external image to a socket makes it control the matching `image_N` output and overrides the internal image at that index; the controlled box gets a yellow border and its “Replace Image N” button becomes a yellow “Connected” label. Connect `width` / `height` to any size input, `prompt` to a text encoder (for example CLIP Text Encode), and `image_1`, `image_2`, … to the image inputs of your model.
-
-### Image options
-
-- Files are uploaded through ComfyUI into `ComfyUI/input/time_image/` — no manual copying, no external services.
-- The checkbox next to each image decides whether it is output; disabling one does not renumber the others.
-- With **Limit image max edge** enabled, pick a maximum edge in pixels. Only oversized images are shrunk; small ones are never enlarged.
-- **Align all images to multiple of** snaps every enabled input image to `OFF`, 8, 16, 32 or 64.
-- Image input sockets follow the number of image boxes, including the `+` empty box; one box means one input socket.
-- A connected external image on `image_N` overrides the internal image at that index, so output `image_N` is the external image. The box gets a yellow border and its “Replace Image N” button becomes a yellow “Connected” label.
-- Output sockets appear as images or external inputs are added (up to `image_10`). A disabled image still keeps its slot, and that output is empty.
-
-### Resolution options
-
-- **Side pixels:** enter the edge length and choose whether it is the shortest or longest edge; the other edge follows the aspect ratio. Presets are available, or type any value from 64 to 16384.
-- **Megapixels:** enter a megapixel target; the node derives width and height from the aspect ratio.
-- **Custom size:** enter width and height in pixels; the selected alignment still applies to the final dimensions.
-- **Align to multiple:** `OFF`, 8, 16, 32 or 64. `OFF` rounds to whole pixels; a number rounds both dimensions to that multiple.
-- **Use Image 1 resolution:** shown only when both **Images** and **Resolution** are enabled. It uses the first image's size (including an external image connected to image 1) instead of a custom resolution; image 1 must be imported or connected first.
-- The green result line shows the final MP and size live, e.g. `1.05 MP · 1024 × 1024`. With **Resolution** off, the output is `1024 × 1024`.
-
-> `<Picture N>` is a text marker in the prompt; it does not attach the image to the model automatically. For image editing or multi-image models, also connect the matching `image_N` output.
-
-### Outputs
-
-| Output | Type | Notes |
-| --- | --- | --- |
-| `width`, `height` (`宽度`, `高度` in the Chinese UI) | `INT` | Final width and height. |
-| `prompt` (`提示词`) | `STRING` | Image references are emitted as `<Picture N>`. |
-| `image_1` … `image_10` (`图像 1` … `图像 10`) | `IMAGE` | Shown dynamically to match imported images; numbering follows the thumbnail order. |
-
-## 2. History PRO (Floating image gallery button T)
+## 1. History PRO
 
 **History PRO is a global feature, not a canvas node**, jointly developed by Time ai × Peace286. **Enable History PRO** is **on by default** in Settings, showing a draggable **T** button on the canvas (position remembered). Single-click to open the gallery, where the centred three-key pill (`📜 History`, `▦ Library`, `⇄ Open compare`) switches between the three core views.
 
@@ -544,6 +500,50 @@ When you save a workflow, the Images and Resolution switches, the maximum-edge l
 ![A/B compare: split-wipe mode, drag the divider to reveal A and B](docs/image-gallery-ab-compare.jpg)
 
 ![A/B compare: horizontal mode with two videos playing side by side](docs/gallery-ab-horizontal-video.jpg)
+
+## 2. Time・Prompt + Images + Resolution
+
+![The prompt, images and resolution node](docs/prompt-image-resolution.png)
+
+This node keeps the prompt, reference images and target width/height together. By default only the prompt is visible; tick **Images** or **Resolution** to reveal the corresponding settings.
+
+When you save a workflow, the Images and Resolution switches, the maximum-edge limit, Use Image 1 resolution, and each image's enabled state are saved with it and restored when you return to that workflow.
+
+### Your first workflow in four steps
+
+1. **Write the prompt:** type in the prompt box. Import images first, then type `@` to pick one; a `<Picture N>` marker with a thumbnail is inserted. Typing `@图1` or `@图像1` is converted to the same marker automatically.
+2. **Add reference images (optional):** enable **Images**, press `+` or drag files onto the node — up to 10. Each image can be enabled or disabled on its own. Use the **Replace Image 1**, **Replace Image 2**, … buttons to swap an image, the `×` on a thumbnail to delete it, and click a thumbnail to enlarge it. The Chinese UI shows **替换图1** and so on.
+3. **Set the size (optional):** enable **Resolution**, then select **Aspect Ratio**, **Custom Size** or **Megapixels**. Aspect Ratio includes `2:1` and `1:2`, with an edge-pixel setting; Custom Size lets you enter width and height directly. Alignment can be `OFF`, 8, 16, 32 or 64.
+4. **Wire inputs and outputs:** with **Images** enabled, the left side of the node shows `image_1`, `image_2`, … inputs. The number of inputs matches the number of visible image boxes, including the final `+` empty box. Connecting an external image to a socket makes it control the matching `image_N` output and overrides the internal image at that index; the controlled box gets a yellow border and its “Replace Image N” button becomes a yellow “Connected” label. Connect `width` / `height` to any size input, `prompt` to a text encoder (for example CLIP Text Encode), and `image_1`, `image_2`, … to the image inputs of your model.
+
+### Image options
+
+- Files are uploaded through ComfyUI into `ComfyUI/input/time_image/` — no manual copying, no external services.
+- The checkbox next to each image decides whether it is output; disabling one does not renumber the others.
+- With **Limit image max edge** enabled, pick a maximum edge in pixels. Only oversized images are shrunk; small ones are never enlarged.
+- **Align all images to multiple of** snaps every enabled input image to `OFF`, 8, 16, 32 or 64.
+- Image input sockets follow the number of image boxes, including the `+` empty box; one box means one input socket.
+- A connected external image on `image_N` overrides the internal image at that index, so output `image_N` is the external image. The box gets a yellow border and its “Replace Image N” button becomes a yellow “Connected” label.
+- Output sockets appear as images or external inputs are added (up to `image_10`). A disabled image still keeps its slot, and that output is empty.
+
+### Resolution options
+
+- **Side pixels:** enter the edge length and choose whether it is the shortest or longest edge; the other edge follows the aspect ratio. Presets are available, or type any value from 64 to 16384.
+- **Megapixels:** enter a megapixel target; the node derives width and height from the aspect ratio.
+- **Custom size:** enter width and height in pixels; the selected alignment still applies to the final dimensions.
+- **Align to multiple:** `OFF`, 8, 16, 32 or 64. `OFF` rounds to whole pixels; a number rounds both dimensions to that multiple.
+- **Use Image 1 resolution:** shown only when both **Images** and **Resolution** are enabled. It uses the first image's size (including an external image connected to image 1) instead of a custom resolution; image 1 must be imported or connected first.
+- The green result line shows the final MP and size live, e.g. `1.05 MP · 1024 × 1024`. With **Resolution** off, the output is `1024 × 1024`.
+
+> `<Picture N>` is a text marker in the prompt; it does not attach the image to the model automatically. For image editing or multi-image models, also connect the matching `image_N` output.
+
+### Outputs
+
+| Output | Type | Notes |
+| --- | --- | --- |
+| `width`, `height` (`宽度`, `高度` in the Chinese UI) | `INT` | Final width and height. |
+| `prompt` (`提示词`) | `STRING` | Image references are emitted as `<Picture N>`. |
+| `image_1` … `image_10` (`图像 1` … `图像 10`) | `IMAGE` | Shown dynamically to match imported images; numbering follows the thumbnail order. |
 
 ## 3. Time・Res Fixer (Img/Mask)
 
