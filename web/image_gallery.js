@@ -87,7 +87,7 @@ const T = {
     newSubFolder: "新子文件夹",
     newSubFolderPrompt: "在当前文件夹下新建子文件夹，输入名称：",
     uploadFolder: "上传素材",
-    uploadFolderTip: "选择一个本地文件夹整体上传，保留其中的子目录结构",
+    uploadFolderTip: "上传本地图片/视频到当前文件夹，或整体上传文件夹并保留目录结构",
     uploadedNoRecord: "此为上传素材，无记录",
     uploadsOnly: "仅显示上传素材",
     noParentFolder: "请先选中一个具体文件夹，再新建子文件夹",
@@ -95,13 +95,13 @@ const T = {
     delSelectedFolder: "删选中文件夹",
     delFolderPickHint: "请先选中要删除的自定义文件夹",
     newFolderPrompt: "输入新文件夹名称：",
-    delFolderConfirm: "删除文件夹「{name}」？其中的记录会移到「默认」，图像不会删除。",
+    delFolderConfirm: "删除文件夹「{name}」？是否同时删除文件夹内的素材？",
     all: "全部",
     favorites: "收藏",
     favHint: "点图像左上角的红心即可收藏，右上角 ✕ 删除单张；收藏的图像单独显示在这里",
     favorite: "收藏",
     unfavorite: "取消收藏",
-    defaultFolder: "默认",
+    defaultFolder: "未分类",
     moveTo: "移动到",
     deleteRun: "删除本次记录",
     delRunConfirm: "删除这次生成记录？缩略图会一并删除。",
@@ -144,7 +144,7 @@ const T = {
     slotEmpty: "空槽位：把本地图像/视频拖进来，或点上方按钮选择",
     clearFolderConfirm: "确定清空「{name}」里的全部记录吗？收藏和其他文件夹不受影响，此操作不可撤销。",
     clearFavConfirm: "确定清空全部收藏吗？只会取消收藏标记，不会删除图像记录和文件夹。",
-    clearAllHint: "当前为「全部」：清空只作用于「默认」文件夹，其他文件夹和收藏会保留。",
+    clearAllHint: "当前为「全部」：清空只作用于「未分类」文件夹，其他文件夹和收藏会保留。",
     editInfo: "备注 / 改名",
     customName: "显示名称",
     note: "备注",
@@ -184,7 +184,7 @@ const T = {
     detail: "详情",
     upload: "上传素材",
     uploadTip: "把本机的图像/视频上传到当前文件夹，也可直接拖入面板",
-    uploadDrop: "松开鼠标：上传素材到当前文件夹",
+    uploadDrop: "松开鼠标：上传素材或文件夹（保留目录结构）",
     uploading: "上传中…",
     uploadDone: "已上传 {n} 个",
     uploadFail: "上传失败：{msg}",
@@ -325,7 +325,7 @@ const T = {
     newSubFolder: "New subfolder",
     newSubFolderPrompt: "Create a subfolder inside the current folder. Name:",
     uploadFolder: "Upload media",
-    uploadFolderTip: "Choose a local folder to upload in full, keeping its subfolder structure",
+    uploadFolderTip: "Upload local images/videos to the current folder, or upload a whole folder keeping its structure",
     uploadedNoRecord: "Uploaded media, no record",
     uploadsOnly: "Uploads only",
     noParentFolder: "Select a specific folder first, then create a subfolder",
@@ -333,13 +333,13 @@ const T = {
     delSelectedFolder: "Delete selected folder",
     delFolderPickHint: "Select a custom folder to delete first",
     newFolderPrompt: "New folder name:",
-    delFolderConfirm: "Delete folder \"{name}\"? Its runs move to \"Default\"; images are kept.",
+    delFolderConfirm: 'Delete folder "{name}"? Also delete the media inside it?',
     all: "All",
     favorites: "Favorites",
     favHint: "Click the red heart at an image's top-left to favourite it; ✕ at top-right deletes a single image; favourites appear here",
     favorite: "Favourite",
     unfavorite: "Remove favourite",
-    defaultFolder: "Default",
+    defaultFolder: "Uncategorized",
     moveTo: "Move to",
     deleteRun: "Delete this record",
     delRunConfirm: "Delete this generation record? Its thumbnails will also be removed.",
@@ -382,7 +382,7 @@ const T = {
     slotEmpty: "Empty slot: drop a local image/video here, or use the buttons above",
     clearFolderConfirm: "Clear all records in \"{name}\"? Favourites and other folders are kept. This cannot be undone.",
     clearFavConfirm: "Clear all favourites? Only the favourite flags are removed; image records and folders are kept.",
-    clearAllHint: "Viewing \"All\": clearing only affects the \"Default\" folder; other folders and favourites are kept.",
+    clearAllHint: "Viewing \"All\": clearing only affects the \"Uncategorized\" folder; other folders and favourites are kept.",
     editInfo: "Note / Rename",
     customName: "Display name",
     note: "Note",
@@ -422,7 +422,7 @@ const T = {
     detail: "Details",
     upload: "Upload",
     uploadTip: "Upload local images/videos into the current folder, or drag them in",
-    uploadDrop: "Drop to upload into the current folder",
+    uploadDrop: "Drop to upload media or a folder (keeping its structure)",
     uploading: "Uploading…",
     uploadDone: "Uploaded {n}",
     uploadFail: "Upload failed: {msg}",
@@ -571,13 +571,13 @@ const T = {
     delSelectedFolder: "刪選中資料夾",
     delFolderPickHint: "請先選中要刪除的自訂資料夾",
     newFolderPrompt: "輸入新資料夾名稱：",
-    delFolderConfirm: "刪除資料夾「{name}」？其中的記錄會移到「預設」，圖像不會刪除。",
+    delFolderConfirm: "刪除資料夾「{name}」？是否同時刪除資料夾內的素材？",
     all: "全部",
     favorites: "收藏",
     favHint: "點圖像左上角的紅心即可收藏，右上角 ✕ 刪除單張；收藏的圖像單獨顯示在這裡",
     favorite: "收藏",
     unfavorite: "取消收藏",
-    defaultFolder: "預設",
+    defaultFolder: "未分類",
     moveTo: "移動到",
     deleteRun: "刪除本次記錄",
     delRunConfirm: "刪除這次生成記錄？縮略圖會一併刪除。",
@@ -620,7 +620,7 @@ const T = {
     slotEmpty: "空槽位：把本機圖像/影片拖進來，或點上方按鈕選擇",
     clearFolderConfirm: "確定清空「{name}」裡的全部記錄嗎？收藏和其他資料夾不受影響，此操作不可撤銷。",
     clearFavConfirm: "確定清空全部收藏嗎？只會取消收藏標記，不會刪除圖像記錄和資料夾。",
-    clearAllHint: "當前為「全部」：清空只作用於「預設」資料夾，其他資料夾和收藏會保留。",
+    clearAllHint: "當前為「全部」：清空只作用於「未分類」資料夾，其他資料夾和收藏會保留。",
     editInfo: "備註 / 改名",
     customName: "顯示名稱",
     note: "備註",
@@ -808,13 +808,13 @@ const T = {
     delSelectedFolder: "選択したフォルダを削除",
     delFolderPickHint: "先に削除するフォルダを選択してください",
     newFolderPrompt: "新しいフォルダ名を入力：",
-    delFolderConfirm: "フォルダ「{name}」を削除しますか？記録は「デフォルト」に移動され、画像は削除されません。",
+    delFolderConfirm: "フォルダ「{name}」を削除しますか？フォルダ内の素材も削除しますか？",
     all: "すべて",
     favorites: "お気に入り",
     favHint: "画像左上のハートでお気に入り、右上の ✕ で個別削除。お気に入りはここに表示されます",
     favorite: "お気に入りに追加",
     unfavorite: "お気に入りを解除",
-    defaultFolder: "デフォルト",
+    defaultFolder: "未分類",
     moveTo: "移動先",
     deleteRun: "この生成記録を削除",
     delRunConfirm: "この生成記録を削除しますか？サムネイルも削除されます。",
@@ -857,7 +857,7 @@ const T = {
     slotEmpty: "空きスロット：ローカルの画像/動画をドラッグ、または上のボタンで選択",
     clearFolderConfirm: "フォルダ「{name}」の全記録を消去しますか？お気に入りと他のフォルダは影響されません。取り消せません。",
     clearFavConfirm: "すべてのお気に入りを解除しますか？マークのみ解除され、画像記録やフォルダは削除されません。",
-    clearAllHint: "「すべて」表示中：消去は「デフォルト」フォルダのみに適用され、他のフォルダとお気に入りは保持されます。",
+    clearAllHint: "「すべて」表示中：消去は「未分類」フォルダのみに適用され、他のフォルダとお気に入りは保持されます。",
     editInfo: "メモ / 名前変更",
     customName: "表示名",
     note: "メモ",
@@ -1045,13 +1045,13 @@ const T = {
     delSelectedFolder: "선택한 폴더 삭제",
     delFolderPickHint: "삭제할 사용자 폴더를 먼저 선택하세요",
     newFolderPrompt: "새 폴더 이름을 입력하세요:",
-    delFolderConfirm: "폴더 '{name}'을(를) 삭제하시겠습니까? 기록은 '기본'으로 이동되며 이미지는 삭제되지 않습니다.",
+    delFolderConfirm: "폴더 '{name}'을(를) 삭제하시겠습니까? 폴더 안의 미디어도 삭제하시겠습니까?",
     all: "전체",
     favorites: "즐겨찾기",
     favHint: "이미지 왼쪽 상단 하트로 즐겨찾기, 오른쪽 상단 ✕로 개별 삭제. 즐겨찾기는 여기에 표시됩니다",
     favorite: "즐겨찾기 추가",
     unfavorite: "즐겨찾기 해제",
-    defaultFolder: "기본",
+    defaultFolder: "미분류",
     moveTo: "이동할 위치",
     deleteRun: "이 생성 기록 삭제",
     delRunConfirm: "이 생성 기록을 삭제하시겠습니까? 썸네일도 함께 삭제됩니다.",
@@ -1094,7 +1094,7 @@ const T = {
     slotEmpty: "빈 슬롯: 로컬 이미지/비디오를 끌어다 놓거나 위 버튼으로 선택",
     clearFolderConfirm: "'{name}'의 모든 기록을 지우시겠습니까? 즐겨찾기와 다른 폴더는 영향받지 않으며 취소할 수 없습니다.",
     clearFavConfirm: "모든 즐겨찾기를 지우시겠습니까? 표시만 해제되며 이미지 기록과 폴더는 삭제되지 않습니다.",
-    clearAllHint: "'전체' 상태: 지우기는 '기본' 폴더에만 적용되며 다른 폴더와 즐겨찾기는 유지됩니다.",
+    clearAllHint: "'전체' 상태: 지우기는 '미분류' 폴더에만 적용되며 다른 폴더와 즐겨찾기는 유지됩니다.",
     editInfo: "메모 / 이름 변경",
     customName: "표시 이름",
     note: "메모",
@@ -1282,13 +1282,13 @@ const T = {
     delSelectedFolder: "Eliminar carpeta seleccionada",
     delFolderPickHint: "Selecciona primero una carpeta personalizada para eliminar",
     newFolderPrompt: "Nombre de la nueva carpeta:",
-    delFolderConfirm: "¿Eliminar la carpeta '{name}'? Los registros se moverán a 'Predeterminada'; las imágenes no se borrarán.",
+    delFolderConfirm: "¿Eliminar la carpeta '{name}'? ¿Eliminar también el material que contiene?",
     all: "Todo",
     favorites: "Favoritos",
     favHint: "Haga clic en el corazón arriba a la izquierda para favorito; ✕ arriba a la derecha para borrar. Los favoritos se muestran aquí",
     favorite: "Favorito",
     unfavorite: "Quitar favorito",
-    defaultFolder: "Predeterminada",
+    defaultFolder: "Sin clasificar",
     moveTo: "Mover a",
     deleteRun: "Eliminar este registro",
     delRunConfirm: "¿Eliminar este registro de generación? La miniatura también se borrará.",
@@ -1331,7 +1331,7 @@ const T = {
     slotEmpty: "Espacio vacío: arrastre una imagen/vídeo local o use el botón superior",
     clearFolderConfirm: "¿Eliminar todos los registros de '{name}'? Los favoritos y otras carpetas no se afectan. No se puede deshacer.",
     clearFavConfirm: "¿Quitar todos los favoritos? Solo se quitan las marcas; no se borran imágenes ni carpetas.",
-    clearAllHint: "En 'Todo': limpiar solo afecta a 'Predeterminada'; otras carpetas y favoritos se conservan.",
+    clearAllHint: "En 'Todo': limpiar solo afecta a 'Sin clasificar'; otras carpetas y favoritos se conservan.",
     editInfo: "Nota / Renombrar",
     customName: "Nombre mostrado",
     note: "Nota",
@@ -2732,50 +2732,152 @@ async function proUploadFiles(fileList) {
     const data = await resp.json();
     if (!data?.ok) throw new Error(data?.error || "upload failed");
     flashToast(t.uploadDone.replace("{n}", String(data.count || fileList.length)));
-    if (Array.isArray(data.runs) && data.runs.length) { for (const nr of data.runs) runs.unshift(nr); renderSide(); renderGallery(); }
-    else if (data.run) { runs.unshift(data.run); renderSide(); renderGallery(); }
+    await refresh();
   } catch (e) {
     flashToast(t.uploadFail.replace("{msg}", e?.message || e));
   }
 }
 
-// 整体上传一个本地文件夹，保留子目录结构：
-// webkitRelativePath 形如 "根/子目录A/子目录B/图.png"，去掉首段（选择的根），
-// 其余目录段映射为图像库层级文件夹（基文件夹/子目录A/子目录B）。
+// 把文件夹路径的每一段清理成后端 _valid_folder 允许的名字（单段 <=40 字符、最多 8 层）
+function safeFolderSeg(seg) {
+  return String(seg || "")
+    .replace(/[\\/:*?"<>|\x00]/g, "_")
+    .replace(/^\.+|\.+$/g, "")
+    .trim()
+    .slice(0, 40);
+}
+function safeFolderPath(segs) {
+  const out = [];
+  for (const s of segs) {
+    const v = safeFolderSeg(s);
+    if (!v || v === "thumbs") continue;
+    out.push(v);
+    if (out.length >= 8) break;
+  }
+  return out.join("/");
+}
+
+// 整体上传一个本地文件夹，按所选文件夹原结构导入：
+// webkitRelativePath 形如 "根/子目录A/子目录B/图.png"，保留首段（所选文件夹名）
+// 与其内部子目录，在当前文件夹下建立同名层级（全部/收藏视图下直接建在顶层）。
 async function proUploadFolder(fileList) {
-  if (!fileList || !fileList.length) return;
+  return proUploadFolderEntries(Array.from(fileList || []).map((f) => ({
+    file: f,
+    rel: String(f.webkitRelativePath || f.name || ""),
+  })));
+}
+
+// entries: [{ file, rel }]，rel 形如 "根文件夹/子目录/文件名"
+async function proUploadFolderEntries(entries) {
+  if (!entries || !entries.length) return;
   const t = T[lang()];
-  const base = (currentFolder === "全部" || currentFolder === FAV_KEY) ? "默认" : currentFolder;
+  const curBase = (currentFolder === "全部" || currentFolder === FAV_KEY) ? [] : currentFolder.split("/");
   const groups = new Map(); // relDir -> File[]
-  for (const f of fileList) {
-    const rel = String(f.webkitRelativePath || f.name || "");
+  let rootName = "";
+  for (const { file: f, rel: rawRel } of entries) {
+    const rel = String(rawRel || f.name || "");
     const parts = rel.split("/");
-    // 去掉第一段（所选文件夹名）；剩余部分若还有目录段，则作为子路径
+    if (!rootName && parts.length > 1) rootName = safeFolderSeg(parts[0]);
     const dirs = parts.length > 2 ? parts.slice(1, -1) : [];
-    const relDir = dirs.join("/");
+    const relDir = safeFolderPath(dirs);
     if (!groups.has(relDir)) groups.set(relDir, []);
     groups.get(relDir).push(f);
   }
+  if (!rootName) rootName = "上传文件夹";
+  const topFolder = safeFolderPath([...curBase, rootName]);
+  if (!topFolder) { flashToast(t.uploadFail.replace("{msg}", "invalid folder name")); return; }
   let total = 0;
+  let landing = topFolder;
+  let landingCount = -1;
   try {
     for (const [relDir, files] of groups) {
-      const folder = relDir ? (base === "默认" ? relDir : (base + "/" + relDir)) : base;
+      const folder = relDir
+        ? safeFolderPath([...curBase, rootName, ...relDir.split("/")])
+        : topFolder;
       const form = new FormData();
       for (const f of files) form.append("file_up", f, f.name);
       const resp = await api.fetchApi(`/time-image/gallery/upload?folder=${encodeURIComponent(folder)}`, { method: "POST", body: form });
       const data = await resp.json();
-      if (data?.ok) total += data.count || files.length;
+      if (!data?.ok) throw new Error(data?.error || "upload failed");
+      total += data.count || files.length;
+      if (files.length > landingCount) { landing = folder; landingCount = files.length; }
     }
     if (total > 0) {
       flashToast(t.uploadDone.replace("{n}", String(total)));
-      currentFolder = base; persistFolder();
+      currentFolder = landing; persistFolder();
       await refresh();
     } else {
       flashToast(t.uploadFail.replace("{msg}", "no supported files"));
     }
   } catch (e) {
     flashToast(t.uploadFail.replace("{msg}", e?.message || e));
+    await refresh();
   }
+}
+
+// 删除文件夹的三选一确认：连素材一起删 / 仅删文件夹（素材移回未分类）/ 取消
+function proConfirmDeleteFolder(name, t) {
+  return new Promise((resolve) => {
+    const isZh = ["zh", "zh-TW"].includes(lang());
+    const L = isZh
+      ? {
+          title: "删除文件夹",
+          hint: "「连素材一起删」会删除文件夹及其中的图片/视频与记录，不可恢复；「仅删文件夹」保留素材并移回「未分类」。",
+          del: "🗑 连素材一起删", keep: "📁 仅删文件夹", cancel: "取消",
+        }
+      : {
+          title: "Delete folder",
+          hint: '"Delete with media" permanently removes the folder and all images/videos and records inside; "Folder only" keeps the media and moves it back to "Uncategorized".',
+          del: "🗑 Delete with media", keep: "📁 Folder only", cancel: "Cancel",
+        };
+    const backdrop = el("div", { style: "position:fixed;inset:0;z-index:2147483685;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:16px" });
+    const finish = (val) => { document.removeEventListener("keydown", onKey); backdrop.remove(); resolve(val); };
+    const onKey = (e) => { if (e.key === "Escape") finish(null); };
+    document.addEventListener("keydown", onKey);
+    backdrop.addEventListener("mousedown", (e) => { if (e.target === backdrop) finish(null); });
+    const dlg = el("div", { style: "width:min(440px,92vw);background:var(--tig-page,#161b22);border:1px solid var(--tig-line-str,#30363d);border-radius:10px;box-shadow:0 14px 36px rgba(0,0,0,.65);color:var(--tig-text,#c9d1d9);font-size:13px;overflow:hidden" });
+    const head = el("div", { style: "display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--tig-div,#21262d);background:var(--tig-panel,#0d1117)" }, [
+      el("strong", { text: L.title }),
+      el("button", { class: "tig-icon-btn", text: "✕", onClick: () => finish(null) }),
+    ]);
+    const body = el("div", { style: "padding:14px;display:flex;flex-direction:column;gap:8px" }, [
+      el("div", { style: "font-weight:600", text: t.delFolderConfirm.replace("{name}", dispFolder(name, t)) }),
+      el("div", { style: "color:var(--tig-muted,#8b949e);line-height:1.6", text: L.hint }),
+    ]);
+    const foot = el("div", { style: "display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--tig-div,#21262d)" }, [
+      el("button", { class: "tig-btn-sm", text: L.cancel, onClick: () => finish(null) }),
+      el("button", { class: "tig-btn-sm", text: L.keep, onClick: () => finish("keep") }),
+      el("button", { class: "tig-btn-sm", style: "border-color:var(--tig-err,#f85149);color:var(--tig-err,#f85149)", text: L.del, onClick: () => finish("delete") }),
+    ]);
+    dlg.append(head, body, foot);
+    backdrop.appendChild(dlg);
+    document.body.appendChild(backdrop);
+  });
+}
+
+// 递归读取拖入的文件夹（拖放目录不会触发 webkitdirectory 的浏览器上传确认弹窗）
+async function readDropEntry(entry, prefix, state = { count: 0 }) {
+  if (entry.isFile) {
+    if (++state.count > 2000) return [];
+    return new Promise((resolve) => {
+      entry.file((file) => resolve([{ file, rel: prefix + file.name }]), () => resolve([]));
+    });
+  }
+  if (entry.isDirectory) {
+    const reader = entry.createReader();
+    const out = [];
+    const batch = () => new Promise((resolve) => {
+      reader.readEntries(async (items) => {
+        if (!items || !items.length) return resolve();
+        for (const child of items) out.push(...await readDropEntry(child, prefix + entry.name + "/", state));
+        await batch();
+        resolve();
+      }, () => resolve());
+    });
+    await batch();
+    return out;
+  }
+  return [];
 }
 
 /* ------------------------------------------- send image to LoadImage node */
@@ -2901,7 +3003,7 @@ function saveCollapsedFolders() {
 }
 function dispFolder(name, t = T[lang()]) {
   const f = String(name || "默认");
-  const def = t.defaultFolder || "Default";
+  const def = t.defaultFolder || "Uncategorized";
   if (f === "默认") return def;
   if (f.startsWith("默认/")) return def + f.slice(3);
   return f;
@@ -5688,12 +5790,37 @@ function openModal() {
       } }),
     ]),
     el("div", { class: "tig-sidefoot tig-sidefoot-2" }, [
-      el("button", { class: "tig-btn-sm", text: "📁 " + t.uploadFolder, title: t.uploadFolderTip, onClick: () => {
-        const inp = el("input", { type: "file", multiple: true });
-        inp.setAttribute("webkitdirectory", "");
-        inp.style.display = "none";
-        inp.addEventListener("change", () => { proUploadFolder(inp.files); inp.remove(); });
-        document.body.appendChild(inp); inp.click();
+      el("button", { class: "tig-btn-sm", text: "📁 " + t.uploadFolder, title: t.uploadFolderTip, onClick: (e) => {
+        const isZh = ["zh", "zh-TW"].includes(lang());
+        const host = e.currentTarget.parentElement;
+        host.style.position = "relative";
+        const old = host.querySelector(".tig-upload-menu");
+        if (old) old.remove();
+        const menu = el("div", {
+          class: "tig-upload-menu",
+          style: "position:absolute;left:0;right:0;bottom:calc(100% + 4px);z-index:30;background:var(--tig-page,#161b22);border:1px solid var(--tig-line-str,#30363d);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.5);padding:4px;display:flex;flex-direction:column;gap:3px",
+        });
+        let outside = () => {};
+        const close = () => { document.removeEventListener("mousedown", outside); menu.remove(); };
+        outside = (ev) => { if (!menu.contains(ev.target) && ev.target !== e.currentTarget) close(); };
+        const pick = (dirMode) => {
+          close();
+          const inp = el("input", { type: "file", multiple: true });
+          if (dirMode) inp.setAttribute("webkitdirectory", "");
+          else inp.setAttribute("accept", "image/*,video/*");
+          inp.style.display = "none";
+          inp.addEventListener("change", () => {
+            (dirMode ? proUploadFolder : proUploadFiles)(inp.files);
+            inp.remove();
+          });
+          document.body.appendChild(inp); inp.click();
+        };
+        menu.append(
+          el("button", { class: "tig-btn-sm", style: "justify-content:flex-start;text-align:left", text: isZh ? "🖼 上传素材文件（可多选）" : "🖼 Upload media files", onClick: () => pick(false) }),
+          el("button", { class: "tig-btn-sm", style: "justify-content:flex-start;text-align:left", text: isZh ? "📁 上传整个文件夹（或直接拖入，免确认）" : "📁 Upload a folder (or drag it in to skip the browser prompt)", onClick: () => pick(true) })
+        );
+        host.appendChild(menu);
+        setTimeout(() => document.addEventListener("mousedown", outside), 0);
       } }),
       el("button", { class: "tig-btn-sm", text: "🗑 " + t.delSelectedFolder, title: t.delFolder, onClick: async () => {
         const folder = currentFolder;
@@ -5701,8 +5828,9 @@ function openModal() {
           flashToast(t.delFolderPickHint);
           return;
         }
-        if (!confirm(t.delFolderConfirm.replace("{name}", dispFolder(folder, t)))) return;
-        const data = await jsonPost("/time-image/gallery/folder/delete", { name: folder });
+        const choice = await proConfirmDeleteFolder(folder, t);
+        if (!choice) return;
+        const data = await jsonPost("/time-image/gallery/folder/delete", { name: folder, deleteAssets: choice === "delete" });
         if (data?.runs) {
           runs = data.runs; folders = data.folders || folders;
           currentFolder = "默认";
@@ -5919,11 +6047,23 @@ function openModal() {
     if (e.relatedTarget && panel.contains(e.relatedTarget)) return;
     dropMask.remove(); dropMask = null;
   });
-  panel.addEventListener("drop", (e) => {
+  panel.addEventListener("drop", async (e) => {
     if (!dropMask) return;
     e.preventDefault(); e.stopPropagation();
     dropMask.remove(); dropMask = null;
-    if (e.dataTransfer?.files?.length) proUploadFiles(e.dataTransfer.files);
+    const dt = e.dataTransfer;
+    if (!dt) return;
+    const rawFiles = Array.from(dt.files || []);
+    const entries = Array.from(dt.items || [])
+      .filter((it) => it.kind === "file" && typeof it.webkitGetAsEntry === "function")
+      .map((it) => it.webkitGetAsEntry())
+      .filter(Boolean);
+    if (entries.some((en) => en.isDirectory)) {
+      const all = [];
+      for (const en of entries) all.push(...await readDropEntry(en, ""));
+      if (all.length) { await proUploadFolderEntries(all); return; }
+    }
+    if (rawFiles.length) proUploadFiles(rawFiles);
   });
   document.body.appendChild(modal);
   modalBody.replaceChildren(el("div", { class: "tig-empty" }, [el("b", { text: t.loading })]));

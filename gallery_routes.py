@@ -1036,21 +1036,48 @@ async def gallery_delete_folder(request):
     name = _valid_folder(payload.get("name") if isinstance(payload, dict) else "")
     if not name:
         raise web.HTTPBadRequest(text="invalid folder name")
+    delete_assets = bool(payload.get("deleteAssets", False)) if isinstance(payload, dict) else False
+
+    def in_tree(folder):
+        f = str(folder or DEFAULT_FOLDER)
+        return f == name or f.startswith(name + "/")
 
     def commit():
         data = _read()
-        data["folders"] = [f for f in data["folders"] if f != name]
+        data["folders"] = [f for f in data["folders"] if not in_tree(f)]
         if not data["folders"]:
             data["folders"] = [DEFAULT_FOLDER]
-        # Keep the images: move the folder's runs to the default folder, but
-        # drop the archived copies that belonged to this category (favourite
-        # copies are independent and stay).
+        out_dir = Path(folder_paths.get_output_directory())
+        kept_runs = []
         for run in data["runs"]:
-            if run.get("folder") == name:
-                run["folder"] = DEFAULT_FOLDER
-                for index, image in enumerate(run.get("images", [])):
-                    _drop_archive_one(run.get("id", ""), index, name)
-                    _archives_drop_cat(image, name)
+            run_folder = str(run.get("folder", DEFAULT_FOLDER) or DEFAULT_FOLDER)
+            if not in_tree(run_folder):
+                kept_runs.append(run)
+                continue
+            if delete_assets:
+                # Delete the folder's media along with its records: thumbnails,
+                # kept archive copies and uploaded source files.
+                _drop_thumbs(run)
+                _drop_archive_run(run.get("id", ""))
+                for image in run.get("images", []):
+                    sub = str(image.get("subfolder", "") or "")
+                    fname = Path(str(image.get("filename", "") or "")).name
+                    if (sub == "TimeImageGalleryUploads" and fname
+                            and str(image.get("type", "output") or "output") == "output"):
+                        try:
+                            (out_dir / sub / fname).unlink(missing_ok=True)
+                        except OSError:
+                            pass
+                continue
+            # Keep the images: move the folder's runs to the default folder, but
+            # drop the archived copies that belonged to this category (favourite
+            # copies are independent and stay).
+            run["folder"] = DEFAULT_FOLDER
+            for index, image in enumerate(run.get("images", [])):
+                _drop_archive_one(run.get("id", ""), index, run_folder)
+                _archives_drop_cat(image, run_folder)
+            kept_runs.append(run)
+        data["runs"] = kept_runs
         _write(data)
         return data
 
@@ -1451,7 +1478,10 @@ async def gallery_upload(request):
         if not saved:
             return web.json_response({"ok": False, "error": "no supported files"})
 
-        folder = _valid_folder(request.query.get("folder", "") or "") or DEFAULT_FOLDER
+        raw_folder = request.query.get("folder", "") or ""
+        folder = _valid_folder(raw_folder)
+        if not folder:
+            return web.json_response({"ok": False, "error": "invalid folder name"}, status=400)
         out_dir = Path(folder_paths.get_output_directory())
         sub = "TimeImageGalleryUploads"
         dest_dir = out_dir / sub
@@ -1475,8 +1505,11 @@ async def gallery_upload(request):
 
         def commit():
             data = _read()
-            if folder not in data["folders"]:
-                data["folders"].append(folder)
+            parts = folder.split("/")
+            for i in range(1, len(parts) + 1):
+                p = "/".join(parts[:i])
+                if p not in data["folders"]:
+                    data["folders"].append(p)
             now_ms = int(time.time() * 1000)
             created_runs = []
             for index, (item, thumb_info) in enumerate(zip(written, thumbs)):
