@@ -104,7 +104,9 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 | 素材复用 | 「发送到画布」把图复制到 input 并新建加载节点，不改现有工作流。 |
 | 工作流恢复 | 读取图片内嵌工作流，完整恢复节点、连线与参数；无内嵌信息时新建工作流并放入加载节点。设置「生成恢复」还会自动回填真实种子并设为固定（fixed），保证复现结果。 |
 
-![完整历史记录：卡片信息与缩略图](docs/gallery-history-info.png)
+![完整历史记录：卡片内完整呈现提示词、节点数与快捷操作](docs/history-pro-card-prompt.png)
+
+![详情弹窗：输出图像、基本信息、随机种子与运行后输出文本分区](docs/history-pro-detail-dialog.jpg)
 
 <a name="zh-core-2"></a>
 
@@ -114,7 +116,7 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 | --- | --- |
 | 双视图与卡片网格 | `📜 历史` / `▦ 图书馆` 同处顶部中央胶囊，视图与窗口尺寸本地记忆；图书馆扁平展示全部图片，每格只保留图片 + 分辨率 + 名字，每页数量按卡片宽度与可视区自动计算，改尺寸或缩放窗口实时重算。 |
 | 卡片分页 | 上一页 / 下一页 / 跳页 / 每页数量，翻页回顶，收藏删除等操作保持当前页；设置中实时显示「每页显示：历史 20 条 · 图书馆 N 个」。 |
-| 文件夹体系 | 全部 / ♥ 收藏 / 默认 / 自定义，支持子文件夹、折叠展开、新建文件夹与子文件夹、删除选中文件夹（带确认），侧栏底部四个等宽按钮（上传素材 / 新建文件夹 / 新建子文件夹 / 删选中文件夹）；卡片「移动到」归入目标文件夹。 |
+| 文件夹体系 | 全部 / ♥ 收藏 / 未分类 / 自定义，支持子文件夹、折叠展开、新建文件夹与子文件夹、删除选中文件夹（带确认），侧栏底部四个等宽按钮（上传素材 / 新建文件夹 / 新建子文件夹 / 删选中文件夹）；卡片「移动到」归入目标文件夹。 |
 | 保护归档 | 移入收藏或自定义文件夹时自动复制原图到 `TimeImageGallery/kept/`，清空默认 output 也不会丢；清空只作用于当前文件夹（收藏视图仅取消收藏），均带确认。 |
 | 收藏与标注 | 缩略图左上角红心收藏（与右上角 `✕` 删除同尺寸），配合收藏视图 / 仅看收藏筛选；显示名与备注写磁盘保存，灯箱与详情面板均可编辑。 |
 | 上传与看图 | 图像 / 视频上传到当前文件夹，支持按钮与拖拽，无生成记录的素材单独标注；灯箱支持缩放、平移、`←` `→` 翻看、`Esc` 关闭。 |
@@ -589,7 +591,9 @@ Manual install: put the `Time-image` folder in `ComfyUI/custom_nodes/`, then sta
 | Asset reuse | "Send to canvas" copies the image into input and creates a new Load Image node without touching the current workflow. |
 | Workflow restoration | Opens the embedded workflow with nodes, links and settings intact, or creates a new workflow with a loader node when no metadata exists. "Generation restore" refills the actual seed and locks the control mode to fixed for faithful reproduction. |
 
-![Complete history: card info and thumbnails](docs/gallery-history-info.png)
+![Complete history: full prompt, node count and quick actions in the card](docs/history-pro-card-prompt.png)
+
+![Detail dialog: outputs, basic info, seeds and runtime output text sections](docs/history-pro-detail-dialog.jpg)
 
 <a name="en-core-2"></a>
 
@@ -599,7 +603,7 @@ Manual install: put the `Time-image` folder in `ComfyUI/custom_nodes/`, then sta
 | --- | --- |
 | Dual view and grid | `📜 History` / `▦ Library` share the centred top pill and remember view and window size; the library shows a flat grid of images with resolution and name only, with page size recalculated from card width and visible area. |
 | Pagination | Previous / next / page jump / items per page, scroll-to-top on page change; favouriting or deleting keeps the current page. Settings display "History: 20 per page · Library: N per page". |
-| Folders | All / ♥ Favourites / Default / custom, with subfolders, collapse / expand, create folder / subfolder, delete selected folder (with confirmation) and four equal-width sidebar buttons; "Move to" files a card into any folder. |
+| Folders | All / ♥ Favourites / Uncategorized / custom, with subfolders, collapse / expand, create folder / subfolder, delete selected folder (with confirmation) and four equal-width sidebar buttons; "Move to" files a card into any folder. |
 | Protected archive | Moving to Favourites or a custom folder copies the original to `TimeImageGallery/kept/`, so clearing the default output won't lose it. Clear affects only the current folder (in Favourites it only removes favourite flags) and always asks for confirmation. |
 | Favourites and notes | Heart at the thumbnail's top-left (same size as the `✕` delete at top-right), Favourites view / favourites-only filter; display name and note saved to disk, editable in the lightbox and detail panel. |
 | Upload and viewing | Upload images / videos by button or drag-and-drop into the current folder, with unrecorded assets clearly marked; lightbox supports zoom, pan, `←` `→` browsing and `Esc` to close. |
