@@ -122,7 +122,11 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 | 上传与看图 | 图像 / 视频上传到当前文件夹，支持按钮与拖拽，无生成记录的素材单独标注；灯箱支持缩放、平移、`←` `→` 翻看、`Esc` 关闭。 |
 | 设置与个性化 | 存储根目录与一键迁移（展示原目录大小、复制原路径、安全删除提示）；省流 / 默认 / 清晰三档缩略图，历史缩略图宽高与图书馆卡片宽度可调；缩略图取图规则（最后视频 / 最后输出 / 第一个输出）；6 语言（中 / 英 / 繁 / 日 / 韩 / 西）与缩写语言胶囊、3 套主题（青瓷绿 / PromptHistory 暗色 / 亮色）、T 按钮拖动定位记忆；小铃铛查看更新日志与三大核心说明。 |
 
-![素材分类整理：左侧文件夹列表与底部存储路径](docs/gallery-folders-storage.png)
+![分类图书馆：多级文件夹树与折叠展开](docs/history-pro-folder-tree.png)
+
+![分类图书馆：侧栏底部四个等宽操作按钮](docs/history-pro-sidebar-buttons.png)
+
+![分类图书馆：存储路径、缩略图尺寸与生成恢复设置](docs/history-pro-settings.png)
 
 ![素材的使用：灯箱底部信息行与操作按钮](docs/gallery-viewer-actions.png)
 
@@ -609,7 +613,11 @@ Manual install: put the `Time-image` folder in `ComfyUI/custom_nodes/`, then sta
 | Upload and viewing | Upload images / videos by button or drag-and-drop into the current folder, with unrecorded assets clearly marked; lightbox supports zoom, pan, `←` `→` browsing and `Esc` to close. |
 | Settings and personalisation | Custom root folder with one-click migration (shows source size, copies path, safe-delete hint); thumbnail quality (Economy / Default / Sharp), history thumbnail size and library card width; cover pick rule (last video / last output / first output); 6 languages (Simplified Chinese / English / Traditional Chinese / Japanese / Korean / Spanish) with a compact language pill, 3 themes (Celadon Green / PromptHistory Dark / Light), remembered T button position, and a bell for changelog and core-feature notes. |
 
-![Folder classification: folder list and storage path](docs/gallery-folders-storage.png)
+![Classified Library: nested folder tree with collapse / expand](docs/history-pro-folder-tree.png)
+
+![Classified Library: four equal-width sidebar action buttons](docs/history-pro-sidebar-buttons.png)
+
+![Classified Library: storage path, thumbnail size and generation restore settings](docs/history-pro-settings.png)
 
 ![Using assets: the lightbox info line and action buttons](docs/gallery-viewer-actions.png)
 
