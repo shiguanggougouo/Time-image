@@ -172,13 +172,17 @@
   },
   "CacheCleaner": {
     "display_name": "Time・Cache Cleaner",
-    "description": "Unload models or clear node execution cache after the current workflow finishes.",
+    "description": "Unload models, clear node execution cache and release idle ComfyUI process RAM after the current workflow finishes.",
     "inputs": {
       "clear_model_cache": {
         "name": "Clear model cache"
       },
       "clear_other_cache": {
         "name": "Clear execution cache"
+      },
+      "clear_ram": {
+        "name": "Release RAM",
+        "tooltip": "Run a full GC after the workflow finishes and return ComfyUI's idle pages to the OS; other programs are untouched."
       }
     },
     "outputs": {
@@ -561,6 +565,15 @@
       },
       "1": {
         "name": "Change mask"
+      }
+    }
+  },
+  "TimePinNote": {
+    "display_name": "Time・Pin Note",
+    "description": "Red-pin canvas note. Click the dot to expand, double-click the box to edit; settings provide font size and snap-to-node, which confines the pin inside the host node and follows its movement.",
+    "inputs": {
+      "text": {
+        "name": "Note"
       }
     }
   }

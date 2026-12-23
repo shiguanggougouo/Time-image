@@ -165,6 +165,11 @@ const T = {
     openWorkflowBusy: "打开中…",
     openWorkflowDone: "已打开 ✓",
     openWorkflowFail: "打开失败：{msg}",
+    screenshot: "截图",
+    screenshotTip: "截取当前画面保存到 output 文件夹（视频仅截取画面，不含播放控件）",
+    shotBusy: "截图中…",
+    shotDone: "已保存 ✓",
+    shotFail: "截图失败：{msg}",
     // 历史记录PRO 新增
     searchPh: "搜索提示词 / 工作流 / 图像名 / 备注…",
     search: "搜索",
@@ -417,6 +422,11 @@ const T = {
     openWorkflowBusy: "Opening…",
     openWorkflowDone: "Opened ✓",
     openWorkflowFail: "Open failed: {msg}",
+    screenshot: "Screenshot",
+    screenshotTip: "Capture the current image or video frame and save it to the output folder (no video controls)",
+    shotBusy: "Saving…",
+    shotDone: "Saved ✓",
+    shotFail: "Screenshot failed: {msg}",
     // History Pro additions
     searchPh: "Search prompts / workflow / image name / note…",
     search: "Search",
@@ -669,6 +679,11 @@ const T = {
     openWorkflowBusy: "打開中…",
     openWorkflowDone: "已打開 ✓",
     openWorkflowFail: "打開失敗：{msg}",
+    screenshot: "截圖",
+    screenshotTip: "擷取目前畫面儲存到 output 資料夾（影片僅擷取畫面，不含播放控制）",
+    shotBusy: "截圖中…",
+    shotDone: "已儲存 ✓",
+    shotFail: "截圖失敗：{msg}",
     searchPh: "搜尋提示詞 / 工作流 / 圖像名 / 備註…",
     search: "搜尋",
     searchClear: "清除",
@@ -920,6 +935,11 @@ const T = {
     openWorkflowBusy: "開いています…",
     openWorkflowDone: "開きました ✓",
     openWorkflowFail: "失敗しました：{msg}",
+    screenshot: "スクリーンショット",
+    screenshotTip: "現在の画像／フレームを output フォルダに保存（動画コントロールは含みません）",
+    shotBusy: "保存中…",
+    shotDone: "保存しました ✓",
+    shotFail: "失敗しました：{msg}",
     searchPh: "プロンプト / ワークフロー / 画像名 / メモを検索…",
     search: "検索",
     searchClear: "クリア",
@@ -1171,6 +1191,11 @@ const T = {
     openWorkflowBusy: "여는 중…",
     openWorkflowDone: "열었습니다 ✓",
     openWorkflowFail: "열기 실패: {msg}",
+    screenshot: "스크린샷",
+    screenshotTip: "현재 이미지/프레임을 output 폴더에 저장 (동영상 컨트롤 제외)",
+    shotBusy: "저장 중…",
+    shotDone: "저장되었습니다 ✓",
+    shotFail: "실패: {msg}",
     searchPh: "프롬프트 / 워크플로 / 이미지 이름 / 메모 검색…",
     search: "검색",
     searchClear: "지우기",
@@ -1422,6 +1447,11 @@ const T = {
     openWorkflowBusy: "Abriendo…",
     openWorkflowDone: "Abierto ✓",
     openWorkflowFail: "Error al abrir: {msg}",
+    screenshot: "Captura",
+    screenshotTip: "Guardar la imagen o fotograma actual en la carpeta output (sin controles de vídeo)",
+    shotBusy: "Guardando…",
+    shotDone: "Guardado ✓",
+    shotFail: "Error al capturar: {msg}",
     searchPh: "Buscar prompt / flujo / imagen / nota…",
     search: "Buscar",
     searchClear: "Limpiar",
@@ -1570,16 +1600,38 @@ const T = {
 };
 
 // ---- 历史记录PRO：显示模式（历史 / 图书馆）----
-let viewBtnHistory = null;
-let viewBtnLibrary = null;
+let viewCapsule = null;
 function viewMode() {
   try { return localStorage.getItem(PRO_VIEW_KEY) === "library" ? "library" : "history"; }
   catch (_) { return "history"; }
 }
+// 共用三键胶囊：历史 / 图书馆 / 对比，头部和对比视图顶部使用同一套外观。
+function buildViewCapsule(active, onSwitch) {
+  const t = T[lang()];
+  const group = el("div", { class: "tig-view-group" });
+  const defs = [
+    ["history", "📜", t.viewHistory],
+    ["library", "▦", t.viewLibrary],
+    ["compare", "⇄", t.openCompare + " · " + t.openCompareTip],
+  ];
+  const btns = {};
+  for (const [mode, icon, title] of defs) {
+    const btn = el("button", { class: "tig-icon-btn tig-view-btn", text: icon, title });
+    btn.dataset.view = mode;
+    btn.addEventListener("click", () => onSwitch(mode));
+    btns[mode] = btn;
+    group.appendChild(btn);
+  }
+  const sync = (cur) => {
+    for (const [mode, btn] of Object.entries(btns)) {
+      btn.classList.toggle("tig-view-active", mode === cur);
+    }
+  };
+  sync(active);
+  return { group, sync, btns };
+}
 function syncViewButtons() {
-  const lib = viewMode() === "library";
-  if (viewBtnHistory) viewBtnHistory.classList.toggle("tig-view-active", !lib);
-  if (viewBtnLibrary) viewBtnLibrary.classList.toggle("tig-view-active", lib);
+  if (viewCapsule) viewCapsule.sync(viewMode());
 }
 function proSetView(mode) {
   try { localStorage.setItem(PRO_VIEW_KEY, mode === "library" ? "library" : "history"); } catch (_) {}
@@ -2104,27 +2156,44 @@ function closePromptPanel() {
 function textEntries(list) {
   return (list || []).map((x) => (typeof x === "string" ? { text: x } : x));
 }
+// Numeric diagnostics (e.g. VRAM counters) or short debug-node outputs are not
+// prompts; keep them out of the primary prompt slot, including in old records.
+function isPromptNoiseText(entry) {
+  const text = String(entry?.text || entry || "").trim();
+  if (!text) return true;
+  if (/^[\d,._\s+\-*/xX×]+$/.test(text) && /\d/.test(text)) return true;
+  const title = String(entry?.title || "");
+  if (/(VRAM|显存|debug|调试|清理|cleanup|free memory)/i.test(title)
+      && text.length < 200 && !/[A-Za-z]{4,}|[\u4e00-\u9fff]{3,}/.test(text)) return true;
+  return false;
+}
 function runtimeTextsList(run) {
-  return textEntries(run?.runtimeTexts).filter((p) => (p.text || "").trim());
+  return textEntries(run?.runtimeTexts).filter((p) => !isPromptNoiseText(p));
 }
 function normPromptText(s) {
   return String(s || "").replace(/\s+/g, " ").trim();
 }
-// summaryPrompt is a whitespace-flattened summary of the real prompt; when the
-// full original (with line breaks) exists in another prompt field, show that
-// instead so the "runtime / merged" section keeps its formatting.
+// summaryPrompt is a whitespace-flattened (and possibly truncated) summary of
+// the real prompt; when the full original (with line breaks) exists in another
+// prompt field, show that instead so the "runtime / merged" section keeps its
+// formatting and the true sampler prompt stays in the primary slot.
 function displayedRuntimePrompts(run) {
   const rt = runtimeTextsList(run);
   if (rt.length) return rt;
   const summary = String(run?.summaryPrompt || "").trim();
   if (!summary) return [];
-  const key = normPromptText(summary);
+  const key = normPromptText(summary).replace(/…$/, "").trim();
+  const prefix = key.slice(0, 120);
   const full = [
-    ...textEntries(run?.otherPrompts),
     ...textEntries(run?.positivePrompts),
+    ...textEntries(run?.otherPrompts),
     ...textEntries(run?.negativePrompts),
     ...textEntries(run?.notes),
-  ].find((p) => normPromptText(p.text) === key && String(p.text || "").includes("\n"));
+  ].find((p) => {
+    const norm = normPromptText(p.text);
+    return norm && (norm.startsWith(prefix) || key.startsWith(norm.slice(0, 120)))
+      && String(p.text || "").includes("\n");
+  });
   return full
     ? [{ ...full }]
     : [{ node_id: "", title: T[lang()].mergedPrompt, class_type: "", key: "summary", text: summary }];
@@ -3999,8 +4068,17 @@ function ensureStyles() {
       color:var(--tig-text);font-family:var(--font-family,sans-serif)}
     .tig-cmpbar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--tig-float-a);
       -webkit-backdrop-filter:var(--tig-blur);backdrop-filter:var(--tig-blur);
-      border-bottom:1px solid var(--tig-line-str);flex-wrap:wrap}
-    .tig-cmpbar .tig-cmptitle{font-weight:700;font-size:14px;margin-right:6px;color:var(--tig-sage-soft)}
+      border-bottom:1px solid var(--tig-line-str)}
+    .tig-cmpbar-left,.tig-cmpbar-right{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+    .tig-cmpbar .tig-cmpbar-left button,
+    .tig-cmpbar .tig-cmpbar-right button{padding:5px 8px}
+    .tig-cmpbar-right{justify-content:flex-end}
+    .tig-cmpbar-center{flex:0 0 auto;display:flex;justify-content:center}
+    @media (max-width:900px){
+      .tig-cmpbar{flex-wrap:wrap}
+      .tig-cmpbar-center{order:-1;flex:1 1 100%;margin-bottom:2px}
+    }
+    .tig-cmpbar .tig-cmptitle{font-weight:700;font-size:14px;margin-right:2px;color:var(--tig-sage-soft)}
     .tig-cmpbar button{background:var(--tig-glass-2);color:var(--tig-text);border:1px solid var(--tig-line-str);
       border-radius:7px;padding:6px 12px;font-size:12px;cursor:pointer}
     .tig-cmpbar button:hover{background:var(--tig-sage);border-color:var(--tig-sage-deep);color:#fff}
@@ -4231,6 +4309,65 @@ function flattenVisible() {
   return out;
 }
 
+// 保存当前详情画面到 ComfyUI output 根目录。
+// 视频：把 <video> 当前帧绘制到离屏 canvas，只含纯画面，不含原生播放按钮/时间条。
+// 图片：直接保存原始文件字节，避免二次压缩。
+async function saveLightboxScreenshot(image, stage) {
+  let blob, ext;
+  if (isVideoItem(image)) {
+    const vid = stage?.querySelector("video.tig-lbvideo");
+    if (!vid) throw new Error("video element unavailable");
+    if (vid.readyState < 2) {
+      await new Promise((resolve, reject) => {
+        const done = () => { cleanup(); resolve(); };
+        const fail = () => { cleanup(); reject(new Error("video frame not ready")); };
+        const cleanup = () => {
+          vid.removeEventListener("loadeddata", done);
+          vid.removeEventListener("error", fail);
+        };
+        vid.addEventListener("loadeddata", done);
+        vid.addEventListener("error", fail);
+        if (!vid.currentSrc) vid.load?.();
+      });
+    }
+    const w = vid.videoWidth, h = vid.videoHeight;
+    if (!w || !h) throw new Error("video frame unavailable");
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("canvas unavailable");
+    ctx.drawImage(vid, 0, 0, w, h);
+    blob = await new Promise((resolve, reject) =>
+      canvas.toBlob((b) => b ? resolve(b) : reject(new Error("encode failed")), "image/png"));
+    ext = "png";
+  } else {
+    const img = stage?.querySelector("img.tig-lbimg");
+    const url = (img?.currentSrc || img?.src) || image.full || image.thumb;
+    if (!url) throw new Error("no image source");
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error(`fetch ${resp.status}`);
+    blob = await resp.blob();
+    const mimeExt = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/bmp": "bmp" };
+    ext = mimeExt[blob.type] || String(image.filename || "").match(/\.([A-Za-z0-9]+)$/)?.[1]?.toLowerCase() || "png";
+  }
+  const raw = String(image.name || image.filename || "screenshot").replace(/\.[^.]+$/, "");
+  const base = raw.replace(/[^\w.\-\u4e00-\u9fff]/g, "_").slice(0, 60) || "screenshot";
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}_${pad(d.getMilliseconds())}`;
+  const fname = `${base}_shot_${stamp}.${ext}`;
+  const mime = blob.type || `image/${ext === "jpg" ? "jpeg" : ext}`;
+  const form = new FormData();
+  form.append("image", new File([blob], fname, { type: mime }), fname);
+  form.append("type", "output");
+  const up = await api.fetchApi("/upload/image", { method: "POST", body: form });
+  if (!up.ok) throw new Error(`upload ${up.status}`);
+  const saved = await up.json();
+  if (!saved?.name) throw new Error("save failed");
+  return saved.name;
+}
+
 function openLightbox(image, run) {
   lightboxSeq = flattenVisible();
   let found = -1;
@@ -4332,8 +4469,8 @@ function renderLightbox(index) {
     openPromptPanel(original);
   } });
   // 成功后按钮就地变成「已发送 ✓」并短暂高亮，不再弹窗打扰。
-  const flashButton = (btn, doneText, ok) => {
-    const base = btn.textContent;
+  const flashButton = (btn, doneText, ok, baseText) => {
+    const base = baseText != null ? baseText : btn.textContent;
     btn.textContent = doneText;
     btn.classList.toggle("tig-done", !!ok);
     btn.classList.toggle("tig-fail", !ok);
@@ -4372,13 +4509,32 @@ function renderLightbox(index) {
       btnWorkflow.disabled = false;
     }
   });
+  // 截图：紧挨「详情」右侧，保存到 ComfyUI output 根目录
+  const btnShot = el("button", { text: t.screenshot, title: t.screenshotTip });
+  btnShot.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    if (btnShot.disabled) return;
+    btnShot.disabled = true;
+    btnShot.textContent = t.shotBusy;
+    try {
+      const name = await saveLightboxScreenshot(image, stage);
+      flashButton(btnShot, t.shotDone, true, t.screenshot);
+      flashToast(t.screenshot + " · output/" + name);
+    } catch (err) {
+      flashButton(btnShot, t.shotFail.replace("{msg}", err?.message || String(err)), false, t.screenshot);
+    } finally {
+      btnShot.disabled = false;
+    }
+  });
   const origRunForLb = runs.find((r) => r.id === run.id) || run;
   const isUploadedVidLb = video && isUploadRecord(origRunForLb);
   const lbToolBtns = [];
   lbToolBtns.push(btnA, btnB);
   if (!video) lbToolBtns.push(btnCmp);
   lbToolBtns.push(btnEdit);
-  if (!isUploadedVidLb) lbToolBtns.push(btnPrompts, btnSend, btnWorkflow);
+  if (!isUploadedVidLb) lbToolBtns.push(btnPrompts);
+  lbToolBtns.push(btnShot);
+  if (!isUploadedVidLb) lbToolBtns.push(btnSend, btnWorkflow);
   const tools = el("div", { class: "tig-lbtools" }, lbToolBtns);
   stage.appendChild(prev);
   stage.appendChild(next);
@@ -4829,21 +4985,29 @@ function openCompareView(state, allowEmpty) {
   const closeBtn = el("button", { text: t.close });
   closeBtn.addEventListener("click", () => close());
 
+  // 对比视图顶部正中央的三键胶囊：点历史/图书馆可直接退回对应视图，对比本身保持全屏。
+  const cmpCapsule = buildViewCapsule("compare", (mode) => {
+    if (mode === "compare") return;
+    close();
+    if (modal && modal.isConnected) modal.style.display = "";
+    else openModal();
+    proSetView(mode);
+  });
+
+  const paramsBtn = el("button", { text: "📊 " + t.params, title: t.params });
+  paramsBtn.addEventListener("click", () => {
+    if (!a?.run || !b?.run) { flashToast(t.noPrompt); return; }
+    proCompareDetail(a.run, b.run);
+  });
   const bar = el("div", { class: "tig-cmpbar" }, [
-    el("span", { class: "tig-cmptitle", text: t.compare }),
-    wipeBtn, horizontalBtn, verticalBtn, swapBtn, playBtn, replayBtn,
-    (function () {
-      const paramsBtn = el("button", { text: "📊 " + t.params, title: t.params });
-      paramsBtn.addEventListener("click", () => {
-        if (!a?.run || !b?.run) { flashToast(t.noPrompt); return; }
-        proCompareDetail(a.run, b.run);
-      });
-      return paramsBtn;
-    })(),
-    el("span", { class: "tig-cmpdivider-v" }),
-    localABtn, localBBtn,
-    el("span", { class: "tig-cmpspacer" }),
-    closeBtn,
+    el("div", { class: "tig-cmpbar-left" }, [
+      el("span", { class: "tig-cmptitle", text: t.compare }),
+      wipeBtn, horizontalBtn, verticalBtn, swapBtn, playBtn, replayBtn, paramsBtn,
+      el("span", { class: "tig-cmpdivider-v" }),
+      localABtn, localBBtn,
+    ]),
+    el("div", { class: "tig-cmpbar-center" }, [cmpCapsule.group]),
+    el("div", { class: "tig-cmpbar-right" }, [closeBtn]),
   ]);
   const hint = el("div", { class: "tig-cmphint", text: t.compareHint });
   const cmp = el("div", { class: "tig-cmp" }, [bar, stage, hint, dropHint, fileInput]);
@@ -5295,7 +5459,15 @@ function renderGallery(resetPage, scrollTop) {
           payload[field] = val;
           try {
             const data = await jsonPost("/time-image/gallery/annotate", payload);
-            if (data?.runs) runs = data.runs;
+            if (data?.runs) {
+              runs = data.runs;
+              const updated = data.runs.find((r) => r.id === original.id)?.images?.[payload.index];
+              if (updated) {
+                image.filename = updated.filename;
+                image.name = updated.name;
+                image.note = updated.note;
+              }
+            }
             image[field] = val;
           } catch (_) {}
         }
@@ -6027,33 +6199,15 @@ function openModal() {
   const head = el("div", { class: "tig-head" }, [
     el("span", { class: "tig-title", text: t.gallery }),
     (function () {
-      const group = el("div", { class: "tig-view-group" });
-      viewBtnHistory = el("button", {
-        class: "tig-icon-btn tig-view-btn",
-        text: "📜",
-        title: t.viewHistory,
-        onClick: () => proSetView("history"),
-      });
-      viewBtnLibrary = el("button", {
-        class: "tig-icon-btn tig-view-btn",
-        text: "▦",
-        title: t.viewLibrary,
-        onClick: () => proSetView("library"),
-      });
-      const viewBtnCompare = el("button", {
-        class: "tig-icon-btn tig-view-btn",
-        text: "⇄",
-        title: t.openCompare + " · " + t.openCompareTip,
-        onClick: () => {
+      viewCapsule = buildViewCapsule(viewMode(), (mode) => {
+        if (mode === "compare") {
           if (modal && modal.isConnected) modal.style.display = "none";
           openCompareView(null, true);
-        },
+        } else {
+          proSetView(mode);
+        }
       });
-      group.appendChild(viewBtnHistory);
-      group.appendChild(viewBtnLibrary);
-      group.appendChild(viewBtnCompare);
-      syncViewButtons();
-      return el("div", { class: "tig-head-center" }, [group]);
+      return el("div", { class: "tig-head-center" }, [viewCapsule.group]);
     })(),
     el("div", { class: "tig-head-tools" }, [
       el("button", {
@@ -6284,6 +6438,15 @@ function ensureUI() {
     if (lightbox && lightbox.isConnected) {
       if (e.key === "ArrowLeft") { e.preventDefault(); navigateLightbox(-1); }
       else if (e.key === "ArrowRight") { e.preventDefault(); navigateLightbox(1); }
+      else if (e.code === "Space") {
+        if (e.target?.closest?.("input,textarea,button")) return;
+        const v = lightbox.querySelector("video.tig-lbvideo");
+        if (v) {
+          e.preventDefault();
+          if (v.paused) v.play().catch(() => {});
+          else v.pause();
+        }
+      }
     }
   });
 }

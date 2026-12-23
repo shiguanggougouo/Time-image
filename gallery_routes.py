@@ -336,6 +336,86 @@ def _source_path(item):
     return path if path.is_file() else None
 
 
+def _safe_rename_stem(name):
+    """Turn a user-provided display name into a safe Windows/macOS filename stem."""
+    s = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", str(name or ""))
+    s = re.sub(r"\s+", " ", s).strip().strip(".")
+    return s[:100].strip().strip(".")
+
+
+def _unique_target(target):
+    """Pick a non-clobbering sibling path by adding _1, _2, ... when needed."""
+    if not target.exists():
+        return target
+    for i in range(1, 1000):
+        cand = target.with_name("%s_%d%s" % (target.stem, i, target.suffix))
+        if not cand.exists():
+            return cand
+    return None
+
+
+def _rename_image_files(data, run, index, name):
+    """Rename the physical media file (and kept copies) to match a new display name."""
+    image = run.get("images", [])[index]
+    new_stem = _safe_rename_stem(name)
+    if not new_stem:
+        return
+    old_filename = str(image.get("filename", "") or "")
+    ext = Path(old_filename).suffix
+    new_filename = new_stem if (ext and new_stem.lower().endswith(ext.lower())) else new_stem + ext
+    if new_filename == old_filename:
+        return
+
+    # 1. Original output/temp file.
+    src = _source_path(image)
+    if src is not None and src.name != new_filename:
+        target = _unique_target(src.with_name(new_filename))
+        if target is not None:
+            try:
+                src.rename(target)
+                actual_name = target.name
+                image["filename"] = actual_name
+                new_filename = actual_name
+                # Other index entries referencing the same physical file must
+                # follow the rename so their links do not dangle.
+                kind = str(image.get("type", "output") or "output")
+                sub = str(image.get("subfolder", "") or "")
+                for other_run in data["runs"]:
+                    for other in other_run.get("images", []):
+                        if (other.get("filename") == old_filename
+                                and str(other.get("type", "output") or "output") == kind
+                                and str(other.get("subfolder", "") or "") == sub):
+                            other["filename"] = actual_name
+            except OSError:
+                pass
+
+    # 2. Kept archive copies (favorite / folder copies).
+    updated = []
+    for rel in _archives(image):
+        if not isinstance(rel, str) or "/" not in rel:
+            updated.append(rel)
+            continue
+        category, fname = rel.rsplit("/", 1)
+        if not _valid_folder(category) or Path(fname).name != fname:
+            updated.append(rel)
+            continue
+        old = KEPT / category / fname
+        if not old.is_file():
+            updated.append(rel)
+            continue
+        target = _unique_target(KEPT / category / _arch_name(run.get("id", ""), index, new_filename))
+        if target is None:
+            updated.append(rel)
+            continue
+        try:
+            if target.resolve() != old.resolve():
+                old.rename(target)
+            updated.append(category + "/" + target.name)
+        except OSError:
+            updated.append(rel)
+    image["archives"] = updated
+
+
 def _video_frame(source, target, width_hint=0, height_hint=0):
     """Extract a representative frame from a video into ``target`` (JPG).
 
@@ -1261,9 +1341,10 @@ async def gallery_favorite(request):
 async def gallery_annotate(request):
     """Set a custom display name and/or note on one image.
 
-    Only the index.json metadata is touched; the underlying file and kept
-    archive are left alone. Empty strings clear the field. Both fields are
-    optional — omit one to leave it unchanged.
+    Renaming also renames the underlying media file and kept archive copies so
+    the disk filename stays in sync with the display name. Empty strings clear
+    the field without touching files. Both fields are optional — omit one to
+    leave it unchanged.
     """
     import asyncio
 
@@ -1294,6 +1375,8 @@ async def gallery_annotate(request):
             if 0 <= image_index < len(images):
                 image = images[image_index]
                 if has_name:
+                    if name and name != str(image.get("name", "") or ""):
+                        _rename_image_files(data, run, image_index, name)
                     image["name"] = name
                 if has_note:
                     image["note"] = note

@@ -4,9 +4,13 @@
 # without prior written permission is prohibited.
 # https://github.com/shiguanggougouo/Time-image
 
+import ctypes
+import gc
 import math
 import json
+import os
 import re
+import sys
 
 import numpy as np
 import torch
@@ -19,6 +23,7 @@ from .edit_composite_v3 import EditCompositeV3
 from .edit_composite_v4 import EditCompositeV4
 from .play_sound import PlaySound
 from .text_label import TimeTextLabel
+from .time_pin_note import TimePinNote
 from .image_exists import TimeImageExists
 from .image_batch import TimeCharStudioImageBatch
 from .image_scale import TimeImageScale
@@ -473,8 +478,89 @@ class PanoramaViewer:
             "result": (view,),
         }
 
+_DEEP_RAM_CLEANUP_PENDING = False
+_DEEP_RAM_HOOK_INSTALLED = False
+
+
+def _trim_windows_working_set():
+    """Trim this process's working set on 64-bit Windows.
+
+    ctypes defaults to c_int for return values and arguments, which truncates the
+    pseudo-handle returned by GetCurrentProcess() (-1 / 0xFFFFFFFFFFFFFFFF) and
+    makes both SetProcessWorkingSetSize and EmptyWorkingSet silently fail.
+    Declaring c_void_p explicitly is required for the call to actually work.
+    """
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    psapi = ctypes.WinDLL("psapi", use_last_error=True)
+    kernel32.GetCurrentProcess.argtypes = []
+    kernel32.GetCurrentProcess.restype = ctypes.c_void_p
+    kernel32.SetProcessWorkingSetSize.argtypes = [
+        ctypes.c_void_p, ctypes.c_size_t, ctypes.c_size_t
+    ]
+    kernel32.SetProcessWorkingSetSize.restype = ctypes.c_int
+    psapi.EmptyWorkingSet.argtypes = [ctypes.c_void_p]
+    psapi.EmptyWorkingSet.restype = ctypes.c_int
+
+    proc = kernel32.GetCurrentProcess()
+    if not kernel32.SetProcessWorkingSetSize(proc, ctypes.c_size_t(-1), ctypes.c_size_t(-1)):
+        psapi.EmptyWorkingSet(proc)
+
+
+def _release_process_ram():
+    """Run a full GC pass and return the ComfyUI process's idle pages to the OS."""
+    try:
+        gc.collect()
+        gc.collect()
+        # PyTorch keeps freed CPU tensors in its own caching allocator; without
+        # flushing it, model weights unloaded to CPU stay reserved by the process.
+        if hasattr(torch._C, "_host_emptyCache"):
+            torch._C._host_emptyCache()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+            torch.cuda.ipc_collect()
+    except Exception:
+        pass
+    try:
+        if os.name == "nt":
+            _trim_windows_working_set()
+        elif sys.platform.startswith("linux"):
+            libc = ctypes.CDLL("libc.so.6")
+            if hasattr(libc, "malloc_trim"):
+                libc.malloc_trim(0)
+    except Exception:
+        pass
+
+
+def _install_deep_ram_cleanup_hook():
+    """Hook soft_empty_cache so deep RAM release runs after the prompt finishes."""
+    global _DEEP_RAM_HOOK_INSTALLED
+    if _DEEP_RAM_HOOK_INSTALLED:
+        return
+    try:
+        import comfy.model_management as mm
+        orig = mm.soft_empty_cache
+        if getattr(orig, "_time_image_deep_ram_hook", False):
+            _DEEP_RAM_HOOK_INSTALLED = True
+            return
+
+        def _wrapped_soft_empty_cache(force=False):
+            global _DEEP_RAM_CLEANUP_PENDING
+            try:
+                return orig(force=force)
+            finally:
+                if _DEEP_RAM_CLEANUP_PENDING:
+                    _DEEP_RAM_CLEANUP_PENDING = False
+                    _release_process_ram()
+
+        _wrapped_soft_empty_cache._time_image_deep_ram_hook = True
+        mm.soft_empty_cache = _wrapped_soft_empty_cache
+        _DEEP_RAM_HOOK_INSTALLED = True
+    except Exception:
+        pass
+
+
 class CacheCleaner:
-    """Schedule ComfyUI's native cache cleanup after the current prompt finishes."""
+    """Schedule ComfyUI's native cache cleanup and process RAM release after the current prompt."""
 
     @classmethod
     def INPUT_TYPES(cls):
@@ -482,6 +568,7 @@ class CacheCleaner:
             "required": {
                 "clear_model_cache": ("BOOLEAN", {"default": False}),
                 "clear_other_cache": ("BOOLEAN", {"default": False}),
+                "clear_ram": ("BOOLEAN", {"default": True}),
             }
         }
 
@@ -490,11 +577,12 @@ class CacheCleaner:
     FUNCTION = "clean_cache"
     CATEGORY = "Time image/工具"
     OUTPUT_NODE = True
-    DESCRIPTION = "Schedule model or node execution-cache cleanup after the current workflow finishes."
-    SEARCH_ALIASES = ["cache cleaner", "clear cache", "清理缓存", "缓存清理"]
+    DESCRIPTION = "Schedule model / execution-cache cleanup and process RAM release after the current workflow finishes."
+    SEARCH_ALIASES = ["cache cleaner", "clear cache", "清理缓存", "缓存清理", "内存清理"]
 
-    def clean_cache(self, clear_model_cache=False, clear_other_cache=False):
-        if not clear_model_cache and not clear_other_cache:
+    def clean_cache(self, clear_model_cache=False, clear_other_cache=False, clear_ram=True):
+        global _DEEP_RAM_CLEANUP_PENDING
+        if not clear_model_cache and not clear_other_cache and not clear_ram:
             return ("No cache cleanup selected.",)
 
         # Let ComfyUI's worker perform cleanup after this workflow has finished.
@@ -508,14 +596,24 @@ class CacheCleaner:
             raise RuntimeError("ComfyUI prompt queue is unavailable; cache cleanup could not be scheduled.")
 
         prompt_queue.set_flag("unload_models", bool(clear_model_cache))
-        if clear_other_cache:
+        # Both execution-cache cleanup and deep RAM release need the worker's
+        # GC / soft_empty_cache pass to run (and to trigger our hook).
+        if clear_other_cache or clear_ram:
             prompt_queue.set_flag("free_memory", True)
+        if clear_ram:
+            _install_deep_ram_cleanup_hook()
+            _DEEP_RAM_CLEANUP_PENDING = True
+            # Release idle allocator/cache memory as soon as this node runs, then
+            # run again from the hook after the worker unloads models at the end.
+            _release_process_ram()
 
         actions = []
         if clear_model_cache:
             actions.append("unload managed models")
         if clear_other_cache:
             actions.append("clear execution cache and unused memory")
+        if clear_ram:
+            actions.append("release process RAM")
         return ("Scheduled after workflow: " + " + ".join(actions),)
 
 
@@ -530,6 +628,7 @@ NODE_CLASS_MAPPINGS = {
     "EditCompositeV4": EditCompositeV4,
     "PlaySound": PlaySound,
     "TimeTextLabel": TimeTextLabel,
+    "TimePinNote": TimePinNote,
     "TimeImageExists": TimeImageExists,
     "TimeCharStudioImageBatch": TimeCharStudioImageBatch,
     "TimeImageScale": TimeImageScale,
@@ -552,6 +651,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "EditCompositeV4": "Time・偏移修复 v4",
     "PlaySound": "Time・Play Sound",
     "TimeTextLabel": "Time・文字标签",
+    "TimePinNote": "Time・小红点注释",
     "TimeImageExists": "Time・存在布尔",
     "TimeCharStudioImageBatch": "Time・空值安全批量图像",
     "TimeImageScale": "Time・图像缩放",

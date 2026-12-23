@@ -172,13 +172,17 @@
   },
   "CacheCleaner": {
     "display_name": "Time・缓存清理器",
-    "description": "在当前工作流执行结束后，按开关卸载模型或清理节点执行缓存。",
+    "description": "在当前工作流执行结束后，按开关卸载模型、清理节点执行缓存并回收 ComfyUI 进程占用的空闲内存。",
     "inputs": {
       "clear_model_cache": {
         "name": "清理模型缓存"
       },
       "clear_other_cache": {
         "name": "清理执行缓存"
+      },
+      "clear_ram": {
+        "name": "清理内存",
+        "tooltip": "工作流结束后执行完整 GC，并把 ComfyUI 进程的空闲内存归还系统；不影响其它程序。"
       }
     },
     "outputs": {
@@ -561,6 +565,15 @@
       },
       "1": {
         "name": "变化遮罩"
+      }
+    }
+  },
+  "TimePinNote": {
+    "display_name": "Time・小红点注释",
+    "description": "画布小红点注释。点击红点展开界面框，双击框内编辑文字；设置中可调整字号并开启吸附，吸附后红点只能在宿主节点内移动并跟随其移动。",
+    "inputs": {
+      "text": {
+        "name": "注释内容"
       }
     }
   }

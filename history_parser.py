@@ -131,6 +131,26 @@ RUNTIME_TEXT_KEYS = (
     "final_prompt",
 )
 
+# Numeric diagnostics (e.g. VRAM counters "11,112,374,140+24,233,988,092")
+# are not prompts and must not occupy the primary prompt slot in the gallery.
+_RUNTIME_NUMERIC_RE = re.compile(r"^[\d,._\s+\-*/xX×]+$")
+_DEBUG_NODE_HINTS = ("vram", "显存", "debug", "调试", "清理", "cleanup", "free memory")
+
+
+def is_runtime_noise_text(text: Any, title: str = "", class_type: str = "") -> bool:
+    """Return True for runtime strings that are diagnostics rather than prompt text."""
+    s = str(text or "").strip()
+    if not s:
+        return True
+    if _RUNTIME_NUMERIC_RE.fullmatch(s) and any(ch.isdigit() for ch in s):
+        return True
+    meta = f"{title} {class_type}".lower()
+    if any(h in meta for h in _DEBUG_NODE_HINTS):
+        if len(s) < 200 and not re.search(r"[A-Za-z]{4,}|[\u4e00-\u9fff]{3,}", s):
+            return True
+    return False
+
+
 _INVALID_FILENAME_CHARS = re.compile(r'[<>:"/\\|?*\x00-\x1f]+')
 _WHITESPACE_RE = re.compile(r"\s+")
 
@@ -420,7 +440,7 @@ def extract_runtime_texts(
 
             for raw in texts:
                 cleaned = raw.strip()
-                if not cleaned:
+                if is_runtime_noise_text(cleaned, title, class_type):
                     continue
                 sig = (nid, cleaned)
                 if sig in seen:
@@ -495,6 +515,12 @@ def _classify_prompt_role(node_id: str, class_type: str, title: str, key: str, p
                     return "negative"
                 if "positive" in in_l:
                     return "positive"
+
+    # Prompt-source nodes (e.g. "Time・提示词 + 图像 + 分辨率") expose their main
+    # prompt as `prompt` and feed it through switches / replacements into the
+    # sampler's positive conditioning, so no direct "positive" link name exists.
+    if key_l == "prompt" and ("promptimageresolution" in cls_l or "提示词" in title):
+        return "positive"
 
     return "other"
 

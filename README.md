@@ -2,7 +2,7 @@
 
 > **授权声明 / License**：本项目采用[专有个人使用许可](LICENSE)——**允许自由安装和使用，用本节点创作的图像可用于商业用途；但未经作者书面许可，不得修改源码 / 前端资源 / 目录数据后重新分发，不得打包进其他节点或插件，也不得以其他名称发布衍生版本。** 唯一官方渠道为 ComfyUI Manager / Registry（`time-image`、`time-charstudio`）及作者 GitHub 仓库。
 
-Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版本 **2.10.1**）。整套节点默认使用统一的深绿色系，也可以在画布上单独调整某个节点的颜色。下面按顺序介绍：
+Time image 是一个包含 **二十个 ComfyUI 节点** 的小套装（当前版本 **2.10.2**）。整套节点默认使用统一的深绿色系，也可以在画布上单独调整某个节点的颜色。下面按顺序介绍：
 
 <details open>
 <summary>📑 快速导航 · 点击直达（可收起）</summary>
@@ -33,6 +33,7 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 - [17. Time・多图对比](#zh-node-17)
 - [18. Time・图像缩放](#zh-node-18)
 - [19. Time・图像传输](#zh-node-19)
+- [20. Time・小红点注释](#zh-node-20)
 - [License](#zh-license)
 
 </details>
@@ -58,7 +59,8 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 | 17 | **Time・多图对比** | 只看结果：接收多图排版输出的 IMAGE，用 ComfyUI 原生预览显示，不堆叠输入和参数。 |
 | 18 | **Time・图像缩放** | 按图片自身宽高比缩放图像与可选遮罩：按最短边 / 最长边像素或百万像素定尺寸，可对齐倍数；空输入保持为空。 |
 | 19 | **Time・图像传输** | IMAGE / MASK 透传；图像为空时输出一张极小的空白图，让下游节点照常运行、工作流不中断。 |
-| 20 | **Time・空值安全批量图像**（节点类型 `TimeCharStudioImageBatch`，原属 Time・角色工坊包；旧工作流需重新加载此节点） | 合并最多六路图像输入，自动跳过未连接或为空的通道；全部为空时输出空值。可用于合并角色工坊的六路输出。 |
+| 20 | **Time・小红点注释** | 画布上平时只显示一个渐变小红点，点击展开注释框、双击框内编辑；支持字号、红点大小、颜色风格与吸附到其它节点。 |
+| 21 | **Time・空值安全批量图像**（节点类型 `TimeCharStudioImageBatch`，原属 Time・角色工坊包；旧工作流需重新加载此节点） | 合并最多六路图像输入，自动跳过未连接或为空的通道；全部为空时输出空值。可用于合并角色工坊的六路输出。 |
 
 这些节点不需要下载模型或模型权重。图像合成器使用 OpenCV；当前 ComfyUI 环境已提供，无需另行安装。如果移植到没有 OpenCV 的环境，需要在该 ComfyUI 的 Python 环境安装 `opencv-python`。
 
@@ -96,7 +98,7 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 | 功能模块 | 具体功能 |
 | --- | --- |
 | 自动采集 | 提交时与运行后双阶段采集，按每次运行的 ID 自动回填完整档案；「不收录预览图像」默认开启，只收录「保存图像」结果，历史不被过程预览刷屏。 |
-| 信息留存 | 提示词（运行后输出 / 合并文本、正向、反向、其他、说明）、随机种子、模型与 LoRA 选择、节点参数、节点连线、采样器耗时、生成时长、分辨率、工作流名与 ID、运行 ID、文件大小、视频播放时长。 |
+| 信息留存 | 提示词（运行后输出 / 合并文本、正向、反向、其他、说明，自动过滤运行噪声并归位真提示词）、随机种子、模型与 LoRA 选择、节点参数、节点连线、采样器耗时、生成时长、分辨率、工作流名与 ID、运行 ID、文件大小、视频播放时长。 |
 | 浏览展示 | 每次生成一张卡片：日期、工作流、分辨率、生成时长、大小（视频附播放时长），右侧显示节点数、种子标签与快捷操作；详情弹窗分区展示输出图像/视频、基本信息、随机种子优先、提示词各分区、模型与 LoRA、节点参数，参数可按节点号、名称或参数名筛选。 |
 | 提示词保真 | 保留原始换行、跨分区去重，旧记录自动兜底显示完整原文。 |
 | 查询筛选 | 关键词搜索（提示词 / 工作流 / 图像名 / 备注）、工作流、状态、仅收藏、时间范围与「今天 / 近 3 天 / 近 7 天 / 近 30 天」快捷筛选、一键清除；历史固定每页 20 条，带上一页 / 下一页 / 页码跳转，翻页后自动回顶。 |
@@ -119,8 +121,9 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 | 卡片分页 | 上一页 / 下一页 / 跳页 / 每页数量，翻页回顶，收藏删除等操作保持当前页；设置中实时显示「每页显示：历史 20 条 · 图书馆 N 个」。 |
 | 文件夹体系 | 全部 / ♥ 收藏 / 未分类 / 自定义，支持子文件夹、折叠展开、新建文件夹与子文件夹、删除选中文件夹（带确认），侧栏底部四个等宽按钮（上传素材 / 新建文件夹 / 新建子文件夹 / 删选中文件夹）；卡片「移动到」归入目标文件夹。 |
 | 保护归档 | 移入收藏或自定义文件夹时自动复制原图到 `TimeImageGallery/kept/`，清空默认 output 也不会丢；清空只作用于当前文件夹（收藏视图仅取消收藏），均带确认。 |
-| 收藏与标注 | 缩略图左上角红心收藏（与右上角 `✕` 删除同尺寸），配合收藏视图 / 仅看收藏筛选；显示名与备注写磁盘保存，灯箱与详情面板均可编辑。 |
-| 上传与看图 | 图像 / 视频上传到当前文件夹，支持按钮与拖拽，无生成记录的素材单独标注；灯箱支持缩放、平移、`←` `→` 翻看、`Esc` 关闭。 |
+| 收藏与标注 | 缩略图左上角红心收藏（与右上角 `✕` 删除同尺寸），配合收藏视图 / 仅看收藏筛选；显示名与备注写磁盘保存，灯箱与详情面板均可编辑；改名会同步重命名磁盘原文件与归档副本，重名自动避让。 |
+| 截图保存 | 详情弹窗右侧「截图」按钮：图片存原图字节，视频仅截取纯画面（不含播放控件与时间条），默认保存到 `output` 根目录。 |
+| 上传与看图 | 图像 / 视频上传到当前文件夹，支持按钮与拖拽，无生成记录的素材单独标注；灯箱支持缩放、平移、`←` `→` 翻看、空格播放 / 暂停视频、`Esc` 关闭。 |
 | 设置与个性化 | 存储根目录与一键迁移（展示原目录大小、复制原路径、安全删除提示）；省流 / 默认 / 清晰三档缩略图，历史缩略图宽高与图书馆卡片宽度可调；缩略图取图规则（最后视频 / 最后输出 / 第一个输出）；6 语言（中 / 英 / 繁 / 日 / 韩 / 西）与缩写语言胶囊、3 套主题（青瓷绿 / PromptHistory 暗色 / 亮色）、T 按钮拖动定位记忆；小铃铛查看更新日志与三大核心说明。 |
 
 ![分类图书馆：多级文件夹树与折叠展开](docs/history-pro-folder-tree.png)
@@ -137,7 +140,7 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 
 | 功能模块 | 具体功能 |
 | --- | --- |
-| 一键进入与 A/B 槽位 | `⇄ 打开对比` 并入顶部中央三键胶囊最右侧；蓝色 A、橙色 B，选中实心带 ✓，支持交换 A/B。 |
+| 一键进入与 A/B 槽位 | `⇄ 打开对比` 并入顶部中央三键胶囊最右侧；对比视图顶部正中央也有同款三键胶囊，可直接切回历史 / 图书馆，对比保持全屏；蓝色 A、橙色 B，选中实心带 ✓，支持交换 A/B。 |
 | 图像对比 | 中缝（拖动分缝揭示细微差异）、横向并排、上下排列，后两种可拖中线调比例。 |
 | 视频对比 | 两路同步开播、时间轴一致，短片播完停在末帧等待；支持播放 / 暂停、重播，空格播放 / 暂停、`Esc` 退出。 |
 | 本地对比 | 「本地 A / 本地 B」选文件，或直接把文件拖入窗口（左半进 A、右半进 B），图像视频都支持，仅本会话预览。 |
@@ -288,7 +291,8 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 
 - **清理模型缓存**：卸载 ComfyUI 管理的已加载模型，释放它们占用的显存；下次使用时需要重新加载。默认关闭，适合需要反复使用固定模型的工作流。
 - **清理执行缓存**：清空节点执行结果缓存，并回收未被引用的 Python 对象和 PyTorch 未使用的显存缓存。模型开关关闭时，已加载模型会保留；节点结果缓存清空后，下次运行可能需要重新计算节点。
-- 两个开关都关闭时不执行清理。只想保留固定模型并清理执行结果时，只开启 **清理执行缓存**。
+- **清理内存**：工作流结束后执行完整 GC，清空 PyTorch CPU 缓存分配器，并把 ComfyUI 进程闲置的内存页归还系统；不影响其它程序。
+- 三个开关都关闭时不执行清理。只想保留固定模型并清理执行结果时，只开启 **清理执行缓存**。
 
 ### 输出
 
@@ -486,6 +490,17 @@ IMAGE / MASK 的透传节点，兼作空值保护：
 - 图像输入为空时，输出一张**极小的空白 IMAGE / MASK**，让下游节点仍拿到合法张量，工作流不会因空值报错而中断。
 - 没有额外参数，是纯工具节点。
 
+<a name="zh-node-20"></a>
+
+## 20. Time・小红点注释
+
+画布上的浮动注释，平时只显示一个渐变小红点：
+
+- **点击红点**展开注释框，红点固定在框的左下角并保持不动；**双击框内**编辑文字，点击空白处收起。
+- **⚙ 设置**：字号、红点大小、9 种颜色风格，以及吸附开关。
+- **吸附**：开启后拖到其它节点上即可附着，之后只能在宿主节点内移动并跟随宿主移动。
+- 红点随画布缩放，注释框与设置面板保持固定屏幕尺寸；始终显示在节点之上、低于 ComfyUI 面板。
+
 <a name="zh-license"></a>
 
 ## License
@@ -496,7 +511,7 @@ IMAGE / MASK 的透传节点，兼作空值保护：
 
 # English
 
-Time image is a small pack of **nineteen ComfyUI nodes** (current version **2.10.1**). All nodes share a default green palette, which can still be changed per node on the canvas. The nodes are introduced below in order:
+Time image is a small pack of **twenty ComfyUI nodes** (current version **2.10.2**). All nodes share a default green palette, which can still be changed per node on the canvas. The nodes are introduced below in order:
 
 <details open>
 <summary>📑 Quick navigation · jump to a section (click to collapse)</summary>
@@ -527,6 +542,7 @@ Time image is a small pack of **nineteen ComfyUI nodes** (current version **2.10
 - [17. Time・Multi Image Compare](#en-node-17)
 - [18. Time・Image Scale](#en-node-18)
 - [19. Time・Image Gate](#en-node-19)
+- [20. Time・Pin Note](#en-node-20)
 - [License](#en-license)
 
 </details>
@@ -552,7 +568,8 @@ Time image is a small pack of **nineteen ComfyUI nodes** (current version **2.10
 | 17 | **Time・Multi Image Compare** | Result-only viewer: takes the IMAGE from Multi Image Layout and shows it with ComfyUI's native preview. |
 | 18 | **Time・Image Scale** | Scale an image (and optional mask) by its own aspect ratio: pin the shortest / longest edge in pixels or pick a megapixel target, with optional multiple alignment. Empty input stays empty. |
 | 19 | **Time・Image Gate** | Pass IMAGE / MASK through; when the image is empty, output a tiny blank image so downstream nodes keep running and the workflow does not break. |
-| 20 | **Time・Null-safe Batch Image** (node type `TimeCharStudioImageBatch`, moved from the Time CharStudio pack; re-add this node in old workflows) | Batch up to six image inputs, skipping disconnected or empty lanes; returns null when all are empty. Useful for merging the six workbench outputs. |
+| 20 | **Time・Pin Note** | A gradient red pin on the canvas; click to expand the note box, double-click to edit. Settings offer font size, dot size, colour styles and snap-to-node. |
+| 21 | **Time・Null-safe Batch Image** (node type `TimeCharStudioImageBatch`, moved from the Time CharStudio pack; re-add this node in old workflows) | Batch up to six image inputs, skipping disconnected or empty lanes; returns null when all are empty. Useful for merging the six workbench outputs. |
 
 These nodes do not download models or model weights. The image compositing node uses OpenCV, which is already available in this ComfyUI environment. If you move it to an installation without OpenCV, install `opencv-python` in that ComfyUI Python environment.
 
@@ -590,7 +607,7 @@ Manual install: put the `Time-image` folder in `ComfyUI/custom_nodes/`, then sta
 | Area | Features |
 | --- | --- |
 | Automatic capture | Two-stage capture at submit and after run, matched by run ID; **Exclude preview-image** is on by default so only "Save Image" outputs are archived and the history stays clean. |
-| Full metadata | Prompts (post-run / combined text, positive, negative, other, notes), random seeds, model and LoRA selections, node parameters and wiring, sampler time, generation time, resolution, workflow name and ID, run ID, file size and video duration. |
+| Full metadata | Prompts (post-run / combined text, positive, negative, other, notes; runtime noise filtered and real prompts restored), random seeds, model and LoRA selections, node parameters and wiring, sampler time, generation time, resolution, workflow name and ID, run ID, file size and video duration. |
 | Browsing | One card per run: date, workflow, resolution, generation time, size (plus video duration), node count, seed chips and quick actions. The detail dialog groups outputs, basic info, seeds first, prompt sections, models / LoRA and node parameters; parameters can be filtered by node number, name or key. |
 | Prompt fidelity | Keeps original line breaks, deduplicates across sections, and falls back to full source text for older records. |
 | Search and paging | Keyword search (prompt / workflow / filename / note), workflow, status, favourites only, date range and Today / 3 / 7 / 30-day shortcuts, clear filters; history is fixed at 20 items per page with previous / next / page jump and auto scroll-to-top. |
@@ -613,8 +630,9 @@ Manual install: put the `Time-image` folder in `ComfyUI/custom_nodes/`, then sta
 | Pagination | Previous / next / page jump / items per page, scroll-to-top on page change; favouriting or deleting keeps the current page. Settings display "History: 20 per page · Library: N per page". |
 | Folders | All / ♥ Favourites / Uncategorized / custom, with subfolders, collapse / expand, create folder / subfolder, delete selected folder (with confirmation) and four equal-width sidebar buttons; "Move to" files a card into any folder. |
 | Protected archive | Moving to Favourites or a custom folder copies the original to `TimeImageGallery/kept/`, so clearing the default output won't lose it. Clear affects only the current folder (in Favourites it only removes favourite flags) and always asks for confirmation. |
-| Favourites and notes | Heart at the thumbnail's top-left (same size as the `✕` delete at top-right), Favourites view / favourites-only filter; display name and note saved to disk, editable in the lightbox and detail panel. |
-| Upload and viewing | Upload images / videos by button or drag-and-drop into the current folder, with unrecorded assets clearly marked; lightbox supports zoom, pan, `←` `→` browsing and `Esc` to close. |
+| Favourites and notes | Heart at the thumbnail's top-left (same size as the `✕` delete at top-right), Favourites view / favourites-only filter; display name and note saved to disk, editable in the lightbox and detail panel. Renaming also renames the physical file and archive copy, avoiding name collisions. |
+| Screenshot | "Screenshot" button on the right of the detail dialog: images keep their original bytes, videos capture only the clean frame (no controls or timeline), saved to the root of `output`. |
+| Upload and viewing | Upload images / videos by button or drag-and-drop into the current folder, with unrecorded assets clearly marked; lightbox supports zoom, pan, `←` `→` browsing, Space to play / pause video, and `Esc` to close. |
 | Settings and personalisation | Custom root folder with one-click migration (shows source size, copies path, safe-delete hint); thumbnail quality (Economy / Default / Sharp), history thumbnail size and library card width; cover pick rule (last video / last output / first output); 6 languages (Simplified Chinese / English / Traditional Chinese / Japanese / Korean / Spanish) with a compact language pill, 3 themes (Celadon Green / PromptHistory Dark / Light), remembered T button position, and a bell for changelog and core-feature notes. |
 
 ![Classified Library: nested folder tree with collapse / expand](docs/history-pro-folder-tree.png)
@@ -631,7 +649,7 @@ Manual install: put the `Time-image` folder in `ComfyUI/custom_nodes/`, then sta
 
 | Area | Features |
 | --- | --- |
-| Entry and slots | `⇄ Open compare` sits at the right end of the centred top pill; blue A and orange B are solid with a ✓ when selected, with swap A/B supported. |
+| Entry and slots | `⇄ Open compare` sits at the right end of the centred top pill; the full-screen compare view also carries the same centred three-key pill to jump straight back to History / Library. Blue A and orange B are solid with a ✓ when selected, with swap A/B supported. |
 | Image modes | Split wipe (drag the divider to reveal subtle differences), Horizontal (side by side) and Vertical (stacked); the latter two allow dragging the divider to adjust proportion. |
 | Synchronised video | Both videos play from a shared clock and the shorter one holds its last frame; play / pause and replay, Space to toggle play / pause, `Esc` to exit. |
 | Local files | Pick "Local → A / B" or drag files into the window (left half → A, right half → B); images and videos both work and preview only for this session. |
@@ -782,7 +800,8 @@ Add this node to a workflow and queue it. Cleanup is scheduled for after the who
 
 - **Clear model cache:** unloads ComfyUI-managed models and frees their VRAM. They must be loaded again when next used. Off by default, which suits workflows that repeatedly use the same models.
 - **Clear execution cache:** clears cached node execution results, runs Python garbage collection, and empties unused PyTorch device-memory cache. With the model switch off, loaded models stay resident; cached node results are cleared, so some nodes may need to run again on the next prompt.
-- If both switches are off, no cleanup is scheduled. To keep fixed models loaded while clearing execution results, enable only **Clear execution cache**.
+- **Release RAM:** after the workflow finishes, runs a full GC, flushes PyTorch's CPU caching allocator and returns idle ComfyUI process pages to the OS without affecting other programs.
+- If all switches are off, no cleanup is scheduled. To keep fixed models loaded while clearing execution results, enable only **Clear execution cache**.
 
 ### Output
 
@@ -977,6 +996,17 @@ A pass-through node for IMAGE / MASK that also guards against empty values:
 - With an image connected, `image` and `mask` pass through unchanged.
 - When the image input is empty, it outputs a **tiny blank IMAGE / MASK**, so downstream nodes still receive valid tensors and the workflow does not break on null values.
 - No extra parameters — a pure utility node.
+
+<a name="en-node-20"></a>
+
+## 20. Time・Pin Note
+
+A floating canvas note that rests as a small gradient red dot:
+
+- **Click the dot** to expand the note box with the dot anchored at its bottom-left corner and staying put; **double-click inside** to edit text; click blank space to collapse.
+- **⚙ Settings:** font size, dot size, 9 colour styles and a snap toggle.
+- **Snap:** drag onto another node to attach; afterwards the pin can only move inside its host node and follows the host.
+- The dot scales with the canvas, while the note box and settings panel keep a fixed screen size; the pin stays above canvas nodes and below ComfyUI panels.
 
 <a name="en-license"></a>
 
