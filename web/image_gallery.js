@@ -264,6 +264,20 @@ const T = {
     settings: "设置",
     settingsStorage: "存储路径",
     settingsThumb: "缩略图尺寸",
+    settingsCleanup: "清理历史记录",
+    cleanup7: "清理超过 7 天",
+    cleanup30: "清理超过 30 天",
+    cleanup180: "清理超过半年",
+    cleanupHint: "不会清理用户上传的素材、收藏的素材，也不会清理 ComfyUI 里生成的原图、原视频或原音频",
+    cleanupModalTitle: "确认清理历史记录",
+    cleanupModalDesc: "将清理超过 {label} 的历史记录（当前符合条件：{n} 条）。",
+    cleanupModalWarn: "警告：清理后无法恢复，请确认是否继续！",
+    cleanupConfirmBtn: "确认清理",
+    cleanupDone: "已清理 {n} 条历史记录",
+    cleanupFail: "清理失败：{msg}",
+    cleanupLabel7: "7 天",
+    cleanupLabel30: "30 天",
+    cleanupLabel180: "半年（180 天）",
     settingsRestore: "生成恢复",
     collapseFolder: "折叠子文件夹",
     expandFolder: "展开子文件夹",
@@ -502,6 +516,20 @@ const T = {
     settings: "Settings",
     settingsStorage: "Storage Path",
     settingsThumb: "Thumbnail Size",
+    settingsCleanup: "Clean Up History",
+    cleanup7: "Older than 7 days",
+    cleanup30: "Older than 30 days",
+    cleanup180: "Older than 6 months",
+    cleanupHint: "Uploaded media, favorited items, and original images, videos, or audio generated in ComfyUI will not be deleted",
+    cleanupModalTitle: "Confirm History Cleanup",
+    cleanupModalDesc: "This will delete history records older than {label} ({n} matching records).",
+    cleanupModalWarn: "Warning: This action cannot be undone!",
+    cleanupConfirmBtn: "Confirm Delete",
+    cleanupDone: "Cleaned up {n} history records",
+    cleanupFail: "Cleanup failed: {msg}",
+    cleanupLabel7: "7 days",
+    cleanupLabel30: "30 days",
+    cleanupLabel180: "6 months (180 days)",
     settingsRestore: "Generation Restore",
     collapseFolder: "Collapse subfolders",
     expandFolder: "Expand subfolders",
@@ -739,6 +767,20 @@ const T = {
     settings: "設定",
     settingsStorage: "儲存路徑",
     settingsThumb: "縮圖尺寸",
+    settingsCleanup: "清理歷史記錄",
+    cleanup7: "清理超過 7 天",
+    cleanup30: "清理超過 30 天",
+    cleanup180: "清理超過半年",
+    cleanupHint: "不會清理使用者上傳的素材、收藏的素材，也不會清理 ComfyUI 裡生成的原圖、原影片或原音訊",
+    cleanupModalTitle: "確認清理歷史記錄",
+    cleanupModalDesc: "將清理超過 {label} 的歷史記錄（目前符合條件：{n} 條）。",
+    cleanupModalWarn: "警告：清理後無法恢復，請確認是否繼續！",
+    cleanupConfirmBtn: "確認清理",
+    cleanupDone: "已清理 {n} 條歷史記錄",
+    cleanupFail: "清理失敗：{msg}",
+    cleanupLabel7: "7 天",
+    cleanupLabel30: "30 天",
+    cleanupLabel180: "半年（180 天）",
     settingsRestore: "生成恢復",
     collapseFolder: "摺疊子資料夾",
     expandFolder: "展開子資料夾",
@@ -976,6 +1018,20 @@ const T = {
     settings: "設定",
     settingsStorage: "保存先パス",
     settingsThumb: "サムネイルサイズ",
+    settingsCleanup: "履歴のクリーンアップ",
+    cleanup7: "7日以上前を削除",
+    cleanup30: "30日以上前を削除",
+    cleanup180: "半年以上前を削除",
+    cleanupHint: "アップロード素材、お気に入り素材、および ComfyUI で生成された元画像・元動画・元音声は削除されません",
+    cleanupModalTitle: "履歴削除の確認",
+    cleanupModalDesc: "{label}より前の履歴記録を削除します（対象：{n}件）。",
+    cleanupModalWarn: "警告：削除後は復元できません！",
+    cleanupConfirmBtn: "削除を確認",
+    cleanupDone: "{n}件の履歴を削除しました",
+    cleanupFail: "削除に失敗しました：{msg}",
+    cleanupLabel7: "7日",
+    cleanupLabel30: "30日",
+    cleanupLabel180: "半年（180日）",
     settingsRestore: "生成時の復元",
     collapseFolder: "サブフォルダを折りたたむ",
     expandFolder: "サブフォルダを展開",
@@ -1213,6 +1269,20 @@ const T = {
     settings: "설정",
     settingsStorage: "저장 경로",
     settingsThumb: "썸네일 크기",
+    settingsCleanup: "기록 정리",
+    cleanup7: "7일 초과 삭제",
+    cleanup30: "30일 초과 삭제",
+    cleanup180: "6개월 초과 삭제",
+    cleanupHint: "업로드된 미디어, 즐겨찾기 항목 및 ComfyUI에서 생성된 원본 이미지, 비디오 또는 오디오는 삭제되지 않습니다",
+    cleanupModalTitle: "기록 정리 확인",
+    cleanupModalDesc: "{label}보다 오래된 기록을 삭제합니다(대상: {n}개).",
+    cleanupModalWarn: "경고: 삭제 후 복구할 수 없습니다!",
+    cleanupConfirmBtn: "삭제 확인",
+    cleanupDone: "{n}개의 기록을 정리했습니다",
+    cleanupFail: "정리 실패: {msg}",
+    cleanupLabel7: "7일",
+    cleanupLabel30: "30일",
+    cleanupLabel180: "6개월(180일)",
     settingsRestore: "생성 복원",
     collapseFolder: "하위 폴더 접기",
     expandFolder: "하위 폴더 펼치기",
@@ -1450,6 +1520,20 @@ const T = {
     settings: "Ajustes",
     settingsStorage: "Ruta de guardado",
     settingsThumb: "Tamaño de miniatura",
+    settingsCleanup: "Limpiar historial",
+    cleanup7: "Más de 7 días",
+    cleanup30: "Más de 30 días",
+    cleanup180: "Más de 6 meses",
+    cleanupHint: "No se eliminará el material subido, los favoritos ni las imágenes, videos o audios originales generados en ComfyUI",
+    cleanupModalTitle: "Confirmar limpieza del historial",
+    cleanupModalDesc: "Se eliminarán los registros con más de {label} ({n} registros coincidentes).",
+    cleanupModalWarn: "Advertencia: ¡Esta acción no se puede deshacer!",
+    cleanupConfirmBtn: "Confirmar limpieza",
+    cleanupDone: "Se limpiaron {n} registros",
+    cleanupFail: "Error al limpiar: {msg}",
+    cleanupLabel7: "7 días",
+    cleanupLabel30: "30 días",
+    cleanupLabel180: "6 meses (180 días)",
     settingsRestore: "Restauración",
     collapseFolder: "Contraer subcarpetas",
     expandFolder: "Expandir subcarpetas",
@@ -4291,7 +4375,8 @@ function renderLightbox(index) {
   const origRunForLb = runs.find((r) => r.id === run.id) || run;
   const isUploadedVidLb = video && isUploadRecord(origRunForLb);
   const lbToolBtns = [];
-  if (!video) lbToolBtns.push(btnA, btnB, btnCmp);
+  lbToolBtns.push(btnA, btnB);
+  if (!video) lbToolBtns.push(btnCmp);
   lbToolBtns.push(btnEdit);
   if (!isUploadedVidLb) lbToolBtns.push(btnPrompts, btnSend, btnWorkflow);
   const tools = el("div", { class: "tig-lbtools" }, lbToolBtns);
@@ -5379,7 +5464,7 @@ function renderGallery(resetPage, scrollTop) {
     const phBar = el("div", { class: "tig-ph-bar" });
     const phMeta = el("div", { class: "tig-ph-meta" });
     const nodeCount = Number(original.nodeCount) || (Array.isArray(original.nodes) ? original.nodes.length : 0);
-    if (imgs.length && !isUploadVideo) {
+    if (imgs.length) {
       const btnRowA = el("button", { type: "button", class: "tig-ph-btn tig-ph-slot-a", text: t.setA, title: t.setA });
       const btnRowB = el("button", { type: "button", class: "tig-ph-btn tig-ph-slot-b", text: t.setB, title: t.setB });
       const rowPrimaryImg = isUploadRun ? imgs[0] : (imgs[Math.max(0, pickPrimaryImage(imgs))] || imgs[0]);
@@ -5745,6 +5830,104 @@ function openSettingsModal() {
     el("div", { class: "tig-set-row" }, [pinLabel]),
     el("div", { class: "tig-set-row" }, [
       el("span", { style: "font-size:11px;color:var(--tig-dim)", text: t.pinSeedTip }),
+    ]),
+  ]));
+
+  // 4. 清理历史记录（绝对不清理上传素材与收藏素材）
+  const countCleanableRuns = (days) => {
+    const cutoff = Date.now() - days * 86400 * 1000;
+    let count = 0;
+    for (const r of runs) {
+      if (isUploadRecord(r)) continue;
+      if ((r.images || []).some((im) => Boolean(im && im.fav))) continue;
+      const ts = Number(r.time) || 0;
+      if (ts > 0 && ts < cutoff) count += 1;
+    }
+    return count;
+  };
+  const openCleanupConfirmModal = (days, label) => {
+    const old = document.getElementById("tig-cleanup-modal");
+    if (old) old.remove();
+    const matchCount = countCleanableRuns(days);
+    const modalWrap = el("div", {
+      class: "tig-prompt-panel",
+      id: "tig-cleanup-modal",
+      style: "z-index:2147483700",
+    });
+    const card = el("div", { class: "tig-prompt-box", style: "max-width:460px" });
+    const closeConfirm = () => { if (modalWrap.isConnected) modalWrap.remove(); };
+    const head = el("div", { class: "tig-prompt-head" }, [
+      el("h3", { text: t.cleanupModalTitle }),
+      el("button", { type: "button", class: "tig-btn-sm", text: t.close, onClick: closeConfirm }),
+    ]);
+    const body = el("div", { style: "padding:14px 16px;display:flex;flex-direction:column;gap:10px;font-size:13px;line-height:1.6" }, [
+      el("div", {
+        style: "color:var(--tig-text)",
+        text: t.cleanupModalDesc.replace("{label}", label).replace("{n}", String(matchCount)),
+      }),
+      el("div", {
+        style: "padding:8px 10px;border-radius:7px;background:rgba(220,76,76,.14);border:1px solid rgba(220,76,76,.45);color:#ff8f8f;font-weight:700",
+        text: t.cleanupModalWarn,
+      }),
+      el("div", {
+        style: "font-size:11.5px;color:var(--tig-dim)",
+        text: t.cleanupHint,
+      }),
+    ]);
+    const confirmBtn = el("button", {
+      type: "button",
+      class: "tig-btn-sm",
+      style: "background:#c94040;border-color:#d95555;color:#fff;font-weight:700;padding:6px 14px",
+      text: t.cleanupConfirmBtn,
+    });
+    confirmBtn.addEventListener("click", async () => {
+      if (confirmBtn.disabled) return;
+      confirmBtn.disabled = true;
+      try {
+        const data = await jsonPost("/time-image/gallery/cleanup", { days });
+        if (!data?.ok) throw new Error(data?.error || "cleanup failed");
+        if (Array.isArray(data.runs)) runs = data.runs;
+        if (Array.isArray(data.folders)) folders = data.folders;
+        renderSide();
+        renderGallery(true);
+        flashToast(t.cleanupDone.replace("{n}", String(data.deleted ?? 0)));
+        closeConfirm();
+      } catch (err) {
+        flashToast(t.cleanupFail.replace("{msg}", err?.message || String(err)));
+        confirmBtn.disabled = false;
+      }
+    });
+    const foot = el("div", {
+      style: "display:flex;justify-content:flex-end;gap:8px;padding:10px 16px;border-top:1px solid var(--tig-div)",
+    }, [
+      el("button", { type: "button", class: "tig-btn-sm", text: t.cancel, onClick: closeConfirm }),
+      confirmBtn,
+    ]);
+    card.appendChild(head);
+    card.appendChild(body);
+    card.appendChild(foot);
+    modalWrap.appendChild(card);
+    modalWrap.addEventListener("click", (e) => { if (e.target === modalWrap) closeConfirm(); });
+    document.body.appendChild(modalWrap);
+  };
+  box.appendChild(el("div", { class: "tig-set-sec" }, [
+    el("div", { class: "tig-set-title", text: t.settingsCleanup }),
+    el("div", { class: "tig-set-row", style: "gap:8px" }, [
+      el("button", {
+        type: "button", class: "tig-btn-sm", text: t.cleanup7,
+        onClick: () => openCleanupConfirmModal(7, t.cleanupLabel7),
+      }),
+      el("button", {
+        type: "button", class: "tig-btn-sm", text: t.cleanup30,
+        onClick: () => openCleanupConfirmModal(30, t.cleanupLabel30),
+      }),
+      el("button", {
+        type: "button", class: "tig-btn-sm", text: t.cleanup180,
+        onClick: () => openCleanupConfirmModal(180, t.cleanupLabel180),
+      }),
+    ]),
+    el("div", { class: "tig-set-row" }, [
+      el("span", { style: "font-size:11px;color:var(--tig-dim)", text: t.cleanupHint }),
     ]),
   ]));
 

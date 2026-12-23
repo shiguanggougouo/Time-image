@@ -2,7 +2,7 @@
 
 > **授权声明 / License**：本项目采用[专有个人使用许可](LICENSE)——**允许自由安装和使用，用本节点创作的图像可用于商业用途；但未经作者书面许可，不得修改源码 / 前端资源 / 目录数据后重新分发，不得打包进其他节点或插件，也不得以其他名称发布衍生版本。** 唯一官方渠道为 ComfyUI Manager / Registry（`time-image`、`time-charstudio`）及作者 GitHub 仓库。
 
-Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版本 **2.9.4**）。整套节点默认使用统一的深绿色系，也可以在画布上单独调整某个节点的颜色。下面按顺序介绍：
+Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版本 **2.10.1**）。整套节点默认使用统一的深绿色系，也可以在画布上单独调整某个节点的颜色。下面按顺序介绍：
 
 <details open>
 <summary>📑 快速导航 · 点击直达（可收起）</summary>
@@ -100,6 +100,7 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 | 浏览展示 | 每次生成一张卡片：日期、工作流、分辨率、生成时长、大小（视频附播放时长），右侧显示节点数、种子标签与快捷操作；详情弹窗分区展示输出图像/视频、基本信息、随机种子优先、提示词各分区、模型与 LoRA、节点参数，参数可按节点号、名称或参数名筛选。 |
 | 提示词保真 | 保留原始换行、跨分区去重，旧记录自动兜底显示完整原文。 |
 | 查询筛选 | 关键词搜索（提示词 / 工作流 / 图像名 / 备注）、工作流、状态、仅收藏、时间范围与「今天 / 近 3 天 / 近 7 天 / 近 30 天」快捷筛选、一键清除；历史固定每页 20 条，带上一页 / 下一页 / 页码跳转，翻页后自动回顶。 |
+| 历史清理 | 设置中可按「超过 7 天 / 30 天 / 半年（180 天）」清理旧历史记录，确认弹窗显示符合条件条数与不可恢复警告；永不删除上传素材、收藏素材及 ComfyUI 原图 / 原视频 / 原音频，并同步清理缩略图与归档副本。 |
 | 复制导出 | 复制种子 / 全部种子 / 正向 / 反向 / 全部提示词 / 文件名 / 记录 JSON / 运行 ID / 图片。 |
 | 素材复用 | 「发送到画布」把图复制到 input 并新建加载节点，不改现有工作流。 |
 | 工作流恢复 | 读取图片内嵌工作流，完整恢复节点、连线与参数；无内嵌信息时新建工作流并放入加载节点。设置「生成恢复」还会自动回填真实种子并设为固定（fixed），保证复现结果。 |
@@ -493,7 +494,7 @@ IMAGE / MASK 的透传节点，兼作空值保护：
 
 # English
 
-Time image is a small pack of **nineteen ComfyUI nodes** (current version **2.9.4**). All nodes share a default green palette, which can still be changed per node on the canvas. The nodes are introduced below in order:
+Time image is a small pack of **nineteen ComfyUI nodes** (current version **2.10.1**). All nodes share a default green palette, which can still be changed per node on the canvas. The nodes are introduced below in order:
 
 <details open>
 <summary>📑 Quick navigation · jump to a section (click to collapse)</summary>
@@ -591,6 +592,7 @@ Manual install: put the `Time-image` folder in `ComfyUI/custom_nodes/`, then sta
 | Browsing | One card per run: date, workflow, resolution, generation time, size (plus video duration), node count, seed chips and quick actions. The detail dialog groups outputs, basic info, seeds first, prompt sections, models / LoRA and node parameters; parameters can be filtered by node number, name or key. |
 | Prompt fidelity | Keeps original line breaks, deduplicates across sections, and falls back to full source text for older records. |
 | Search and paging | Keyword search (prompt / workflow / filename / note), workflow, status, favourites only, date range and Today / 3 / 7 / 30-day shortcuts, clear filters; history is fixed at 20 items per page with previous / next / page jump and auto scroll-to-top. |
+| History cleanup | In Settings, clear records older than 7 / 30 / 180 days with a confirmation dialog showing the matching count and an irreversible warning. Uploaded media, favourites and original ComfyUI images, videos or audio are never deleted; thumbnails and archive copies are cleaned up together. |
 | Copy and export | Copy seed / all seeds / positive / negative / all prompts / filename / record JSON / run ID / image. |
 | Asset reuse | "Send to canvas" copies the image into input and creates a new Load Image node without touching the current workflow. |
 | Workflow restoration | Opens the embedded workflow with nodes, links and settings intact, or creates a new workflow with a loader node when no metadata exists. "Generation restore" refills the actual seed and locks the control mode to fixed for faithful reproduction. |
