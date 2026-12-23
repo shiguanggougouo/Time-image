@@ -718,6 +718,19 @@ app.registerExtension({
         if (!node.inputs.some((input) => input?.name === name)) node.addInput(name, "IMAGE");
       }
     }
+    let hoveredSlotIndex = null;
+    let hoveredSlotType = null; // "replace" | "add" | null
+    let hoveredInNode = false;
+    root.addEventListener("mouseenter", () => { hoveredInNode = true; });
+    root.addEventListener("mouseleave", () => {
+      hoveredInNode = false;
+      hoveredSlotIndex = null;
+      hoveredSlotType = null;
+    });
+    strip.addEventListener("mouseleave", () => {
+      hoveredSlotIndex = null;
+      hoveredSlotType = null;
+    });
     function render() {
       strip.replaceChildren();
       const items = read();
@@ -738,6 +751,20 @@ app.registerExtension({
           img.onload = updateMP;
           img.style.cssText = `display:block;width:62px;height:62px;object-fit:cover;border:1px solid ${controlled ? "#f0b429" : item.enabled ? "#08b88a" : "#45474b"};border-radius:7px;cursor:zoom-in;background:#333;box-sizing:border-box;${controlled || item.enabled ? "" : "filter:grayscale(1);opacity:.45"}`;
           bindReplacementDrop(img, index);
+          if (!controlled) {
+            const origBorder = `1px solid ${item.enabled ? "#08b88a" : "#45474b"}`;
+            tile.addEventListener("mouseenter", () => {
+              hoveredSlotIndex = index;
+              hoveredSlotType = "replace";
+              img.style.borderColor = "#29d6a5";
+              img.style.boxShadow = "0 0 0 1px #29d6a5";
+            });
+            tile.addEventListener("mouseleave", () => {
+              if (hoveredSlotIndex === index) { hoveredSlotIndex = null; hoveredSlotType = null; }
+              img.style.border = origBorder;
+              img.style.boxShadow = "";
+            });
+          }
           img.onclick = () => { previewImage.src = imageURL(item.name); preview.style.display = "flex"; };
           const footer = document.createElement("div"); footer.style.cssText = "display:flex;align-items:center;justify-content:center;gap:3px;width:62px;max-width:62px;margin:3px auto 0;box-sizing:border-box;overflow:hidden;white-space:nowrap";
           const enable = document.createElement("input"); enable.type = "checkbox"; enable.checked = item.enabled !== false; enable.title = t("enableImage"); enable.style.cssText = "margin:0;flex:0 0 auto";
@@ -770,8 +797,19 @@ app.registerExtension({
         } else if (index === items.length) {
           const plus = document.createElement("button"); plus.textContent = "+"; plus.title = t("addImage");
           plus.style.cssText = "display:block;width:62px;height:62px;margin:0 auto;border:1px dashed #62656b;border-radius:7px;background:#191a1c;color:#b7bbc2;font-size:22px;cursor:pointer;box-sizing:border-box";
-          plus.onmouseenter = () => { plus.style.color = "#08b88a"; plus.style.borderColor = "#08b88a"; };
-          plus.onmouseleave = () => { plus.style.color = "#b7bbc2"; plus.style.borderColor = "#62656b"; };
+          plus.onmouseenter = () => {
+            hoveredSlotIndex = index;
+            hoveredSlotType = "add";
+            plus.style.color = "#08b88a";
+            plus.style.borderColor = "#08b88a";
+            plus.style.boxShadow = "0 0 0 1px #08b88a";
+          };
+          plus.onmouseleave = () => {
+            if (hoveredSlotIndex === index) { hoveredSlotIndex = null; hoveredSlotType = null; }
+            plus.style.color = "#b7bbc2";
+            plus.style.borderColor = "#62656b";
+            plus.style.boxShadow = "";
+          };
           plus.onclick = () => { replaceIndex = null; picker.multiple = true; picker.click(); }; tile.append(plus);
         } else {
           const empty = document.createElement("div");
@@ -916,9 +954,12 @@ app.registerExtension({
     root.ondragover = (event) => { event.preventDefault(); root.style.outline = "1px solid #08b88a"; };
     root.ondragleave = () => { root.style.outline = ""; };
     root.ondrop = async (event) => { event.preventDefault(); root.style.outline = ""; if (controls.enable_images?.value) try { await addFiles(event.dataTransfer.files); } catch (error) { console.error(error); } };
-    // Ctrl+V from Time-image gallery "Copy Image": replace the first enabled image slot on this node.
+    // Ctrl+V: hovering an existing non-external tile replaces that slot;
+    // hovering the "+" slot, elsewhere inside the node, or pasting while the node
+    // is selected/focused defaults to appending into the "+" slot (adding if empty).
     const onPasteImage = async (event) => {
       if (event.defaultPrevented || !controls.enable_images?.value) return;
+      const hasHover = hoveredSlotIndex !== null && hoveredSlotType !== null;
       // ComfyUI >=1.60 exposes selectedItems.selectedNodes as a plain
       // { [node.id]: node } map; older versions used a Set or an Array.
       const selected = app.canvas?.selectedItems?.selectedNodes || app.canvas?.selected_nodes;
@@ -928,7 +969,7 @@ app.registerExtension({
         else if (Array.isArray(selected)) nodeSelected = selected.includes(node);
         else nodeSelected = selected[node.id] === node || Object.values(selected).includes(node);
       }
-      if (!nodeSelected && !root.contains(document.activeElement)) return;
+      if (!hasHover && !hoveredInNode && !nodeSelected && !root.contains(document.activeElement)) return;
       const clipItems = [...(event.clipboardData?.items || [])];
       const imageItem = clipItems.find((item) => item.kind === "file" && /^image\//.test(item.type));
       const file = imageItem?.getAsFile?.()
@@ -936,14 +977,22 @@ app.registerExtension({
       if (!file) return;
       const items = read();
       const external = connectedImageInputIndices();
-      const targetIndex = items.findIndex((item, i) => item.enabled !== false && !external.has(i));
-      if (targetIndex < 0) return;
+      if (hasHover && hoveredSlotType === "replace" && items[hoveredSlotIndex] && !external.has(hoveredSlotIndex)) {
+        const targetIndex = hoveredSlotIndex;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        try {
+          items[targetIndex].name = await upload(file, false);
+          write(items);
+        } catch (error) { console.error("Failed to replace image by paste:", error); }
+        return;
+      }
+      if (items.length >= MAX_IMAGES) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       try {
-        items[targetIndex].name = await upload(file, false);
-        write(items);
-      } catch (error) { console.error("Failed to replace image by paste:", error); }
+        await addFiles([file]);
+      } catch (error) { console.error("Failed to add image by paste:", error); }
     };
     window.addEventListener("paste", onPasteImage, true);
     const priorOnRemove = node.onRemoved;
