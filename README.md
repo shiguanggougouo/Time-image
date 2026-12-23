@@ -147,6 +147,8 @@ Time image 是一个包含 **十九个 ComfyUI 节点** 的小套装（当前版
 
 ![A/B 对比：横向模式左右并排播放两个视频](docs/gallery-ab-horizontal-video.jpg)
 
+![A/B 对比：节点参数四分组与「仅看差异」对照](docs/gallery-ab-node-params.jpg)
+
 <a name="zh-node-2"></a>
 
 ## 2. Time・提示词 + 图像 + 分辨率
@@ -638,6 +640,8 @@ Manual install: put the `Time-image` folder in `ComfyUI/custom_nodes/`, then sta
 ![A/B compare: split-wipe mode, drag the divider to reveal A and B](docs/image-gallery-ab-compare.jpg)
 
 ![A/B compare: horizontal mode with two videos playing side by side](docs/gallery-ab-horizontal-video.jpg)
+
+![A/B compare: node parameters in four groups with differences-only filtering](docs/gallery-ab-node-params.jpg)
 
 <a name="en-node-2"></a>
 
