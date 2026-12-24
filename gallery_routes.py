@@ -564,11 +564,14 @@ def _unique_stem(stem, taken):
     return None
 
 
-def _folder_taken_stems(data, folder, exclude_image=None, exclude_paths=None):
+def _folder_taken_stems(data, folder, exclude_image=None, exclude_paths=None,
+                        exclude_run_index=None):
     """Collect stems already claimed inside one gallery folder.
 
-    Covers index entries (custom names and plain filenames) and physical files
-    under kept/<folder>/, excluding this image's own entry and its own files.
+    Only names belonging to kept/<folder>/ count: display names declared in the
+    index for that folder plus physical files under kept/<folder>/. Default
+    output filenames (image["filename"]) never constrain gallery names, because
+    renaming must not touch the generated files in output/.
     """
     taken = set()
     folder = str(folder or DEFAULT_FOLDER)
@@ -576,15 +579,16 @@ def _folder_taken_stems(data, folder, exclude_image=None, exclude_paths=None):
     for r in data.get("runs", []):
         if str(r.get("folder", DEFAULT_FOLDER) or DEFAULT_FOLDER) != folder:
             continue
-        for im in r.get("images", []):
+        for idx, im in enumerate(r.get("images", [])):
             if exclude_image is not None and im is exclude_image:
+                continue
+            if (exclude_run_index is not None
+                    and r.get("id") == exclude_run_index[0]
+                    and idx == exclude_run_index[1]):
                 continue
             nm = _safe_rename_stem(im.get("name", ""))
             if nm:
                 taken.add(nm.lower())
-            fn = str(im.get("filename", "") or "")
-            if fn and "__" not in fn[:64]:
-                taken.add(Path(fn).stem.lower())
     cat_dir = KEPT / folder
     if cat_dir.is_dir():
         try:
@@ -608,23 +612,24 @@ def _unique_target(target):
 
 
 def _rename_image_files(data, run, index, name):
-    """Rename the physical media file (and kept copies) to match ``name``.
+    """Rename ONLY kept/<category>/ copies to match ``name``.
 
-    The disk filename is driven ONLY by the display name; notes never affect
-    filenames. Within one gallery folder names are unique: duplicates get
-    _1, _2, ... appended and the final name is written back to ``image``.
-    Returns the final stem actually used, or None when nothing was renamed.
+    The live ComfyUI output/temp original is never touched: ``image["filename"]``
+    stays as generated so default output files keep their original names.
+    Notes never affect filenames. Within one gallery folder names are unique:
+    duplicates get _1, _2, ... appended and the final stem is written back to
+    ``image["name"]`` so the UI and the classified file agree. Unclassified
+    items store the name as metadata only (applied when they are archived).
+    Returns the final stem actually used, or None on disk failure.
     """
     image = run.get("images", [])[index]
     base_stem = _safe_rename_stem(name)
     if not base_stem:
         return None
-    old_filename = str(image.get("filename", "") or "")
-    ext = Path(old_filename).suffix
+    ext = Path(str(image.get("filename", "") or "")).suffix
     if ext and base_stem.lower().endswith(ext.lower()):
         base_stem = base_stem[:-len(ext)]
 
-    src = _live_source_path(image)
     own_archs = []
     for rel in _archives(image):
         if isinstance(rel, str) and "/" in rel:
@@ -634,73 +639,41 @@ def _rename_image_files(data, run, index, name):
                 if p.is_file():
                     own_archs.append((cat, fname, p))
     own_paths = [p for _, _, p in own_archs]
-    if src is not None:
-        own_paths.append(src)
     taken = _folder_taken_stems(data, run.get("folder", DEFAULT_FOLDER),
                                 exclude_image=image, exclude_paths=own_paths)
     new_stem = _unique_stem(base_stem, taken)
     if not new_stem:
         return None
-    new_filename = new_stem + ext
 
-    # 1. Original output/temp file (kept-only uploads are handled in step 2).
-    final_stem = new_stem
-    if src is not None:
-        if src.name == new_filename:
-            image["filename"] = new_filename
-        else:
-            target = _unique_target(src.with_name(new_filename))
-            if target is None or target.resolve() == src.resolve():
-                return None
-            try:
-                src.rename(target)
-            except OSError:
-                # Never write back a display name that does not exist on disk.
-                return None
-            actual_name = target.name
-            image["filename"] = actual_name
-            final_stem = target.stem
-            new_filename = actual_name
-            # Other index entries referencing the same physical file must
-            # follow the rename so their links do not dangle.
-            kind = str(image.get("type", "output") or "output")
-            sub = str(image.get("subfolder", "") or "")
-            for other_run in data["runs"]:
-                for other in other_run.get("images", []):
-                    if (other.get("filename") == old_filename
-                            and str(other.get("type", "output") or "output") == kind
-                            and str(other.get("subfolder", "") or "") == sub):
-                        other["filename"] = actual_name
-    else:
-        # Kept-only assets: filename itself becomes the display name.
-        image["filename"] = new_filename
-
-    # 2. Kept archive copies (favorite / folder copies). Named items use the
-    # exact display name without the legacy run_id__index__ prefix.
     own_rels = {cat + "/" + fname for cat, fname, _ in own_archs}
     updated = []
+    ok = True
     for cat, fname, old in own_archs:
-        want = final_stem + (Path(fname).suffix or ext)
+        want = new_stem + (Path(fname).suffix or ext)
         if old.name == want:
             updated.append(cat + "/" + fname)
             continue
         target = _unique_target(old.with_name(want))
         if target is None or target.resolve() == old.resolve():
             updated.append(cat + "/" + fname)
+            ok = False
             continue
         try:
             old.rename(target)
             updated.append(cat + "/" + target.name)
         except OSError:
             updated.append(cat + "/" + fname)
+            ok = False
     # Preserve entries outside this image's own rename, including dangling
     # references, so self-heal can still detect and repair missing copies.
     for rel in _archives(image):
         if not isinstance(rel, str) or rel not in own_rels:
             updated.append(rel)
+    if not ok:
+        return None
     image["archives"] = updated
-    image["name"] = final_stem
-    return final_stem
+    image["name"] = new_stem
+    return new_stem
 
 
 def _video_frame(source, target, width_hint=0, height_hint=0):
@@ -965,7 +938,8 @@ def _archive_image(run_id, index, image, category):
             # 同文件夹重名（包括索引中已声明但文件在别处的名称）自动加 _1/_2。
             ext = Path(fname).suffix or Path(str(image.get("filename", "") or "")).suffix
             own_src = [source] if source.resolve().parent == target_dir.resolve() else None
-            taken = _folder_taken_stems(_read(), category, exclude_image=image, exclude_paths=own_src)
+            taken = _folder_taken_stems(_read(), category, exclude_paths=own_src,
+                                        exclude_run_index=(run_id, index))
             stem = _unique_stem(custom, taken)
             if not stem:
                 return None
@@ -1021,7 +995,8 @@ def _move_archive_only_image(run_id, index, image, old_cat, new_cat):
         custom = _safe_rename_stem(image.get("name", ""))
         if custom:
             ext = Path(old_name).suffix or Path(str(image.get("filename", "") or "")).suffix
-            taken = _folder_taken_stems(_read(), new_cat, exclude_image=image, exclude_paths=[src])
+            taken = _folder_taken_stems(_read(), new_cat, exclude_paths=[src],
+                                        exclude_run_index=(run_id, index))
             stem = _unique_stem(custom, taken)
             if not stem:
                 return False
