@@ -466,7 +466,8 @@ def _write(data):
         tmp.replace(INDEX)
 
 
-def _source_path(item):
+def _live_source_path(item):
+    """Resolve a live ComfyUI output/temp file (or legacy root upload file)."""
     kind = str(item.get("type", "output") or "output")
     if item.get("rootUpload"):
         base = ROOT
@@ -482,6 +483,19 @@ def _source_path(item):
     except ValueError:
         return None
     return path if path.is_file() else None
+
+
+def _source_path(item):
+    """Resolve the physical media: live output first, then kept/<category>/ copy.
+
+    Uploads live directly under kept/<category>/ just like archived history
+    assets, so their canonical file is found through the archives list.
+    """
+    path = _live_source_path(item)
+    if path is not None:
+        return path
+    path, _ = _archived_path(item)
+    return path
 
 
 def _safe_rename_stem(name):
@@ -514,8 +528,8 @@ def _rename_image_files(data, run, index, name):
     if new_filename == old_filename:
         return
 
-    # 1. Original output/temp file.
-    src = _source_path(image)
+    # 1. Original output/temp file (kept-only uploads are handled in step 2).
+    src = _live_source_path(image)
     if src is not None and src.name != new_filename:
         target = _unique_target(src.with_name(new_filename))
         if target is not None:
@@ -814,6 +828,46 @@ def _archive_image(run_id, index, image, category):
         return rel
     except (OSError, ValueError):
         return None
+
+
+def _move_archive_only_image(run_id, index, image, old_cat, new_cat):
+    """Move an asset whose only physical home is kept/<old_cat>/ into kept/<new_cat>/.
+
+    Uploads and archived history assets share the same on-disk layout, so
+    re-categorizing simply relocates the single canonical file instead of
+    copying it and leaving a stray second copy behind.
+    """
+    if _live_source_path(image) is not None:
+        return False
+    new_cat = _valid_folder(new_cat) or ""
+    if not new_cat:
+        return False
+    rels = _archives(image)
+    old_rel = None
+    for rel in rels:
+        if isinstance(rel, str) and "/" in rel and _arch_cat(rel) == old_cat:
+            old_rel = rel
+            break
+    if not old_rel:
+        return False
+    old_name = old_rel.rsplit("/", 1)[1]
+    src = KEPT / old_cat / old_name
+    if not src.is_file():
+        return False
+    target_dir = KEPT / new_cat
+    try:
+        target_dir.mkdir(parents=True, exist_ok=True)
+        target = _unique_target(
+            target_dir / _arch_name(run_id, index, str(image.get("filename", "") or old_name))
+        )
+        if target is None:
+            return False
+        if src.resolve() != target.resolve():
+            src.rename(target)
+        image["archives"] = [new_cat + "/" + target.name if r == old_rel else r for r in rels]
+        return True
+    except (OSError, ValueError):
+        return False
 
 
 def _drop_archive_one(run_id, index, category):
@@ -1482,11 +1536,14 @@ async def gallery_move(request):
                 # into the new folder when it is not the default one.
                 if previous != name:
                     for index, image in enumerate(images):
+                        if _move_archive_only_image(run_id, index, image, previous, name):
+                            continue
                         _drop_archive_one(run_id, index, previous)
                         _archives_drop_cat(image, previous)
                 if name != DEFAULT_FOLDER:
                     for index, image in enumerate(images):
-                        _archive_image(run_id, index, image, name)
+                        if not any(_arch_cat(r) == name for r in _archives(image)):
+                            _archive_image(run_id, index, image, name)
                 break
         _write(data)
         return data
@@ -1866,10 +1923,9 @@ async def gallery_upload(request):
         folder = _valid_folder(raw_folder)
         if not folder:
             return web.json_response({"ok": False, "error": "invalid folder name"}, status=400)
-        # 上传素材统一放进当前设置的存储根目录下，避免另起 output/TimeImageGalleryUploads
-        sub = "uploads"
-        dest_dir = ROOT / sub
-        dest_dir.mkdir(parents=True, exist_ok=True)
+        # 上传素材与归类历史素材采用完全相同的磁盘布局：
+        # kept/<分类>/<run_id>__0__<文件名>，缩略图在 thumbs/，不另建 uploads 目录。
+        category = folder
 
         parse_meta = PARSE_UPLOAD_META
         q_parse = request.query.get("parseMeta")
@@ -1878,15 +1934,22 @@ async def gallery_upload(request):
 
         def _write_files():
             written = []
-            for fname, blob in saved:
+            now_ms = int(time.time() * 1000)
+            for i, (fname, blob) in enumerate(saved):
+                run_id = "r_%d_%s" % (now_ms + i, os.urandom(3).hex())
                 safe = re.sub(r"[^A-Za-z0-9._\-\u4e00-\u9fff]", "_", Path(fname).name) or "upload"
-                stamp = _dt.datetime.now().strftime("%Y%m%d%H%M%S%f")[:-3]
-                final = f"{stamp}_{safe}"
-                target = dest_dir / final
+                target_dir = KEPT / category
+                target_dir.mkdir(parents=True, exist_ok=True)
+                target = _unique_target(target_dir / _arch_name(run_id, 0, safe))
+                if target is None:
+                    continue
                 target.write_bytes(blob)
                 written.append({
-                    "filename": final, "subfolder": sub, "type": "output",
-                    "rootUpload": True,
+                    "run_id": run_id,
+                    "filename": safe,
+                    "subfolder": "",
+                    "type": "output",
+                    "archives": [category + "/" + target.name],
                     "_meta": _parse_embedded_media_meta(target) if parse_meta else None,
                 })
             return written
@@ -1906,11 +1969,11 @@ async def gallery_upload(request):
                     data["folders"].append(p)
             now_ms = int(time.time() * 1000)
             created_runs = []
-            for index, (item, thumb_info) in enumerate(zip(written, thumbs)):
+            for item, thumb_info in zip(written, thumbs):
                 thumb, width, height = thumb_info
                 meta = item.get("_meta")
                 run = {
-                    "id": "r_%d_%s" % (now_ms + index, os.urandom(3).hex()),
+                    "id": item["run_id"],
                     "folder": folder,
                     "time": now_ms,
                     "totalMs": 0,
@@ -1936,11 +1999,9 @@ async def gallery_upload(request):
                 image = {
                     "filename": item["filename"], "subfolder": item["subfolder"],
                     "type": item["type"], "thumb": thumb, "width": width, "height": height,
-                    "rootUpload": True,
+                    "archives": item["archives"],
                 }
                 run["images"].append(image)
-                if folder != DEFAULT_FOLDER:
-                    _archive_image(run["id"], 0, image, folder)
                 data["runs"].insert(0, run)
                 created_runs.append(run)
             while MAX_RUNS and len(data["runs"]) > MAX_RUNS:
