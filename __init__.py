@@ -6,6 +6,7 @@
 
 import ctypes
 import gc
+import logging
 import math
 import json
 import os
@@ -42,9 +43,9 @@ try:
     try:
         gallery_routes.register()
     except Exception:
-        pass
+        logging.getLogger(__name__).exception("Time-image gallery PRO register failed")
 except Exception:  # pragma: no cover - gallery UI is optional to the nodes
-    pass
+    logging.getLogger(__name__).exception("Time-image gallery PRO routes failed to load")
 
 
 _RESAMPLING = {

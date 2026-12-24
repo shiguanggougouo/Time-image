@@ -155,6 +155,23 @@ def _png_text_chunks(path):
     return out
 
 
+def _read_video_probe(path, window=2 * 1024 * 1024):
+    """Read only head+tail windows of a video for embedded metadata.
+
+    Reading a multi-hundred-MB video into RAM just to find a small JSON comment
+    can exhaust memory; VHS/ComfyUI metadata lives near the start or end of the
+    file, so two bounded windows are enough in practice.
+    """
+    size = os.path.getsize(path)
+    with open(path, "rb") as f:
+        if size <= window * 2:
+            return f.read()
+        head = f.read(window)
+        f.seek(-window, os.SEEK_END)
+        tail = f.read(window)
+    return head + b"\x00" + tail
+
+
 def _extract_embedded_workflow(path):
     """Recover ComfyUI prompt/workflow embedded in an uploaded PNG or video.
 
@@ -169,8 +186,7 @@ def _extract_embedded_workflow(path):
             chunks = _png_text_chunks(path)
             return _as_embedded_dict(chunks.get("prompt")), _as_embedded_dict(chunks.get("workflow"))
         if ext in _VIDEO_EXTS:
-            with open(path, "rb") as f:
-                data = f.read()
+            data = _read_video_probe(path)
             for marker in (b'{"prompt"', b'{"workflow"', b'{"last_node_id"'):
                 pos = data.find(marker)
                 if pos < 0:
@@ -308,9 +324,7 @@ def _backfill_runtime_texts(prompt_id, runtime_texts):
                         run["runtimeTexts"] = runtime_texts
                         changed = True
             if changed:
-                tmp = INDEX.with_suffix(".json.tmp")
-                tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
-                tmp.replace(INDEX)
+                _write(data)
     except Exception:
         pass
 
@@ -328,6 +342,14 @@ DEFAULT_FOLDER = "默认"
 MAX_RUNS = 0  # 0 = unlimited history runs (was 80)
 THUMB_EDGE = 320
 _LOCK = threading.RLock()
+# kept/ relative paths of uploaded files that have been written to disk but not
+# yet committed to index.json. The orphan GC must never delete these in-flight
+# files while another upload request is still assembling its index entry.
+_INFLIGHT = set()
+# Negative cache for video thumbnail decoding failures, keyed by (path, mtime, size),
+# so /state does not re-decode the same undecodable video on every gallery open.
+_VIDEO_FRAME_FAIL = {}
+_VIDEO_FRAME_FAIL_MAX = 2048
 
 _SAFE_FOLDER = re.compile(r"^[^\\/:*?\"<>|\x00]{1,40}$")
 # 层级文件夹：允许 "父/子/孙" 形式，每一段都必须单独通过 _SAFE_FOLDER 校验。
@@ -346,6 +368,10 @@ def _valid_folder(name):
     for part in parts:
         if part in (".", "..", "thumbs") or not _SAFE_SEGMENT.match(part):
             return None
+    # Top-level reserved names collide with kept/ internals (favourites copy
+    # folder and the kept root itself); never allow a user folder to claim them.
+    if parts[0].lower() in (KEEP_FAV.lower(), "kept"):
+        return None
     return "/".join(parts)
 
 # Media kinds the gallery can display. Videos are recognised purely by their
@@ -464,8 +490,20 @@ def _write(data):
         tmp = INDEX.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
         tmp.replace(INDEX)
-    # 本地 kept/ 始终与 index.json 保持一致：插件删除的文件夹和素材必须同步消失
-    _gc_kept_orphans(data, force=True)
+        # 本地 kept/ 始终与 index.json 保持一致：插件删除的文件夹和素材必须同步消失。
+        # 与写盘同处 _LOCK 内，避免旧快照在并发时删掉新提交的文件。
+        _gc_kept_orphans(data, force=True)
+
+
+def _run_locked(fn):
+    """Run a read-modify-write callback atomically under _LOCK.
+
+    Route handlers call this via asyncio.to_thread so the whole _read -> mutate
+    -> _write (+ kept GC) sequence is serialised; two concurrent requests can no
+    longer overwrite each other's index entries or GC each other's new files.
+    """
+    with _LOCK:
+        return fn()
 
 
 def _live_source_path(item):
@@ -612,31 +650,34 @@ def _rename_image_files(data, run, index, name):
             image["filename"] = new_filename
         else:
             target = _unique_target(src.with_name(new_filename))
-            if target is not None and target.resolve() != src.resolve():
-                try:
-                    src.rename(target)
-                    actual_name = target.name
-                    image["filename"] = actual_name
-                    final_stem = target.stem
-                    new_filename = actual_name
-                    # Other index entries referencing the same physical file
-                    # must follow the rename so their links do not dangle.
-                    kind = str(image.get("type", "output") or "output")
-                    sub = str(image.get("subfolder", "") or "")
-                    for other_run in data["runs"]:
-                        for other in other_run.get("images", []):
-                            if (other.get("filename") == old_filename
-                                    and str(other.get("type", "output") or "output") == kind
-                                    and str(other.get("subfolder", "") or "") == sub):
-                                other["filename"] = actual_name
-                except OSError:
-                    pass
+            if target is None or target.resolve() == src.resolve():
+                return None
+            try:
+                src.rename(target)
+            except OSError:
+                # Never write back a display name that does not exist on disk.
+                return None
+            actual_name = target.name
+            image["filename"] = actual_name
+            final_stem = target.stem
+            new_filename = actual_name
+            # Other index entries referencing the same physical file must
+            # follow the rename so their links do not dangle.
+            kind = str(image.get("type", "output") or "output")
+            sub = str(image.get("subfolder", "") or "")
+            for other_run in data["runs"]:
+                for other in other_run.get("images", []):
+                    if (other.get("filename") == old_filename
+                            and str(other.get("type", "output") or "output") == kind
+                            and str(other.get("subfolder", "") or "") == sub):
+                        other["filename"] = actual_name
     else:
         # Kept-only assets: filename itself becomes the display name.
         image["filename"] = new_filename
 
     # 2. Kept archive copies (favorite / folder copies). Named items use the
     # exact display name without the legacy run_id__index__ prefix.
+    own_rels = {cat + "/" + fname for cat, fname, _ in own_archs}
     updated = []
     for cat, fname, old in own_archs:
         want = final_stem + (Path(fname).suffix or ext)
@@ -652,6 +693,11 @@ def _rename_image_files(data, run, index, name):
             updated.append(cat + "/" + target.name)
         except OSError:
             updated.append(cat + "/" + fname)
+    # Preserve entries outside this image's own rename, including dangling
+    # references, so self-heal can still detect and repair missing copies.
+    for rel in _archives(image):
+        if not isinstance(rel, str) or rel not in own_rels:
+            updated.append(rel)
     image["archives"] = updated
     image["name"] = final_stem
     return final_stem
@@ -776,11 +822,25 @@ def _reconcile_video_thumbs(data):
                 target = THUMBS / name
             else:
                 name, target = thumb, THUMBS / thumb
+            try:
+                st = source.stat()
+                fail_key = (str(source), int(st.st_mtime), int(st.st_size))
+            except OSError:
+                continue
+            if fail_key in _VIDEO_FRAME_FAIL:
+                continue
             got = _video_frame(source, target)
             if got:
                 image["thumb"] = name
                 image["width"], image["height"] = got
                 repaired += 1
+            else:
+                # Avoid re-decoding the same undecodable video on every page open.
+                if len(_VIDEO_FRAME_FAIL) > _VIDEO_FRAME_FAIL_MAX:
+                    _VIDEO_FRAME_FAIL.clear()
+                _VIDEO_FRAME_FAIL[fail_key] = True
+                if not valid:
+                    target.unlink(missing_ok=True)
     return repaired
 
 
@@ -902,16 +962,21 @@ def _archive_image(run_id, index, image, category):
         custom = _safe_rename_stem(image.get("name", ""))
         if custom:
             # 已命名素材：归档文件名严格等于显示名称，不带 run_id 前缀；
-            # 同文件夹重名自动加 _1/_2 并回写最终名称。
+            # 同文件夹重名（包括索引中已声明但文件在别处的名称）自动加 _1/_2。
             ext = Path(fname).suffix or Path(str(image.get("filename", "") or "")).suffix
-            exact = target_dir / (custom + ext)
+            own_src = [source] if source.resolve().parent == target_dir.resolve() else None
+            taken = _folder_taken_stems(_read(), category, exclude_image=image, exclude_paths=own_src)
+            stem = _unique_stem(custom, taken)
+            if not stem:
+                return None
+            exact = target_dir / (stem + ext)
             if exact.is_file() and exact.resolve() == source.resolve():
                 target = exact
             else:
                 target = _unique_target(exact)
             if target is None:
                 return None
-            if target.stem.lower() != custom.lower():
+            if target.stem.lower() != str(image.get("name", "") or "").lower():
                 image["name"] = target.stem
         else:
             target = _unique_target(target_dir / _arch_name(run_id, index, fname))
@@ -956,14 +1021,18 @@ def _move_archive_only_image(run_id, index, image, old_cat, new_cat):
         custom = _safe_rename_stem(image.get("name", ""))
         if custom:
             ext = Path(old_name).suffix or Path(str(image.get("filename", "") or "")).suffix
-            target = _unique_target(target_dir / (custom + ext))
+            taken = _folder_taken_stems(_read(), new_cat, exclude_image=image, exclude_paths=[src])
+            stem = _unique_stem(custom, taken)
+            if not stem:
+                return False
+            target = _unique_target(target_dir / (stem + ext))
         else:
             target = _unique_target(
                 target_dir / _arch_name(run_id, index, str(image.get("filename", "") or old_name))
             )
         if target is None:
             return False
-        if custom and target.stem.lower() != custom.lower():
+        if custom and target.stem.lower() != str(image.get("name", "") or "").lower():
             image["name"] = target.stem
         if src.resolve() != target.resolve():
             src.rename(target)
@@ -1082,24 +1151,27 @@ def _gc_kept_orphans(data, force=False):
     written. ``_write`` calls it with ``force=True`` after the index has been
     committed, so deletions take effect on disk immediately.
     """
-    declared = set()
-    for run in data.get("runs", []):
-        for image in run.get("images", []):
-            for rel in _archives(image):
-                if isinstance(rel, str):
-                    declared.add(rel)
-    import time
-    now = time.time()
-    try:
-        for f in list(KEPT.rglob("*")):
-            if not f.is_file():
-                continue
-            rel = str(f.relative_to(KEPT)).replace("\\", "/")
-            if rel not in declared and (force or now - f.stat().st_mtime > 5):
-                f.unlink(missing_ok=True)
-    except OSError:
-        pass
-    _prune_all_empty_kept_dirs()
+    with _LOCK:
+        declared = set()
+        for run in data.get("runs", []):
+            for image in run.get("images", []):
+                for rel in _archives(image):
+                    if isinstance(rel, str):
+                        declared.add(rel)
+        inflight = set(_INFLIGHT)
+        now = time.time()
+        try:
+            for f in list(KEPT.rglob("*")):
+                if not f.is_file():
+                    continue
+                rel = str(f.relative_to(KEPT)).replace("\\", "/")
+                if rel in inflight:
+                    continue
+                if rel not in declared and (force or now - f.stat().st_mtime > 5):
+                    f.unlink(missing_ok=True)
+        except OSError:
+            pass
+        _prune_all_empty_kept_dirs()
 
 
 def _has_kept_copy(image, category):
@@ -1232,9 +1304,11 @@ def _public_run(run):
             full = ("./time-image/gallery/file?rel=" +
                     quote(str(image.get("subfolder", "") or "uploads") + "/" + str(image.get("filename", "")), safe="/"))
         else:
-            full = ("./view?filename=" + image.get("filename", "") +
-                    "&type=" + image.get("type", "output") +
-                    "&subfolder=" + image.get("subfolder", ""))
+            # Quote query values: filenames with '#', '&', '%' or spaces would
+            # otherwise truncate or corrupt the /view URL.
+            full = ("./view?filename=" + quote(str(image.get("filename", "")), safe="") +
+                    "&type=" + quote(str(image.get("type", "output") or "output"), safe="") +
+                    "&subfolder=" + quote(str(image.get("subfolder", "") or ""), safe="/"))
         images.append({
             "thumb": "./time-image/gallery/file?rel=" +
                      quote("thumbs/" + str(image.get("thumb", "")), safe="/"),
@@ -1293,7 +1367,7 @@ async def gallery_state(request):
         _gc_kept_orphans(data)
         return data
 
-    data = await asyncio.to_thread(load_and_heal)
+    data = await asyncio.to_thread(_run_locked, load_and_heal)
     return web.json_response({
         "folders": data["folders"],
         "runs": [_public_run(r) for r in data["runs"]],
@@ -1534,7 +1608,7 @@ async def gallery_record(request):
         _write(data)
         return _public_run(run)
 
-    run = await asyncio.to_thread(commit)
+    run = await asyncio.to_thread(_run_locked, commit)
     return web.json_response({"ok": True, "run": run})
 
 
@@ -1549,10 +1623,14 @@ async def gallery_add_folder(request):
     name = _valid_folder(payload.get("name") if isinstance(payload, dict) else "")
     if not name:
         raise web.HTTPBadRequest(text="invalid folder name")
-    data = await asyncio.to_thread(_read)
-    if name not in data["folders"]:
-        data["folders"].append(name)
-        await asyncio.to_thread(_write, data)
+    def commit():
+        data = _read()
+        if name not in data["folders"]:
+            data["folders"].append(name)
+            _write(data)
+        return data
+
+    data = await asyncio.to_thread(_run_locked, commit)
     return web.json_response({"ok": True, "folders": data["folders"]})
 
 
@@ -1615,7 +1693,7 @@ async def gallery_delete_folder(request):
         _write(data)
         return data
 
-    data = await asyncio.to_thread(commit)
+    data = await asyncio.to_thread(_run_locked, commit)
     return web.json_response({
         "ok": True,
         "folders": data["folders"],
@@ -1697,7 +1775,7 @@ async def gallery_cleanup(request):
         _write(data)
         return data, deleted
 
-    data, deleted = await asyncio.to_thread(commit)
+    data, deleted = await asyncio.to_thread(_run_locked, commit)
     return web.json_response({
         "ok": True,
         "days": days,
@@ -1745,7 +1823,7 @@ async def gallery_move(request):
         _write(data)
         return data
 
-    data = await asyncio.to_thread(commit)
+    data = await asyncio.to_thread(_run_locked, commit)
     return web.json_response({
         "ok": True,
         "folders": data["folders"],
@@ -1787,7 +1865,7 @@ async def gallery_favorite(request):
         _write(data)
         return data
 
-    data = await asyncio.to_thread(commit)
+    data = await asyncio.to_thread(_run_locked, commit)
     return web.json_response({
         "ok": True,
         "runs": [_public_run(r) for r in data["runs"]],
@@ -1833,12 +1911,13 @@ async def gallery_annotate(request):
             if 0 <= image_index < len(images):
                 image = images[image_index]
                 cur_name = str(image.get("name", "") or "")
-                if has_name and name:
-                    # 只有“名称”驱动本地文件名；同文件夹同名自动加 _1/_2 后缀，
-                    # 并把最终名称回写 image["name"]，保证界面与本地一致。
+                if has_name and name and name != cur_name:
+                    # 只有“名称”真正变化时才驱动本地文件名；改备注永不触碰文件。
+                    # 同文件夹同名自动加 _1/_2 后缀，并回写最终名称保证界面与本地一致。
                     final_name = _rename_image_files(data, run, image_index, name)
-                    image["name"] = final_name or name
-                elif has_name:
+                    if final_name:
+                        image["name"] = final_name
+                elif has_name and not name:
                     image["name"] = ""
                 if has_note:
                     image["note"] = note
@@ -1846,7 +1925,7 @@ async def gallery_annotate(request):
         _write(data)
         return data
 
-    data = await asyncio.to_thread(commit)
+    data = await asyncio.to_thread(_run_locked, commit)
     return web.json_response({
         "ok": True,
         "runs": [_public_run(r) for r in data["runs"]],
@@ -1911,7 +1990,7 @@ async def gallery_delete_image(request):
             _write(data)
         return data
 
-    data = await asyncio.to_thread(commit)
+    data = await asyncio.to_thread(_run_locked, commit)
     return web.json_response({
         "ok": True,
         "runs": [_public_run(r) for r in data["runs"]],
@@ -1944,7 +2023,7 @@ async def gallery_delete_run(request):
         _write(data)
         return data
 
-    data = await asyncio.to_thread(commit)
+    data = await asyncio.to_thread(_run_locked, commit)
     return web.json_response({
         "ok": True,
         "runs": [_public_run(r) for r in data["runs"]],
@@ -2051,7 +2130,7 @@ async def gallery_clear(request):
         _write(data)
         return data
 
-    data = await asyncio.to_thread(commit)
+    data = await asyncio.to_thread(_run_locked, commit)
     return web.json_response({
         "ok": True,
         "folders": data["folders"],
@@ -2074,11 +2153,15 @@ async def gallery_upload(request):
     """上传本地素材到图像库。支持 multipart（file_up 字段）与 JSON base64。"""
     import asyncio
     import base64
-    import datetime as _dt
+    import tempfile
 
+    # Stream uploads through a temporary spool instead of holding whole videos
+    # in RAM; the spool and any in-flight GC guards are cleaned up on exit.
+    spool = tempfile.mkdtemp(prefix="tig_upload_")
+    inflight_rels = []
     try:
         ctype = request.headers.get("Content-Type", "")
-        saved = []  # (filename, subfolder, type)
+        saved = []  # (filename, spool_path)
         if "multipart/form-data" in ctype:
             reader = await request.multipart()
             while True:
@@ -2091,8 +2174,14 @@ async def gallery_upload(request):
                 ext = Path(fname).suffix.lower()
                 if ext not in _UPLOAD_EXTS:
                     continue
-                blob = await part.read()
-                saved.append((fname, blob))
+                spool_file = Path(spool) / ("u_%d" % len(saved))
+                with open(spool_file, "wb") as out:
+                    while True:
+                        chunk = await part.read(65536)
+                        if not chunk:
+                            break
+                        out.write(chunk)
+                saved.append((fname, spool_file))
         else:
             body = await request.json()
             items = body.get("files", []) if isinstance(body, dict) else []
@@ -2107,7 +2196,10 @@ async def gallery_upload(request):
                     blob = base64.b64decode(str(it.get("data", "") or ""))
                 except Exception:
                     continue
-                saved.append((fname, blob))
+                spool_file = Path(spool) / ("u_%d" % len(saved))
+                spool_file.write_bytes(blob)
+                del blob
+                saved.append((fname, spool_file))
 
         if not saved:
             return web.json_response({"ok": False, "error": "no supported files"})
@@ -2128,7 +2220,7 @@ async def gallery_upload(request):
         def _write_files():
             written = []
             now_ms = int(time.time() * 1000)
-            for i, (fname, blob) in enumerate(saved):
+            for i, (fname, spool_file) in enumerate(saved):
                 run_id = "r_%d_%s" % (now_ms + i, os.urandom(3).hex())
                 safe = re.sub(r"[^A-Za-z0-9._\-\u4e00-\u9fff]", "_", Path(fname).name) or "upload"
                 target_dir = KEPT / category
@@ -2136,15 +2228,26 @@ async def gallery_upload(request):
                 target = _unique_target(target_dir / _arch_name(run_id, 0, safe))
                 if target is None:
                     continue
-                target.write_bytes(blob)
-                written.append({
-                    "run_id": run_id,
-                    "filename": safe,
-                    "subfolder": "",
-                    "type": "output",
-                    "archives": [category + "/" + target.name],
-                    "_meta": _parse_embedded_media_meta(target) if parse_meta else None,
-                })
+                rel = category + "/" + target.name
+                with _LOCK:
+                    _INFLIGHT.add(rel)
+                inflight_rels.append(rel)
+                try:
+                    with open(spool_file, "rb") as fin, open(target, "wb") as fout:
+                        shutil.copyfileobj(fin, fout, 1024 * 1024)
+                    written.append({
+                        "run_id": run_id,
+                        "filename": safe,
+                        "subfolder": "",
+                        "type": "output",
+                        "archives": [rel],
+                        "_meta": _parse_embedded_media_meta(target) if parse_meta else None,
+                    })
+                except Exception:
+                    with _LOCK:
+                        _INFLIGHT.discard(rel)
+                    target.unlink(missing_ok=True)
+                    raise
             return written
 
         written = await asyncio.to_thread(_write_files)
@@ -2202,12 +2305,21 @@ async def gallery_upload(request):
                 _drop_thumbs(dropped)
                 _drop_archive_run(dropped.get("id", ""))
             _write(data)
+            # Index now declares every spooled file: release the GC guard.
+            with _LOCK:
+                for rel in inflight_rels:
+                    _INFLIGHT.discard(rel)
             return [_public_run(r) for r in created_runs]
 
-        new_runs = await asyncio.to_thread(commit)
+        new_runs = await asyncio.to_thread(_run_locked, commit)
         return web.json_response({"ok": True, "runs": new_runs, "run": new_runs[0] if new_runs else None, "count": len(written)})
     except Exception as exc:
         return web.json_response({"ok": False, "error": str(exc)}, status=400)
+    finally:
+        with _LOCK:
+            for rel in inflight_rels:
+                _INFLIGHT.discard(rel)
+        shutil.rmtree(spool, ignore_errors=True)
 
 
 @PromptServer.instance.routes.get("/time-image/gallery/workflows")
@@ -2251,7 +2363,7 @@ async def gallery_rename_workflow(request):
             _write(data)
         return n
 
-    n = await asyncio.to_thread(commit)
+    n = await asyncio.to_thread(_run_locked, commit)
     return web.json_response({"ok": True, "updated": n})
 
 

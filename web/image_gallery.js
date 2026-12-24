@@ -2922,6 +2922,8 @@ function safeFolderPath(segs) {
   for (const s of segs) {
     const v = safeFolderSeg(s);
     if (!v || v === "thumbs") continue;
+    // Top-level reserved names collide with kept/ internals (favourites / kept root).
+    if (!out.length && /^(__favorites__|kept)$/i.test(v)) continue;
     out.push(v);
     if (out.length >= 8) break;
   }
@@ -5080,7 +5082,13 @@ let annOverlay = null;
 function openAnnotate(image, original) {
   const t = T[lang()];
   if (annOverlay && annOverlay.isConnected) annOverlay.remove();
-  const idx = (original.images || []).indexOf(image);
+  const live = runs.find((r) => r.id === original.id) || original;
+  let idx = (live.images || []).indexOf(image);
+  if (idx < 0) {
+    idx = (live.images || []).findIndex((im) =>
+      im.filename === image.filename && im.thumb === image.thumb);
+  }
+  if (idx < 0) return;
 
   const nameInput = el("input", {
     class: "tig-ann-input", type: "text", value: image.name || "",
@@ -5098,12 +5106,12 @@ function openAnnotate(image, original) {
     saveBtn.disabled = true;
     try {
       const data = await jsonPost("/time-image/gallery/annotate", {
-        id: original.id, index: idx,
+        id: live.id, index: idx,
         name: nameInput.value.trim(), note: noteInput.value.trim(),
       });
       if (data?.runs) {
         runs = data.runs;
-        const updated = data.runs.find((r) => r.id === original.id)?.images?.[idx];
+        const updated = data.runs.find((r) => r.id === live.id)?.images?.[idx];
         if (updated) { image.filename = updated.filename; image.name = updated.name; image.note = updated.note; }
         renderSide(); renderGallery();
       }
@@ -5479,11 +5487,15 @@ function renderGallery(resetPage, scrollTop) {
         editing = false;
         const val = input.value.trim();
         if (save && val !== old) {
-          const payload = {
-            id: original.id,
-            index: (original.images || []).indexOf(image),
-            name: image.name || "", note: image.note || "",
-          };
+          let idx = (original.images || []).indexOf(image);
+          if (idx < 0) {
+            idx = (original.images || []).findIndex((im) =>
+              im.filename === image.filename && im.thumb === image.thumb);
+          }
+          if (idx < 0) return;
+          // Send only the edited field: sending name alongside a note edit
+          // would needlessly run the rename pipeline on the backend.
+          const payload = { id: original.id, index: idx };
           payload[field] = val;
           try {
             const data = await jsonPost("/time-image/gallery/annotate", payload);
