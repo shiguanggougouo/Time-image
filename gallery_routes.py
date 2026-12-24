@@ -187,7 +187,7 @@ KEPT = ROOT / "kept"
 KEEP_FAV = "__favorites__"
 INDEX = ROOT / "index.json"
 DEFAULT_FOLDER = "默认"
-MAX_RUNS = 80
+MAX_RUNS = 0  # 0 = unlimited history runs (was 80)
 THUMB_EDGE = 320
 _LOCK = threading.RLock()
 
@@ -309,7 +309,7 @@ def _read():
         if not isinstance(runs, list):
             runs = []
         data["folders"] = folders
-        data["runs"] = runs[:MAX_RUNS]
+        data["runs"] = runs[:MAX_RUNS] if MAX_RUNS else runs
         return data
 
 
@@ -1076,7 +1076,7 @@ async def gallery_record(request):
             if folder != DEFAULT_FOLDER:
                 _archive_image(run["id"], index, image, folder)
         data["runs"].insert(0, run)
-        while len(data["runs"]) > MAX_RUNS:
+        while MAX_RUNS and len(data["runs"]) > MAX_RUNS:
             dropped = data["runs"].pop()
             _drop_thumbs(dropped)
             _drop_archive_run(dropped.get("id", ""))
@@ -1699,7 +1699,7 @@ async def gallery_upload(request):
                     _archive_image(run["id"], 0, image, folder)
                 data["runs"].insert(0, run)
                 created_runs.append(run)
-            while len(data["runs"]) > MAX_RUNS:
+            while MAX_RUNS and len(data["runs"]) > MAX_RUNS:
                 dropped = data["runs"].pop()
                 _drop_thumbs(dropped)
                 _drop_archive_run(dropped.get("id", ""))
