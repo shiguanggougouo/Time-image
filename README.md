@@ -2,7 +2,7 @@
 
 > **授权声明 / License**：本项目采用[专有个人使用许可](LICENSE)——**允许自由安装和使用，用本节点创作的图像可用于商业用途；但未经作者书面许可，不得修改源码 / 前端资源 / 目录数据后重新分发，不得打包进其他节点或插件，也不得以其他名称发布衍生版本。** 唯一官方渠道为 ComfyUI Manager / Registry（`time-image`、`time-charstudio`）及作者 GitHub 仓库。
 
-Time image 是一个包含 **二十个 ComfyUI 节点** 的小套装（当前版本 **2.10.3**）。整套节点默认使用统一的深绿色系，也可以在画布上单独调整某个节点的颜色。下面按顺序介绍：
+Time image 是一个包含 **二十个 ComfyUI 节点** 的小套装（当前版本 **2.10.4**）。整套节点默认使用统一的深绿色系，也可以在画布上单独调整某个节点的颜色。下面按顺序介绍：
 
 <details open>
 <summary>📑 快速导航 · 点击直达（可收起）</summary>
@@ -51,7 +51,7 @@ Time image 是一个包含 **二十个 ComfyUI 节点** 的小套装（当前版
 | 9 | **Time・偏移修复 v2** | 参考 Klein Edit Composite 的通用编辑合成：两阶段配准 + 光流、局部自适应变化检测，「效果图保护区」强制白色区域使用效果图并与自动结果合并；另有背景颜色匹配与泊松融合，不限于换衣服。 |
 | 10 | **Time・偏移修复 v3** | 专注修复像素偏移与颜色偏移：SIFT 对齐 + 结构差异 + LAB 颜色匹配，颜色漂移区保留原图颜色、真实改动用效果图。无遮罩输入、仅一个参数、速度最快。 |
 | 11 | **Time・偏移修复 v4** | 有界全局对齐 + 结构差异检测 + 颜色漂移抑制 + 向内羽化：未变区域保留原图像素，只在结构确实改变处合成效果图。无遮罩输入、仅一个羽化参数。 |
-| 12 | **Time・播放声音** | 工作流运行到此节点时，在浏览器播放短提示音，并可调节音量。 |
+| 12 | **Time・播放声音** | 任意类型连线均可触发，播放 6 种可选提示音（默认水滴音），音量可调大。 |
 | 13 | **Time・随机种** | 输出一个可复用的随机种子。用「生成控制」下拉设置固定 / 递增 / 递减 / 随机，或点 `🎲 Manual Random Seed` 按钮立即摇一个新种子。 |
 | 14 | **Time・显示任意** | 把接入的任意类型数据显示为节点上的文字，方便调试连线。 |
 | 15 | **Time・图像对比** | 连接两张图像即对比，可拖动分割线或并排显示；经典画布连接后无需运行工作流，Nodes 2.0 下显示简版提示。 |
@@ -396,7 +396,10 @@ v4 用**一次有界的全局相似变换**做对齐（ORB 特征 + RANSAC，不
 
 ## 12. Time・播放声音
 
-把最终图像（例如 **保存图像** 节点的 `images` 输出）接到 **触发图像**。工作流运行到此节点时，ComfyUI 页面会播放一声短促清脆的提示音；可用 **音量** 滑块调节音量。
+**任意触发** 为通配输入，可接图像、文件名（`STRING`）、视频、数值等任何输出，例如直接接 **合并为视频** 的 `文件名`。工作流运行到此节点时播放提示音。
+
+- **提示音**：水滴音（默认）、清脆铃音、柔和钢琴、叮咚双音、气泡连音、空灵和弦。
+- **音量**：默认 **0.85**，范围 0–2.0，可明显调大。
 
 <a name="zh-node-13"></a>
 
@@ -499,7 +502,7 @@ IMAGE / MASK 的透传节点，兼作空值保护：
 - **点击红点**展开注释框，红点固定在框的左下角并保持不动；**双击框内**编辑文字，点击空白处收起。
 - **⚙ 设置**：字号、红点大小、9 种颜色风格，以及吸附开关。
 - **吸附**：开启后拖到其它节点上即可附着，之后只能在宿主节点内移动并跟随宿主移动。
-- 红点随画布缩放，注释框与设置面板保持固定屏幕尺寸；始终显示在节点之上、低于 ComfyUI 面板。
+- 红点、注释框与设置面板一同随画布缩放，与节点保持固定比例；始终显示在节点之上、低于 ComfyUI 面板。
 
 <a name="zh-license"></a>
 
@@ -511,7 +514,7 @@ IMAGE / MASK 的透传节点，兼作空值保护：
 
 # English
 
-Time image is a small pack of **twenty ComfyUI nodes** (current version **2.10.3**). All nodes share a default green palette, which can still be changed per node on the canvas. The nodes are introduced below in order:
+Time image is a small pack of **twenty ComfyUI nodes** (current version **2.10.4**). All nodes share a default green palette, which can still be changed per node on the canvas. The nodes are introduced below in order:
 
 <details open>
 <summary>📑 Quick navigation · jump to a section (click to collapse)</summary>
@@ -560,7 +563,7 @@ Time image is a small pack of **twenty ComfyUI nodes** (current version **2.10.3
 | 9 | **Time・Offset Repair v2** | Generic Klein-style compositing: two-pass alignment, optical flow, local adaptive change detection. An "Effect protection zone" forces white areas to use the effect image and unions with the automatic result; plus background colour matching and Poisson blending. Not limited to clothing. |
 | 10 | **Time・Offset Repair v3** | Fast repair of pixel and colour shift: SIFT alignment + structure difference + LAB colour match. Tone-drift areas keep original colours; real edits use generated content. No mask input, one parameter, fastest. |
 | 11 | **Time・Offset Repair v4** | Bounded global alignment + structure-difference detection + colour-drift suppression + inward feathering: unchanged areas keep the original pixels; the generated image is used only where structure really changed. No mask input, one feather parameter. |
-| 12 | **Time・Play Sound** | Play an adjustable-volume completion chime when the workflow reaches this node. |
+| 12 | **Time・Play Sound** | Accepts any connection and plays one of 6 selectable sounds (Water Drop by default) with adjustable, louder volume. |
 | 13 | **Time・Random Seed** | Output one reusable seed. Use the generation-control dropdown for fixed/increment/decrement/randomize, or press `🎲 Manual Random Seed` to roll a new one. |
 | 14 | **Time・Display Any** | Show any connected value as text on the node, handy for debugging wires. |
 | 15 | **Time・Image Compare** | Compare two connected images with a draggable slider or side by side in the classic canvas; Nodes 2.0 shows a compact notice. |
@@ -903,7 +906,10 @@ Inputs and outputs:
 
 ## 12. Time・Play Sound
 
-Connect the final image, such as the `images` output of **Save Image**, to **Trigger image**. When the workflow reaches this node, the ComfyUI browser plays a short, bright chime. Adjust its loudness with the **Volume** slider.
+**Any trigger** is a wildcard input: connect an image, a filename (`STRING`, e.g. **Merge Video** / `filename`), a video, a number, or virtually any other output. The selected sound plays when the workflow reaches this node.
+
+- **Sound**: Water Drop (default), Bright Chime, Soft Piano, Ding-Dong, Bubbles, Airy Chord.
+- **Volume**: default **0.85**, range 0–2.0 for noticeably louder playback.
 
 <a name="en-node-13"></a>
 
@@ -1006,7 +1012,7 @@ A floating canvas note that rests as a small gradient red dot:
 - **Click the dot** to expand the note box with the dot anchored at its bottom-left corner and staying put; **double-click inside** to edit text; click blank space to collapse.
 - **⚙ Settings:** font size, dot size, 9 colour styles and a snap toggle.
 - **Snap:** drag onto another node to attach; afterwards the pin can only move inside its host node and follows the host.
-- The dot scales with the canvas, while the note box and settings panel keep a fixed screen size; the pin stays above canvas nodes and below ComfyUI panels.
+- The dot, note box and settings panel scale together with the canvas, keeping a fixed proportion to graph nodes; the pin stays above canvas nodes and below ComfyUI panels.
 
 <a name="en-license"></a>
 

@@ -12,8 +12,8 @@
  *   - Collapsed: only a small red dot is visible.
  *   - Click the dot: expand a note frame whose bottom-left corner is anchored
  *     at the dot (the dot itself never moves when expanding). The frame and its
- *     settings panel use fixed screen pixels and do not scale with the canvas;
- *     clicking empty space collapses them.
+ *     settings panel scale together with the canvas, keeping a fixed size
+ *     relative to the dot and to graph nodes; clicking empty space collapses them.
  *   - Double-click the frame: edit the note text in place.
  *   - Settings button: color style, dot size, font size + snap-to-node.
  *     When snap is on and the dot overlaps another node, the dot attaches to
@@ -36,6 +36,11 @@ const MIN_FONT = 10;
 const MAX_FONT = 48;
 const FRAME_WIDTH = 280;
 const FRAME_MAX_HEIGHT = 420;
+// Reference device pixel ratio at extension load. Browser page zoom
+// (Ctrl + wheel / Ctrl + +/-) changes devicePixelRatio, while ComfyUI's canvas
+// zoom does not. Compensating against this keeps the note frame's physical
+// screen size constant even when the whole page is zoomed.
+const BASE_DPR = Math.max(0.25, Number(window.devicePixelRatio) || 1);
 
 // Solid gradient styles for the dot. No white inner ring / eye-like outline:
 // each dot is a pure radial gradient with a soft same-hue glow.
@@ -157,6 +162,24 @@ function markDirty(node) {
 
 function getZoom() {
   return Math.max(0.1, Number(app.canvas?.ds?.scale) || 1);
+}
+
+// Combined page-level zoom: browser full-page zoom (via devicePixelRatio)
+// times any CSS zoom/transform applied to the overlay's ancestors (measured
+// with a 100px probe inside the layer). 1 means a normal 100% page.
+function pageZoom() {
+  const dprScale = (Number(window.devicePixelRatio) || 1) / BASE_DPR;
+  let ancestorScale = 1;
+  try {
+    const probe = document.querySelector("#time-pin-note-layer .tpn-probe");
+    const w = probe?.getBoundingClientRect?.().width;
+    if (Number.isFinite(w) && w > 0) ancestorScale = w / 100;
+    else {
+      const z = Number(getComputedStyle(document.documentElement).zoom);
+      if (Number.isFinite(z) && z > 0) ancestorScale = z;
+    }
+  } catch (_) {}
+  return Math.max(0.25, dprScale * ancestorScale);
 }
 
 // LiteGraph's ds.offset is in *canvas* units, not screen pixels:
@@ -354,7 +377,21 @@ function installStyles() {
     }
     #time-pin-note-layer,
     #time-pin-note-layer .tpn-frame,
-    #time-pin-note-layer .tpn-settings { zoom: 1 !important; transform: none !important; }
+    #time-pin-note-layer .tpn-settings,
+    #time-pin-note-layer .tpn-probe { zoom: 1 !important; }
+    #time-pin-note-layer .tpn-probe { transform: none !important; }
+    /* Scale the frame and settings with the canvas, cancelling page-level zoom
+       so their size stays proportional to the dot and to graph nodes. The frame
+       is anchored at its bottom-left corner (next to the dot), so scaling
+       around bottom-left never moves that anchor. */
+    #time-pin-note-layer .tpn-frame {
+      transform: scale(var(--tpn-scale, 1)) !important;
+      transform-origin: bottom left;
+    }
+    #time-pin-note-layer .tpn-settings {
+      transform: scale(var(--tpn-scale, 1)) !important;
+      transform-origin: top left;
+    }
     #time-pin-note-layer input[type="range"],
     #time-pin-note-layer input[type="checkbox"] { accent-color: var(--tpn-accent, #ffaba0); }
     #time-pin-note-layer .tpn-gear:hover,
@@ -371,6 +408,8 @@ function getLayer() {
   if (!layer) {
     layer = el("div", `position:fixed;inset:0;pointer-events:none;z-index:${LAYER_Z};overflow:hidden;zoom:1;transform:none`);
     layer.id = "time-pin-note-layer";
+    const probe = el("div", "position:fixed;left:-9999px;top:-9999px;width:100px;height:1px;visibility:hidden;pointer-events:none;zoom:1;transform:none", "tpn-probe");
+    layer.append(probe);
     document.documentElement.appendChild(layer);
   }
   if (layer.parentNode !== document.documentElement) document.documentElement.appendChild(layer);
@@ -585,13 +624,19 @@ function positionSettings(item) {
   const panel = item.settings;
   if (!panel) return;
   const dot = item.dot.getBoundingClientRect();
-  const width = panel.offsetWidth || 236;
-  let left = item.frame.style.display === "none" ? dot.right + 8 : item.frame.getBoundingClientRect().right + 8;
-  let top = dot.top - 60;
-  if (left + width > window.innerWidth - 8) {
-    left = Math.max(8, (item.frame.style.display === "none" ? dot.left : item.frame.getBoundingClientRect().left) - width - 8);
+  const pr = panel.getBoundingClientRect();
+  const width = pr.width || 236;
+  const height = pr.height || 260;
+  const scale = getZoom() / pageZoom();
+  const gap = 8 * scale;
+  const frameHidden = item.frame.style.display === "none";
+  const frameRect = frameHidden ? null : item.frame.getBoundingClientRect();
+  let left = (frameHidden ? dot.right : frameRect.right) + gap;
+  let top = dot.top - 60 * scale;
+  if (left + width > window.innerWidth - gap) {
+    left = Math.max(gap, (frameHidden ? dot.left : frameRect.left) - width - gap);
   }
-  top = Math.max(8, Math.min(top, window.innerHeight - (panel.offsetHeight || 260) - 8));
+  top = Math.max(gap, Math.min(top, window.innerHeight - height - gap));
   panel.style.left = `${Math.round(left)}px`;
   panel.style.top = `${Math.round(top)}px`;
 }
@@ -725,6 +770,11 @@ function removeStaleItems() {
 function syncItems(force = false) {
   const graphNodes = app.graph?._nodes ?? [];
   const zoom = getZoom();
+  const invPage = 1 / pageZoom();
+  // Visual scale = canvas zoom / page zoom. Both the dot and the note frame
+  // use it, so their relative size (and their size vs. graph nodes) stays fixed.
+  const visualScale = zoom * invPage;
+  getLayer().style.setProperty("--tpn-scale", String(visualScale));
   const vueMode = !!globalThis.LiteGraph?.vueNodesMode;
 
   for (const node of graphNodes) {
@@ -744,24 +794,21 @@ function syncItems(force = false) {
 
     item.dot.style.width = `${base}px`;
     item.dot.style.height = `${base}px`;
-    item.dot.style.setProperty("--tpn-zoom", String(effective / base));
+    // The dot follows canvas zoom only; cancel page zoom so its physical size
+    // stays predictable when the browser page itself is zoomed.
+    item.dot.style.setProperty("--tpn-zoom", String(effective / base * invPage));
     item.dot.style.left = `${Math.round(sx - half)}px`;
     item.dot.style.top = `${Math.round(sy - half)}px`;
     item.dot.classList.toggle("tpn-snapped", !!p.pinNoteSnap && !!findHost(node));
 
     const expanded = !!p.pinNoteExpanded;
-    item.frame.style.zoom = "1";
-    item.frame.style.transform = "none";
-    if (item.settings) {
-      item.settings.style.zoom = "1";
-      item.settings.style.transform = "none";
-    }
     item.frame.style.display = expanded ? "flex" : "none";
     if (expanded) {
       item.frame.style.width = `${FRAME_WIDTH}px`;
+      item.frame.style.maxWidth = `${Math.max(FRAME_WIDTH, (window.innerWidth - 24) / visualScale)}px`;
       const h = Math.min(FRAME_MAX_HEIGHT, item.frame.offsetHeight || 140);
-      // Fixed screen-space anchor, independent of canvas zoom.
-      const anchor = Math.max(2, Math.round(base * 0.27));
+      // Anchor scales with the dot so the frame keeps a fixed proportion.
+      const anchor = Math.max(2, Math.round(base * 0.27 * visualScale));
       item.frame.style.left = `${Math.round(sx - anchor)}px`;
       item.frame.style.top = `${Math.round(sy - h + anchor)}px`;
       if (force) renderBody(item);

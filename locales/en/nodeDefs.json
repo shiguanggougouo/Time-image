@@ -290,13 +290,24 @@
   },
   "PlaySound": {
     "display_name": "Time・Play Sound",
-    "description": "Play a completion chime in the ComfyUI browser when this node runs.",
+    "description": "Accepts any connection; plays the selected notification sound in the ComfyUI browser when this node runs (default: Water Drop).",
     "inputs": {
       "image": {
-        "name": "Trigger image"
+        "name": "Any trigger"
       },
       "volume": {
         "name": "Volume"
+      },
+      "sound": {
+        "name": "Sound",
+        "options": {
+          "水滴音": "Water Drop",
+          "清脆铃音": "Bright Chime",
+          "柔和钢琴": "Soft Piano",
+          "叮咚双音": "Ding-Dong",
+          "气泡连音": "Bubbles",
+          "空灵和弦": "Airy Chord"
+        }
       }
     }
   },
