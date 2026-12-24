@@ -504,6 +504,10 @@ IMAGE / MASK 的透传节点，兼作空值保护：
 - **吸附**：开启后拖到其它节点上即可附着，之后只能在宿主节点内移动并跟随宿主移动。
 - 红点、注释框与设置面板一同随画布缩放，与节点保持固定比例；始终显示在节点之上、低于 ComfyUI 面板。
 
+画布示例：在模型选择等节点旁用红点注释记录各模型特点与推荐用法（展开后显示注释框，点击空白处收起）。
+
+![小红点注释：在模型选择节点旁展开的注释框，记录三个模型的区别与推荐用法](docs/pin-note-annotation.png)
+
 <a name="zh-license"></a>
 
 ## License
@@ -1013,6 +1017,10 @@ A floating canvas note that rests as a small gradient red dot:
 - **⚙ Settings:** font size, dot size, 9 colour styles and a snap toggle.
 - **Snap:** drag onto another node to attach; afterwards the pin can only move inside its host node and follows the host.
 - The dot, note box and settings panel scale together with the canvas, keeping a fixed proportion to graph nodes; the pin stays above canvas nodes and below ComfyUI panels.
+
+Example: a red-pin note beside model-selection nodes, recording the traits and recommended use of each model (expanded box shown; click blank space to collapse).
+
+![Pin Note: an expanded annotation beside model-selection nodes describing three model variants](docs/pin-note-annotation.png)
 
 <a name="en-license"></a>
 
