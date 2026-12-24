@@ -2,7 +2,7 @@
 
 > **授权声明 / License**：本项目采用[专有个人使用许可](LICENSE)——**允许自由安装和使用，用本节点创作的图像可用于商业用途；但未经作者书面许可，不得修改源码 / 前端资源 / 目录数据后重新分发，不得打包进其他节点或插件，也不得以其他名称发布衍生版本。** 唯一官方渠道为 ComfyUI Manager / Registry（`time-image`、`time-charstudio`）及作者 GitHub 仓库。
 
-Time image 是一个包含 **二十个 ComfyUI 节点** 的小套装（当前版本 **2.10.13**）。整套节点默认使用统一的深绿色系，也可以在画布上单独调整某个节点的颜色。下面按顺序介绍：
+Time image 是一个包含 **二十个 ComfyUI 节点** 的小套装（当前版本 **2.10.14**）。整套节点默认使用统一的深绿色系，也可以在画布上单独调整某个节点的颜色。下面按顺序介绍：
 
 <details open>
 <summary>📑 快速导航 · 点击直达（可收起）</summary>
@@ -514,7 +514,7 @@ IMAGE / MASK 的透传节点，兼作空值保护：
 
 # English
 
-Time image is a small pack of **twenty ComfyUI nodes** (current version **2.10.13**). All nodes share a default green palette, which can still be changed per node on the canvas. The nodes are introduced below in order:
+Time image is a small pack of **twenty ComfyUI nodes** (current version **2.10.14**). All nodes share a default green palette, which can still be changed per node on the canvas. The nodes are introduced below in order:
 
 <details open>
 <summary>📑 Quick navigation · jump to a section (click to collapse)</summary>

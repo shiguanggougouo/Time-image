@@ -2151,11 +2151,16 @@ async def gallery_upload(request):
                     continue
                 spool_file = Path(spool) / ("u_%d" % len(saved))
                 with open(spool_file, "wb") as out:
-                    while True:
-                        chunk = await part.read(65536)
-                        if not chunk:
-                            break
-                        out.write(chunk)
+                    if hasattr(part, "read_chunk"):
+                        # aiohttp >= 3.9 BodyPartReader: read() takes no size,
+                        # read_chunk(size) is the streaming API.
+                        while True:
+                            chunk = await part.read_chunk(65536)
+                            if not chunk:
+                                break
+                            out.write(chunk)
+                    else:
+                        out.write(await part.read())
                 saved.append((fname, spool_file))
         else:
             body = await request.json()
