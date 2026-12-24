@@ -468,7 +468,10 @@ def _write(data):
 
 def _source_path(item):
     kind = str(item.get("type", "output") or "output")
-    base = Path(folder_paths.get_temp_directory() if kind == "temp" else folder_paths.get_output_directory())
+    if item.get("rootUpload"):
+        base = ROOT
+    else:
+        base = Path(folder_paths.get_temp_directory() if kind == "temp" else folder_paths.get_output_directory())
     filename = str(item.get("filename", "") or "")
     subfolder = str(item.get("subfolder", "") or "")
     if not filename:
@@ -695,6 +698,30 @@ def _drop_thumbs(run):
             continue
         try:
             (THUMBS / name).unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
+def _drop_root_uploads(run, data):
+    """Remove uploaded source files under ROOT/uploads when no other run uses them."""
+    run_id = run.get("id")
+    referenced = set()
+    for other in data.get("runs", []):
+        if other.get("id") == run_id:
+            continue
+        for image in other.get("images", []):
+            if image.get("rootUpload"):
+                referenced.add((str(image.get("subfolder", "") or "uploads"),
+                                str(image.get("filename", "") or "")))
+    for image in run.get("images", []):
+        if not image.get("rootUpload"):
+            continue
+        sub = str(image.get("subfolder", "") or "uploads")
+        fname = Path(str(image.get("filename", "") or "")).name
+        if not fname or (sub, fname) in referenced:
+            continue
+        try:
+            (ROOT / sub / fname).unlink(missing_ok=True)
         except OSError:
             pass
 
@@ -950,13 +977,19 @@ def _public_run(run):
                 pass
             if is_video and duration_sec <= 0:
                 duration_sec = _video_duration(real_path)
+        if archived_full:
+            full = archived_full
+        elif image.get("rootUpload"):
+            full = ("./time-image/gallery/file?rel=" +
+                    quote(str(image.get("subfolder", "") or "uploads") + "/" + str(image.get("filename", "")), safe="/"))
+        else:
+            full = ("./view?filename=" + image.get("filename", "") +
+                    "&type=" + image.get("type", "output") +
+                    "&subfolder=" + image.get("subfolder", ""))
         images.append({
             "thumb": "./time-image/gallery/file?rel=" +
                      quote("thumbs/" + str(image.get("thumb", "")), safe="/"),
-            "full": archived_full or (
-                "./view?filename=" + image.get("filename", "") +
-                "&type=" + image.get("type", "output") +
-                "&subfolder=" + image.get("subfolder", "")),
+            "full": full,
             "filename": image.get("filename", ""),
             "type": str(image.get("type", "output") or "output"),
             "width": int(image.get("width", 0) or 0),
@@ -1309,12 +1342,15 @@ async def gallery_delete_folder(request):
                 for image in run.get("images", []):
                     sub = str(image.get("subfolder", "") or "")
                     fname = Path(str(image.get("filename", "") or "")).name
-                    if (sub == "TimeImageGalleryUploads" and fname
-                            and str(image.get("type", "output") or "output") == "output"):
-                        try:
+                    if not fname or str(image.get("type", "output") or "output") != "output":
+                        continue
+                    try:
+                        if image.get("rootUpload"):
+                            (ROOT / sub / fname).unlink(missing_ok=True)
+                        elif sub == "TimeImageGalleryUploads":
                             (out_dir / sub / fname).unlink(missing_ok=True)
-                        except OSError:
-                            pass
+                    except OSError:
+                        pass
                 continue
             # Keep the images: move the folder's runs to the default folder, but
             # drop the archived copies that belonged to this category (favourite
@@ -1508,10 +1544,11 @@ async def gallery_favorite(request):
 async def gallery_annotate(request):
     """Set a custom display name and/or note on one image.
 
-    Renaming also renames the underlying media file and kept archive copies so
-    the disk filename stays in sync with the display name. Empty strings clear
-    the field without touching files. Both fields are optional — omit one to
-    leave it unchanged.
+    Renaming (or setting a note when no display name is set) also renames the
+    underlying media file and kept archive copies, so the disk filename stays
+    in sync. Duplicate names are disambiguated with _1, _2, ... suffixes rather
+    than overwriting existing files. Empty strings clear the field without
+    touching files. Both fields are optional — omit one to leave it unchanged.
     """
     import asyncio
 
@@ -1541,9 +1578,17 @@ async def gallery_annotate(request):
             images = run.get("images", [])
             if 0 <= image_index < len(images):
                 image = images[image_index]
+                cur_name = str(image.get("name", "") or "")
+                cur_note = str(image.get("note", "") or "")
+                target_name = ""
+                if has_name and name and name != cur_name:
+                    target_name = name
+                elif has_note and note and note != cur_note:
+                    # “备注”改动同样同步到磁盘文件名（同名自动加 _1/_2 后缀）
+                    target_name = note
+                if target_name:
+                    _rename_image_files(data, run, image_index, target_name)
                 if has_name:
-                    if name and name != str(image.get("name", "") or ""):
-                        _rename_image_files(data, run, image_index, name)
                     image["name"] = name
                 if has_note:
                     image["note"] = note
@@ -1642,6 +1687,7 @@ async def gallery_delete_run(request):
             if run.get("id") == run_id:
                 _drop_thumbs(run)
                 _drop_archive_run(run_id)
+                _drop_root_uploads(run, data)
             else:
                 kept.append(run)
         data["runs"] = kept
@@ -1747,6 +1793,10 @@ async def gallery_clear(request):
                     run["folder"] = KEEP_FAV  # visible only in the Favorites view
                     kept.append(run)
                 # else: drop the run entirely
+            dropped_ids = {r.get("id") for r in kept}
+            for run in runs:
+                if run.get("id") not in dropped_ids:
+                    _drop_root_uploads(run, {"runs": kept})
             data["runs"] = kept
         _write(data)
         return data
@@ -1816,9 +1866,9 @@ async def gallery_upload(request):
         folder = _valid_folder(raw_folder)
         if not folder:
             return web.json_response({"ok": False, "error": "invalid folder name"}, status=400)
-        out_dir = Path(folder_paths.get_output_directory())
-        sub = "TimeImageGalleryUploads"
-        dest_dir = out_dir / sub
+        # 上传素材统一放进当前设置的存储根目录下，避免另起 output/TimeImageGalleryUploads
+        sub = "uploads"
+        dest_dir = ROOT / sub
         dest_dir.mkdir(parents=True, exist_ok=True)
 
         parse_meta = PARSE_UPLOAD_META
@@ -1836,6 +1886,7 @@ async def gallery_upload(request):
                 target.write_bytes(blob)
                 written.append({
                     "filename": final, "subfolder": sub, "type": "output",
+                    "rootUpload": True,
                     "_meta": _parse_embedded_media_meta(target) if parse_meta else None,
                 })
             return written
@@ -1885,6 +1936,7 @@ async def gallery_upload(request):
                 image = {
                     "filename": item["filename"], "subfolder": item["subfolder"],
                     "type": item["type"], "thumb": thumb, "width": width, "height": height,
+                    "rootUpload": True,
                 }
                 run["images"].append(image)
                 if folder != DEFAULT_FOLDER:

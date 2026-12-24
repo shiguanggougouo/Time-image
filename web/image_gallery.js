@@ -5101,7 +5101,12 @@ function openAnnotate(image, original) {
         id: original.id, index: idx,
         name: nameInput.value.trim(), note: noteInput.value.trim(),
       });
-      if (data?.runs) { runs = data.runs; renderSide(); renderGallery(); }
+      if (data?.runs) {
+        runs = data.runs;
+        const updated = data.runs.find((r) => r.id === original.id)?.images?.[idx];
+        if (updated) { image.filename = updated.filename; image.name = updated.name; image.note = updated.note; }
+        renderSide(); renderGallery();
+      }
       statusEl.textContent = t.nameSaved;
       setTimeout(closeAnn, 350);
     } catch (_) {
