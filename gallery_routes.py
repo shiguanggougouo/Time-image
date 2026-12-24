@@ -378,11 +378,18 @@ def _apply_root(path):
     INDEX = ROOT / "index.json"
 
 
+PARSE_UPLOAD_META = True  # 上传素材时是否解析内嵌的 ComfyUI 工作流信息（设置项，默认开启）
+
+
 def _load_config():
+    global PARSE_UPLOAD_META
     chosen = None
+    PARSE_UPLOAD_META = True
     try:
         raw = json.loads(_config_path().read_text(encoding="utf-8"))
         if isinstance(raw, dict):
+            if "parse_upload_meta" in raw:
+                PARSE_UPLOAD_META = bool(raw.get("parse_upload_meta"))
             candidate = str(raw.get("root", "") or "").strip()
             if candidate:
                 path = Path(os.path.expanduser(candidate))
@@ -398,7 +405,7 @@ def _save_config():
         cfg = _config_path()
         cfg.parent.mkdir(parents=True, exist_ok=True)
         cfg.write_text(
-            json.dumps({"root": str(ROOT)}, ensure_ascii=False, indent=1),
+            json.dumps({"root": str(ROOT), "parse_upload_meta": PARSE_UPLOAD_META}, ensure_ascii=False, indent=1),
             encoding="utf-8",
         )
         return True
@@ -1008,7 +1015,29 @@ async def gallery_state(request):
         "runs": [_public_run(r) for r in data["runs"]],
         "root": str(ROOT),
         "defaultRoot": str(DEFAULT_ROOT),
+        "parseUploadMeta": PARSE_UPLOAD_META,
     })
+
+
+@PromptServer.instance.routes.get("/time-image/gallery/settings")
+async def gallery_get_settings(request):
+    return web.json_response({"ok": True, "parseUploadMeta": PARSE_UPLOAD_META})
+
+
+@PromptServer.instance.routes.post("/time-image/gallery/settings")
+async def gallery_set_settings(request):
+    import asyncio
+    global PARSE_UPLOAD_META
+    try:
+        payload = await request.json()
+    except (ValueError, web.HTTPException):
+        raise web.HTTPBadRequest(text="invalid JSON")
+    if not isinstance(payload, dict):
+        raise web.HTTPBadRequest(text="invalid JSON")
+    if "parseUploadMeta" in payload or "parse_upload_meta" in payload:
+        PARSE_UPLOAD_META = bool(payload.get("parseUploadMeta", payload.get("parse_upload_meta")))
+    saved = await asyncio.to_thread(_save_config)
+    return web.json_response({"ok": True, "parseUploadMeta": PARSE_UPLOAD_META, "saved": saved})
 
 
 @PromptServer.instance.routes.get("/time-image/gallery/root")
@@ -1792,6 +1821,11 @@ async def gallery_upload(request):
         dest_dir = out_dir / sub
         dest_dir.mkdir(parents=True, exist_ok=True)
 
+        parse_meta = PARSE_UPLOAD_META
+        q_parse = request.query.get("parseMeta")
+        if q_parse is not None:
+            parse_meta = str(q_parse).strip().lower() not in ("0", "false", "no", "off")
+
         def _write_files():
             written = []
             for fname, blob in saved:
@@ -1802,7 +1836,7 @@ async def gallery_upload(request):
                 target.write_bytes(blob)
                 written.append({
                     "filename": final, "subfolder": sub, "type": "output",
-                    "_meta": _parse_embedded_media_meta(target),
+                    "_meta": _parse_embedded_media_meta(target) if parse_meta else None,
                 })
             return written
 

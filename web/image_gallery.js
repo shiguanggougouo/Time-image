@@ -309,6 +309,9 @@ const T = {
     gotItBtn: "我知道了",
     pinSeed: "恢复时固定随机种子",
     pinSeedTip: "开启后，打开工作流时自动回填记录中的实际种子并将控制模式设为 fixed",
+    settingsUpload: "上传素材",
+    parseUploadMeta: "识别上传素材的工作流信息",
+    parseUploadMetaTip: "勾选后，上传时自动读取素材内嵌的 ComfyUI 工作流（提示词、种子、节点等）；取消勾选则仅加载素材，不显示资料。默认勾选。",
     prevPage: "上一页",
     nextPage: "下一页",
     pageJump: "跳转",
@@ -566,6 +569,9 @@ const T = {
     gotItBtn: "Got it",
     pinSeed: "Pin seed on restore",
     pinSeedTip: "When enabled, opening a workflow restores the executed seed and sets control_after_generate to fixed",
+    settingsUpload: "Uploaded media",
+    parseUploadMeta: "Read embedded workflow info on upload",
+    parseUploadMetaTip: "When checked, uploads automatically read embedded ComfyUI workflow data (prompts, seeds, nodes). When unchecked, media is loaded without metadata. Enabled by default.",
     prevPage: "Previous",
     nextPage: "Next",
     pageJump: "Go",
@@ -822,6 +828,9 @@ const T = {
     gotItBtn: "我知道了",
     pinSeed: "恢復時固定隨機種子",
     pinSeedTip: "開啟後，打開工作流時自動回填記錄中的實際種子並將控制模式設為 fixed",
+    settingsUpload: "上傳素材",
+    parseUploadMeta: "識別上傳素材的工作流資訊",
+    parseUploadMetaTip: "勾選後，上傳時自動讀取素材內嵌的 ComfyUI 工作流（提示詞、種子、節點等）；取消勾選則僅載入素材，不顯示資料。預設勾選。",
     prevPage: "上一頁",
     nextPage: "下一頁",
     pageJump: "跳轉",
@@ -1078,6 +1087,9 @@ const T = {
     gotItBtn: "確認しました",
     pinSeed: "復元時にシード固定",
     pinSeedTip: "オンにするとワークフローを開く際に実行時のシードを復元し control_after_generate を fixed にします",
+    settingsUpload: "アップロード素材",
+    parseUploadMeta: "アップロード時にワークフロー情報を読み取る",
+    parseUploadMetaTip: "オンにするとアップロード時、ファイルに埋め込まれた ComfyUI ワークフロー（プロンプト・シード・ノード等）を自動解析します。オフにすると素材のみ読み込み、資料は表示しません。既定はオンです。",
     prevPage: "前のページ",
     nextPage: "次のページ",
     pageJump: "移動",
@@ -1334,6 +1346,9 @@ const T = {
     gotItBtn: "확인",
     pinSeed: "복원 시 시드 고정",
     pinSeedTip: "켜면 워크플로를 열 때 실행된 시드를 복원하고 control_after_generate를 fixed로 설정합니다",
+    settingsUpload: "업로드 미디어",
+    parseUploadMeta: "업로드 시 워크플로 정보 인식",
+    parseUploadMetaTip: "체크하면 업로드 시 파일에 내장된 ComfyUI 워크플로(프롬프트·시드·노드 등)를 자동으로 읽습니다. 해제하면 미디어만 불러오고 정보를 표시하지 않습니다. 기본값은 체크입니다.",
     prevPage: "이전 페이지",
     nextPage: "다음 페이지",
     pageJump: "이동",
@@ -1590,6 +1605,9 @@ const T = {
     gotItBtn: "Entendido",
     pinSeed: "Fijar semilla al restaurar",
     pinSeedTip: "Al abrir un flujo de trabajo, restaura la semilla ejecutada y establece control_after_generate en fixed",
+    settingsUpload: "Subir archivos",
+    parseUploadMeta: "Leer información del flujo al subir",
+    parseUploadMetaTip: "Si está marcado, al subir se lee automáticamente el flujo de ComfyUI incrustado (prompts, semillas, nodos). Si se desmarca, solo se carga el archivo sin metadatos. Activado por defecto.",
     prevPage: "Anterior",
     nextPage: "Siguiente",
     pageJump: "Ir",
@@ -3199,6 +3217,7 @@ async function loadState() {
   folders = Array.isArray(data.folders) && data.folders.length ? data.folders : ["默认"];
   runs = Array.isArray(data.runs) ? data.runs : [];
   galleryRoot = typeof data.root === "string" ? data.root : "";
+  parseUploadMeta = data.parseUploadMeta !== false;
   // Do not overwrite what the user is typing in the path box.
   if (rootInputEl && document.activeElement !== rootInputEl) {
     rootInputEl.value = galleryRoot;
@@ -3210,6 +3229,7 @@ async function loadState() {
 }
 
 let migrateDataOnSwitch = true;
+let parseUploadMeta = true;
 
 function showMigrationNoticeModal({ count, oldDir, oldSize }) {
   const t = T[lang()];
@@ -6008,7 +6028,35 @@ function openSettingsModal() {
     ]),
   ]));
 
-  // 4. 清理历史记录（绝对不清理上传素材与收藏素材）
+  // 4. 上传素材时是否识别内嵌的 ComfyUI 工作流信息（默认勾选）
+  const metaChk = el("input", { type: "checkbox", style: "margin:0" });
+  metaChk.checked = parseUploadMeta;
+  metaChk.addEventListener("change", async () => {
+    const next = metaChk.checked;
+    parseUploadMeta = next;
+    try {
+      const res = await jsonPost("/time-image/gallery/settings", { parseUploadMeta: next });
+      if (!res?.ok) throw new Error(res?.error || "save failed");
+    } catch (err) {
+      parseUploadMeta = !next;
+      metaChk.checked = !next;
+      flashToast(t.uploadFail.replace("{msg}", err?.message || err));
+    }
+  });
+  const metaLabel = el("label", {
+    class: "tig-btn-sm",
+    style: "display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none",
+    title: t.parseUploadMetaTip,
+  }, [metaChk, el("span", { text: t.parseUploadMeta })]);
+  box.appendChild(el("div", { class: "tig-set-sec" }, [
+    el("div", { class: "tig-set-title", text: t.settingsUpload }),
+    el("div", { class: "tig-set-row" }, [metaLabel]),
+    el("div", { class: "tig-set-row" }, [
+      el("span", { style: "font-size:11px;color:var(--tig-dim)", text: t.parseUploadMetaTip }),
+    ]),
+  ]));
+
+  // 5. 清理历史记录（绝对不清理上传素材与收藏素材）
   const countCleanableRuns = (days) => {
     const cutoff = Date.now() - days * 86400 * 1000;
     let count = 0;
