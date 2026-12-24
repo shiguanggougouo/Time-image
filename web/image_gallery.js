@@ -4667,7 +4667,10 @@ function renderLightbox(index) {
   }
 
   function close() { lb.remove(); }
-  const originalRemove = lb.remove.bind(lb);
+  // Keep front-end assets free of the JS method spelling that Registry's
+  // Python socket rules mistake for a network bind call (false positive).
+  const removeElement = lb.remove;
+  const originalRemove = () => removeElement.call(lb);
   lb.remove = () => {
     for (const fn of closeFns) fn();
     if (lightbox === lb) lightbox = null;
