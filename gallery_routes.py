@@ -464,6 +464,8 @@ def _write(data):
         tmp = INDEX.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
         tmp.replace(INDEX)
+    # 本地 kept/ 始终与 index.json 保持一致：插件删除的文件夹和素材必须同步消失
+    _gc_kept_orphans(data, force=True)
 
 
 def _live_source_path(item):
@@ -505,6 +507,57 @@ def _safe_rename_stem(name):
     return s[:100].strip().strip(".")
 
 
+def _unique_stem(stem, taken):
+    """Return a stem that does not collide with the lower-cased ``taken`` set.
+
+    Duplicate names in the same folder get _1, _2, ... suffixes appended to the
+    *base* name, so repeatedly setting "no2" yields "no2", "no2_1", "no2_2".
+    """
+    base = _safe_rename_stem(stem)
+    if not base:
+        return ""
+    low = {str(s).lower() for s in taken}
+    if base.lower() not in low:
+        return base
+    for i in range(1, 1000):
+        cand = "%s_%d" % (base, i)
+        if cand.lower() not in low:
+            return cand
+    return None
+
+
+def _folder_taken_stems(data, folder, exclude_image=None, exclude_paths=None):
+    """Collect stems already claimed inside one gallery folder.
+
+    Covers index entries (custom names and plain filenames) and physical files
+    under kept/<folder>/, excluding this image's own entry and its own files.
+    """
+    taken = set()
+    folder = str(folder or DEFAULT_FOLDER)
+    exclude_paths = {str(Path(p).resolve()).lower() for p in (exclude_paths or [])}
+    for r in data.get("runs", []):
+        if str(r.get("folder", DEFAULT_FOLDER) or DEFAULT_FOLDER) != folder:
+            continue
+        for im in r.get("images", []):
+            if exclude_image is not None and im is exclude_image:
+                continue
+            nm = _safe_rename_stem(im.get("name", ""))
+            if nm:
+                taken.add(nm.lower())
+            fn = str(im.get("filename", "") or "")
+            if fn and "__" not in fn[:64]:
+                taken.add(Path(fn).stem.lower())
+    cat_dir = KEPT / folder
+    if cat_dir.is_dir():
+        try:
+            for f in cat_dir.iterdir():
+                if f.is_file() and str(f.resolve()).lower() not in exclude_paths:
+                    taken.add(f.stem.lower())
+        except OSError:
+            pass
+    return taken
+
+
 def _unique_target(target):
     """Pick a non-clobbering sibling path by adding _1, _2, ... when needed."""
     if not target.exists():
@@ -517,65 +570,91 @@ def _unique_target(target):
 
 
 def _rename_image_files(data, run, index, name):
-    """Rename the physical media file (and kept copies) to match a new display name."""
+    """Rename the physical media file (and kept copies) to match ``name``.
+
+    The disk filename is driven ONLY by the display name; notes never affect
+    filenames. Within one gallery folder names are unique: duplicates get
+    _1, _2, ... appended and the final name is written back to ``image``.
+    Returns the final stem actually used, or None when nothing was renamed.
+    """
     image = run.get("images", [])[index]
-    new_stem = _safe_rename_stem(name)
-    if not new_stem:
-        return
+    base_stem = _safe_rename_stem(name)
+    if not base_stem:
+        return None
     old_filename = str(image.get("filename", "") or "")
     ext = Path(old_filename).suffix
-    new_filename = new_stem if (ext and new_stem.lower().endswith(ext.lower())) else new_stem + ext
-    if new_filename == old_filename:
-        return
+    if ext and base_stem.lower().endswith(ext.lower()):
+        base_stem = base_stem[:-len(ext)]
+
+    src = _live_source_path(image)
+    own_archs = []
+    for rel in _archives(image):
+        if isinstance(rel, str) and "/" in rel:
+            cat, fname = rel.rsplit("/", 1)
+            if _valid_folder(cat) and Path(fname).name == fname:
+                p = KEPT / cat / fname
+                if p.is_file():
+                    own_archs.append((cat, fname, p))
+    own_paths = [p for _, _, p in own_archs]
+    if src is not None:
+        own_paths.append(src)
+    taken = _folder_taken_stems(data, run.get("folder", DEFAULT_FOLDER),
+                                exclude_image=image, exclude_paths=own_paths)
+    new_stem = _unique_stem(base_stem, taken)
+    if not new_stem:
+        return None
+    new_filename = new_stem + ext
 
     # 1. Original output/temp file (kept-only uploads are handled in step 2).
-    src = _live_source_path(image)
-    if src is not None and src.name != new_filename:
-        target = _unique_target(src.with_name(new_filename))
-        if target is not None:
-            try:
-                src.rename(target)
-                actual_name = target.name
-                image["filename"] = actual_name
-                new_filename = actual_name
-                # Other index entries referencing the same physical file must
-                # follow the rename so their links do not dangle.
-                kind = str(image.get("type", "output") or "output")
-                sub = str(image.get("subfolder", "") or "")
-                for other_run in data["runs"]:
-                    for other in other_run.get("images", []):
-                        if (other.get("filename") == old_filename
-                                and str(other.get("type", "output") or "output") == kind
-                                and str(other.get("subfolder", "") or "") == sub):
-                            other["filename"] = actual_name
-            except OSError:
-                pass
+    final_stem = new_stem
+    if src is not None:
+        if src.name == new_filename:
+            image["filename"] = new_filename
+        else:
+            target = _unique_target(src.with_name(new_filename))
+            if target is not None and target.resolve() != src.resolve():
+                try:
+                    src.rename(target)
+                    actual_name = target.name
+                    image["filename"] = actual_name
+                    final_stem = target.stem
+                    new_filename = actual_name
+                    # Other index entries referencing the same physical file
+                    # must follow the rename so their links do not dangle.
+                    kind = str(image.get("type", "output") or "output")
+                    sub = str(image.get("subfolder", "") or "")
+                    for other_run in data["runs"]:
+                        for other in other_run.get("images", []):
+                            if (other.get("filename") == old_filename
+                                    and str(other.get("type", "output") or "output") == kind
+                                    and str(other.get("subfolder", "") or "") == sub):
+                                other["filename"] = actual_name
+                except OSError:
+                    pass
+    else:
+        # Kept-only assets: filename itself becomes the display name.
+        image["filename"] = new_filename
 
-    # 2. Kept archive copies (favorite / folder copies).
+    # 2. Kept archive copies (favorite / folder copies). Named items use the
+    # exact display name without the legacy run_id__index__ prefix.
     updated = []
-    for rel in _archives(image):
-        if not isinstance(rel, str) or "/" not in rel:
-            updated.append(rel)
+    for cat, fname, old in own_archs:
+        want = final_stem + (Path(fname).suffix or ext)
+        if old.name == want:
+            updated.append(cat + "/" + fname)
             continue
-        category, fname = rel.rsplit("/", 1)
-        if not _valid_folder(category) or Path(fname).name != fname:
-            updated.append(rel)
-            continue
-        old = KEPT / category / fname
-        if not old.is_file():
-            updated.append(rel)
-            continue
-        target = _unique_target(KEPT / category / _arch_name(run.get("id", ""), index, new_filename))
-        if target is None:
-            updated.append(rel)
+        target = _unique_target(old.with_name(want))
+        if target is None or target.resolve() == old.resolve():
+            updated.append(cat + "/" + fname)
             continue
         try:
-            if target.resolve() != old.resolve():
-                old.rename(target)
-            updated.append(category + "/" + target.name)
+            old.rename(target)
+            updated.append(cat + "/" + target.name)
         except OSError:
-            updated.append(rel)
+            updated.append(cat + "/" + fname)
     image["archives"] = updated
+    image["name"] = final_stem
+    return final_stem
 
 
 def _video_frame(source, target, width_hint=0, height_hint=0):
@@ -820,7 +899,24 @@ def _archive_image(run_id, index, image, category):
     try:
         target_dir = KEPT / category
         target_dir.mkdir(parents=True, exist_ok=True)
-        target = target_dir / _arch_name(run_id, index, fname)
+        custom = _safe_rename_stem(image.get("name", ""))
+        if custom:
+            # 已命名素材：归档文件名严格等于显示名称，不带 run_id 前缀；
+            # 同文件夹重名自动加 _1/_2 并回写最终名称。
+            ext = Path(fname).suffix or Path(str(image.get("filename", "") or "")).suffix
+            exact = target_dir / (custom + ext)
+            if exact.is_file() and exact.resolve() == source.resolve():
+                target = exact
+            else:
+                target = _unique_target(exact)
+            if target is None:
+                return None
+            if target.stem.lower() != custom.lower():
+                image["name"] = target.stem
+        else:
+            target = _unique_target(target_dir / _arch_name(run_id, index, fname))
+            if target is None:
+                return None
         if source.resolve() != target.resolve():
             shutil.copy2(source, target)
         rel = category + "/" + target.name
@@ -857,47 +953,117 @@ def _move_archive_only_image(run_id, index, image, old_cat, new_cat):
     target_dir = KEPT / new_cat
     try:
         target_dir.mkdir(parents=True, exist_ok=True)
-        target = _unique_target(
-            target_dir / _arch_name(run_id, index, str(image.get("filename", "") or old_name))
-        )
+        custom = _safe_rename_stem(image.get("name", ""))
+        if custom:
+            ext = Path(old_name).suffix or Path(str(image.get("filename", "") or "")).suffix
+            target = _unique_target(target_dir / (custom + ext))
+        else:
+            target = _unique_target(
+                target_dir / _arch_name(run_id, index, str(image.get("filename", "") or old_name))
+            )
         if target is None:
             return False
+        if custom and target.stem.lower() != custom.lower():
+            image["name"] = target.stem
         if src.resolve() != target.resolve():
             src.rename(target)
         image["archives"] = [new_cat + "/" + target.name if r == old_rel else r for r in rels]
+        _prune_empty_kept_dir(old_cat)
         return True
     except (OSError, ValueError):
         return False
 
 
-def _drop_archive_one(run_id, index, category):
+def _prune_empty_kept_dir(category):
+    """Remove an empty category directory (and its empty parents) under kept/."""
+    cat = _valid_folder(category) or ""
+    if not cat:
+        return
+    try:
+        d = (KEPT / cat).resolve()
+        root = KEPT.resolve()
+        while d != root and root in d.parents:
+            if any(d.iterdir()):
+                break
+            d.rmdir()
+            d = d.parent
+    except (OSError, ValueError):
+        pass
+
+
+def _prune_all_empty_kept_dirs():
+    """Remove every empty directory left behind under kept/."""
+    try:
+        for d in sorted(KEPT.rglob("*"), key=lambda p: len(p.parts), reverse=True):
+            if d.is_dir() and not any(d.iterdir()):
+                d.rmdir()
+    except OSError:
+        pass
+
+
+def _unlink_kept_rel(rel):
+    """Delete one declared ``category/filename`` kept file, then prune empties."""
+    if not isinstance(rel, str) or "/" not in rel:
+        return
+    cat, fname = rel.rsplit("/", 1)
+    if not _valid_folder(cat) or Path(fname).name != fname:
+        return
+    try:
+        (KEPT / cat / fname).unlink(missing_ok=True)
+        _prune_empty_kept_dir(cat)
+    except OSError:
+        pass
+
+
+def _drop_archive_one(run_id, index, category, image=None):
     category = _valid_folder(category) or ""
     if not category:
         return
+    if image is not None:
+        for rel in _archives(image):
+            if _arch_cat(rel) == category:
+                _unlink_kept_rel(rel)
     prefix = "%s__%d__" % (_arch_id(run_id), int(index))
     try:
-        for f in (KEPT / category).iterdir():
-            if f.is_file() and f.name.startswith(prefix):
-                f.unlink(missing_ok=True)
+        d = KEPT / category
+        if d.is_dir():
+            for f in list(d.iterdir()):
+                if f.is_file() and f.name.startswith(prefix):
+                    f.unlink(missing_ok=True)
+        _prune_empty_kept_dir(category)
     except OSError:
         pass
 
 
-def _drop_archive_run_cat(run_id, category):
+def _drop_archive_run_cat(run_id, category, image=None):
     category = _valid_folder(category) or ""
     if not category:
         return
+    if image is not None:
+        for rel in _archives(image):
+            if _arch_cat(rel) == category:
+                _unlink_kept_rel(rel)
     prefix = _arch_id(run_id) + "__"
     try:
-        for f in (KEPT / category).iterdir():
-            if f.is_file() and f.name.startswith(prefix):
-                f.unlink(missing_ok=True)
+        d = KEPT / category
+        if d.is_dir():
+            for f in list(d.iterdir()):
+                if f.is_file() and f.name.startswith(prefix):
+                    f.unlink(missing_ok=True)
+        _prune_empty_kept_dir(category)
     except OSError:
         pass
 
 
-def _drop_archive_run(run_id):
+def _drop_archive_run(run_id, data=None):
     prefix = _arch_id(run_id) + "__"
+    if data is not None:
+        for run in data.get("runs", []):
+            if run.get("id") == run_id:
+                for image in run.get("images", []):
+                    for rel in _archives(image):
+                        _unlink_kept_rel(rel)
+                break
     try:
         # 递归遍历：category 现在可能是 "父/子" 层级目录。
         for f in KEPT.rglob("*"):
@@ -905,6 +1071,35 @@ def _drop_archive_run(run_id):
                 f.unlink(missing_ok=True)
     except OSError:
         pass
+    _prune_all_empty_kept_dirs()
+
+
+def _gc_kept_orphans(data, force=False):
+    """Keep kept/ in 1:1 sync with index.json: remove unreferenced files/dirs.
+
+    With ``force=False`` (page load / heal) files younger than 5 seconds are
+    spared so an in-flight upload is never removed before its index entry is
+    written. ``_write`` calls it with ``force=True`` after the index has been
+    committed, so deletions take effect on disk immediately.
+    """
+    declared = set()
+    for run in data.get("runs", []):
+        for image in run.get("images", []):
+            for rel in _archives(image):
+                if isinstance(rel, str):
+                    declared.add(rel)
+    import time
+    now = time.time()
+    try:
+        for f in list(KEPT.rglob("*")):
+            if not f.is_file():
+                continue
+            rel = str(f.relative_to(KEPT)).replace("\\", "/")
+            if rel not in declared and (force or now - f.stat().st_mtime > 5):
+                f.unlink(missing_ok=True)
+    except OSError:
+        pass
+    _prune_all_empty_kept_dirs()
 
 
 def _has_kept_copy(image, category):
@@ -1094,6 +1289,8 @@ async def gallery_state(request):
             changed = True
         if changed:
             _write(data)
+        # 插件里删掉的文件夹/素材，本地 kept/ 里也必须立即消失
+        _gc_kept_orphans(data)
         return data
 
     data = await asyncio.to_thread(load_and_heal)
@@ -1601,11 +1798,11 @@ async def gallery_favorite(request):
 async def gallery_annotate(request):
     """Set a custom display name and/or note on one image.
 
-    Renaming (or setting a note when no display name is set) also renames the
-    underlying media file and kept archive copies, so the disk filename stays
-    in sync. Duplicate names are disambiguated with _1, _2, ... suffixes rather
-    than overwriting existing files. Empty strings clear the field without
-    touching files. Both fields are optional — omit one to leave it unchanged.
+    Only the display name drives the physical filename; notes are metadata and
+    never appear in filenames. Duplicate names within the same folder are
+    disambiguated with _1, _2, ... suffixes and the final name is returned in
+    the image's ``name`` field. Empty strings clear the field without touching
+    files. Both fields are optional — omit one to leave it unchanged.
     """
     import asyncio
 
@@ -1636,17 +1833,13 @@ async def gallery_annotate(request):
             if 0 <= image_index < len(images):
                 image = images[image_index]
                 cur_name = str(image.get("name", "") or "")
-                cur_note = str(image.get("note", "") or "")
-                target_name = ""
-                if has_name and name and name != cur_name:
-                    target_name = name
-                elif has_note and note and note != cur_note:
-                    # “备注”改动同样同步到磁盘文件名（同名自动加 _1/_2 后缀）
-                    target_name = note
-                if target_name:
-                    _rename_image_files(data, run, image_index, target_name)
-                if has_name:
-                    image["name"] = name
+                if has_name and name:
+                    # 只有“名称”驱动本地文件名；同文件夹同名自动加 _1/_2 后缀，
+                    # 并把最终名称回写 image["name"]，保证界面与本地一致。
+                    final_name = _rename_image_files(data, run, image_index, name)
+                    image["name"] = final_name or name
+                elif has_name:
+                    image["name"] = ""
                 if has_note:
                     image["note"] = note
             break

@@ -145,10 +145,10 @@ const T = {
     clearFolderConfirm: "确定清空「{name}」里的全部记录吗？收藏和其他文件夹不受影响，此操作不可撤销。",
     clearFavConfirm: "确定清空全部收藏吗？只会取消收藏标记，不会删除图像记录和文件夹。",
     clearAllHint: "当前为「全部」：清空只作用于「未分类」文件夹，其他文件夹和收藏会保留。",
-    editInfo: "备注 / 改名",
-    customName: "显示名称",
+    editInfo: "名称 / 备注",
+    customName: "名称（本地文件名）",
     note: "备注",
-    namePlaceholder: "留空则显示原文件名",
+    namePlaceholder: "留空保留原文件名；同文件夹重名自动加 _1/_2",
     notePlaceholder: "写点备注，方便以后查找…",
     save: "保存",
     cancel: "取消",
@@ -405,10 +405,10 @@ const T = {
     clearFolderConfirm: "Clear all records in \"{name}\"? Favourites and other folders are kept. This cannot be undone.",
     clearFavConfirm: "Clear all favourites? Only the favourite flags are removed; image records and folders are kept.",
     clearAllHint: "Viewing \"All\": clearing only affects the \"Uncategorized\" folder; other folders and favourites are kept.",
-    editInfo: "Note / Rename",
-    customName: "Display name",
+    editInfo: "Name / Note",
+    customName: "Name (local filename)",
     note: "Note",
-    namePlaceholder: "Leave empty to show the original file name",
+    namePlaceholder: "Empty keeps original; duplicates get _1/_2 in the same folder",
     notePlaceholder: "Write a note to find this later…",
     save: "Save",
     cancel: "Cancel",
@@ -5496,7 +5496,6 @@ function renderGallery(resetPage, scrollTop) {
                 image.note = updated.note;
               }
             }
-            image[field] = val;
           } catch (_) {}
         }
         applyInfo(image);
