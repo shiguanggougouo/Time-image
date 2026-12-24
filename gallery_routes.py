@@ -66,6 +66,144 @@ def _extract_workflow_from_extra(extra_data):
     return wf_direct if isinstance(wf_direct, dict) else None
 
 
+def _balanced_json_object(data, start, max_bytes=3000000):
+    """Parse one JSON object starting at data[start] == '{' (pure stdlib)."""
+    if start < 0 or start >= len(data) or data[start] != 0x7B:
+        return None
+    depth = 0
+    in_str = False
+    esc = False
+    end = min(len(data), start + max_bytes)
+    for i in range(start, end):
+        c = data[i]
+        if in_str:
+            if esc:
+                esc = False
+            elif c == 0x5C:
+                esc = True
+            elif c == 0x22:
+                in_str = False
+        else:
+            if c == 0x22:
+                in_str = True
+            elif c == 0x7B:
+                depth += 1
+            elif c == 0x7D:
+                depth -= 1
+                if depth == 0:
+                    try:
+                        return json.loads(data[start:i + 1].decode("utf-8"))
+                    except (UnicodeDecodeError, ValueError):
+                        return None
+    return None
+
+
+def _as_embedded_dict(value):
+    if isinstance(value, dict):
+        return value
+    if isinstance(value, str) and value.lstrip().startswith("{"):
+        try:
+            parsed = json.loads(value)
+            return parsed if isinstance(parsed, dict) else None
+        except ValueError:
+            return None
+    return None
+
+
+def _png_text_chunks(path):
+    """Read tEXt/iTXt/zTXt chunks written by ComfyUI (prompt / workflow)."""
+    import zlib
+
+    out = {}
+    try:
+        with open(path, "rb") as f:
+            if f.read(8) != b"\x89PNG\r\n\x1a\n":
+                return out
+            while True:
+                hdr = f.read(8)
+                if len(hdr) < 8:
+                    break
+                ln = int.from_bytes(hdr[:4], "big")
+                kind = hdr[4:8]
+                blob = f.read(ln)
+                f.read(4)
+                if len(blob) < ln or kind == b"IEND":
+                    break
+                if kind == b"tEXt" and b"\x00" in blob:
+                    k, v = blob.split(b"\x00", 1)
+                    out[k.decode("latin-1", "replace")] = v.decode("utf-8", "replace")
+                elif kind == b"zTXt" and b"\x00" in blob:
+                    k, rest = blob.split(b"\x00", 1)
+                    if len(rest) > 1:
+                        try:
+                            out[k.decode("latin-1", "replace")] = zlib.decompress(rest[1:]).decode("utf-8", "replace")
+                        except zlib.error:
+                            pass
+                elif kind == b"iTXt" and b"\x00" in blob:
+                    k, rest = blob.split(b"\x00", 1)
+                    parts = rest.split(b"\x00", 2)
+                    if len(parts) == 3:
+                        flag, text = parts[1], parts[2]
+                        if flag[:1] == b"\x01":
+                            try:
+                                text = zlib.decompress(text)
+                            except zlib.error:
+                                continue
+                        out[k.decode("latin-1", "replace")] = text.decode("utf-8", "replace")
+    except OSError:
+        pass
+    return out
+
+
+def _extract_embedded_workflow(path):
+    """Recover ComfyUI prompt/workflow embedded in an uploaded PNG or video.
+
+    PNG: extra_pnginfo tEXt/iTXt/zTXt chunks ("prompt", "workflow").
+    Video: MP4/MKV/WebM freeform JSON comment written by VHS/ComfyUI with
+    save_metadata=true. Pure stdlib parsing; no external tools or network.
+    Returns (prompt_dict, workflow_dict) or (None, None).
+    """
+    try:
+        ext = Path(path).suffix.lower()
+        if ext == ".png":
+            chunks = _png_text_chunks(path)
+            return _as_embedded_dict(chunks.get("prompt")), _as_embedded_dict(chunks.get("workflow"))
+        if ext in _VIDEO_EXTS:
+            with open(path, "rb") as f:
+                data = f.read()
+            for marker in (b'{"prompt"', b'{"workflow"', b'{"last_node_id"'):
+                pos = data.find(marker)
+                if pos < 0:
+                    continue
+                obj = _balanced_json_object(data, pos)
+                if not isinstance(obj, dict):
+                    continue
+                pr = _as_embedded_dict(obj.get("prompt"))
+                wf = _as_embedded_dict(obj.get("workflow"))
+                if pr or wf:
+                    return pr, wf
+    except (OSError, ValueError, TypeError):
+        pass
+    return None, None
+
+
+def _parse_embedded_media_meta(path):
+    """Return a parsed history_parser dict when embedded workflow exists."""
+    if not _HAS_PARSER:
+        return None
+    pr, wf = _extract_embedded_workflow(path)
+    if not pr and not wf:
+        return None
+    try:
+        parsed = extract_prompts_and_params(pr, wf)
+        parsed["workflowName"] = extract_workflow_name({}, wf)
+        if isinstance(wf, dict) and wf.get("id"):
+            parsed["workflowId"] = str(wf["id"])
+        return parsed
+    except Exception:
+        return None
+
+
 def _install_prompt_hook():
     """Hook PromptQueue.put to capture full prompts at submit time."""
     global _PENDING_QUEUE_HOOKED
@@ -1660,8 +1798,12 @@ async def gallery_upload(request):
                 safe = re.sub(r"[^A-Za-z0-9._\-\u4e00-\u9fff]", "_", Path(fname).name) or "upload"
                 stamp = _dt.datetime.now().strftime("%Y%m%d%H%M%S%f")[:-3]
                 final = f"{stamp}_{safe}"
-                (dest_dir / final).write_bytes(blob)
-                written.append({"filename": final, "subfolder": sub, "type": "output"})
+                target = dest_dir / final
+                target.write_bytes(blob)
+                written.append({
+                    "filename": final, "subfolder": sub, "type": "output",
+                    "_meta": _parse_embedded_media_meta(target),
+                })
             return written
 
         written = await asyncio.to_thread(_write_files)
@@ -1681,6 +1823,7 @@ async def gallery_upload(request):
             created_runs = []
             for index, (item, thumb_info) in enumerate(zip(written, thumbs)):
                 thumb, width, height = thumb_info
+                meta = item.get("_meta")
                 run = {
                     "id": "r_%d_%s" % (now_ms + index, os.urandom(3).hex()),
                     "folder": folder,
@@ -1691,9 +1834,24 @@ async def gallery_upload(request):
                     "promptId": "", "workflowId": "", "workflowName": "",
                     "summaryPrompt": "", "positivePrompts": [], "negativePrompts": [],
                     "otherPrompts": [], "notes": [], "seeds": [], "nodes": [], "nodeCount": 0,
-                    "origin": "upload",
+                    "origin": "import" if meta else "upload",
                 }
-                image = {**item, "thumb": thumb, "width": width, "height": height}
+                if meta:
+                    run["workflowId"] = meta.get("workflowId", "")
+                    run["workflowName"] = meta.get("workflowName", "")
+                    run["summaryPrompt"] = meta.get("summary_prompt", "")
+                    run["positivePrompts"] = meta.get("positive_prompts", [])
+                    run["negativePrompts"] = meta.get("negative_prompts", [])
+                    run["otherPrompts"] = meta.get("other_prompts", [])
+                    run["modelSelections"] = meta.get("model_selections", [])
+                    run["notes"] = meta.get("notes", [])
+                    run["seeds"] = meta.get("seeds", [])
+                    run["nodes"] = meta.get("nodes", [])
+                    run["nodeCount"] = int(meta.get("node_count", 0) or 0)
+                image = {
+                    "filename": item["filename"], "subfolder": item["subfolder"],
+                    "type": item["type"], "thumb": thumb, "width": width, "height": height,
+                }
                 run["images"].append(image)
                 if folder != DEFAULT_FOLDER:
                     _archive_image(run["id"], 0, image, folder)
