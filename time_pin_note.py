@@ -21,8 +21,8 @@ class TimePinNote:
     CATEGORY = "Time image/工具"
     DESCRIPTION = (
         "A red-pin canvas note. Click the red dot to expand the note box; "
-        "double-click the box to edit; the settings button changes font size "
-        "and enables snapping the pin inside another node."
+        "double-click the dot to toggle snap-to-node; double-click the box "
+        "to edit; the settings button changes color, dot size and font size."
     )
     SEARCH_ALIASES = ["pin note", "red dot note", "annotation", "注释", "小红点", "便签"]
 

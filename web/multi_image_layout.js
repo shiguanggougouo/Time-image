@@ -10,6 +10,8 @@
  * Reveal image sockets one by one. The node starts with a single empty image
  * input; connecting it reveals the next one. Each visible image gets its own
  * caption widget, hidden caption widgets keep their saved values.
+ * Also attaches bilingual hover tooltips to fps / save_result widgets (classic
+ * canvas does not automatically receive INPUT_TYPES.tooltip on widgets).
  */
 
 import { app } from "../../../scripts/app.js";
@@ -18,6 +20,11 @@ const NODE = "TimeMultiImageLayout";
 const MAX_IMAGES = 12;
 const IMAGE_INPUTS = Array.from({ length: MAX_IMAGES }, (_, index) => `image_${index + 1}`);
 const CAPTION_WIDGETS = Array.from({ length: MAX_IMAGES }, (_, index) => `caption_${index + 1}`);
+
+const TOOLTIPS = {
+  fps: "视频帧速率（fps）：按源视频帧率填写（如 24/25/30/60），决定预览与导出 MP4 的播放速度；仅对多帧视频生效\nVideo frame rate (fps): match the source video rate (e.g. 24/25/30/60); controls preview and exported MP4 playback speed; only affects multi-frame videos",
+  save_result: "开启后把右侧排版结果保存到本地 output 目录：静图 PNG，视频 MP4（H.264，帧速率由 fps 决定）\nSave the composed result to the local output folder: PNG for stills, MP4 (H.264, fps from the Frame rate widget) for videos",
+};
 
 function visibleCount(node) {
   const connected = new Set(
@@ -36,8 +43,16 @@ function findWidget(node, name) {
   return node?.widgets?.find((widget) => widget?.name === name) || null;
 }
 
+function attachTooltips(node) {
+  for (const widget of node?.widgets || []) {
+    if (TOOLTIPS[widget.name]) widget.tooltip = TOOLTIPS[widget.name];
+  }
+}
+
 function syncInputs(node) {
   if (!node || (node.comfyClass !== NODE && node.type !== NODE)) return;
+
+  attachTooltips(node);
 
   const count = visibleCount(node);
   const existing = new Map(

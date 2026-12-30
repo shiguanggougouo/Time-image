@@ -34,7 +34,7 @@ class TimeImageCompare:
     CATEGORY = "Time image/图像"
     DESCRIPTION = "Compare two connected images on the node with a draggable slider or side-by-side view. Works in classic canvas and Nodes 2.0; no need to run the workflow."
     SEARCH_ALIASES = [
-        "time 图像对比", "图像对比", "对比", "compare", "image compare", "compare images",
+        "time 简易对比", "简易对比", "双图对比", "对比", "simple compare", "compare", "image compare", "compare images",
     ]
 
     def compare(self, image_a=None, image_b=None):

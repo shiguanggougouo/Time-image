@@ -21,6 +21,8 @@ const NODE_CLASSES = new Set([
   "PlaySound",
   "TimeTextLabel",
   "TimePinNote",
+  "TimeDrawMaskOnImage",
+  "TimeMaskProcessor",
   "TimeImageExists",
   "TimeCharStudioImageBatch",
   "TimeImageScale",
@@ -29,6 +31,7 @@ const NODE_CLASSES = new Set([
   "TimeDisplayAny",
   "TimeImageCompare",
   "TimeMultiImageCompare",
+  "TimeVideoCompare",
   "TimeMultiImageLayout",
 ]);
 

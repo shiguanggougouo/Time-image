@@ -14,6 +14,7 @@
  *     at the dot (the dot itself never moves when expanding). The frame and its
  *     settings panel scale together with the canvas, keeping a fixed size
  *     relative to the dot and to graph nodes; clicking empty space collapses them.
+ *   - Double-click the dot: toggle snap-to-node on/off.
  *   - Double-click the frame: edit the note text in place.
  *   - Settings button: color style, dot size, font size + snap-to-node.
  *     When snap is on and the dot overlaps another node, the dot attaches to
@@ -24,17 +25,19 @@
 import { app } from "../../../scripts/app.js";
 
 const NODE = "TimePinNote";
-const DEFAULT_DOT = 22;         // screen px at 100% zoom
+const DEFAULT_DOT = 12;         // screen px at 100% zoom
 const MIN_DOT = 8;
 const MAX_DOT = 48;
 const EDGE_MARGIN = 8;          // canvas px kept inside the host node
 // Above canvas nodes, but below ComfyUI's add-node search box / context menus
 // (--z-index-overlay, 1700) so those panels always cover the dot.
 const LAYER_Z = 1690;
-const DEFAULT_FONT = 14;
+const DEFAULT_FONT = 12;
+const DOUBLE_CLICK_MS = 320;    // click vs double-click discrimination
 const MIN_FONT = 10;
 const MAX_FONT = 48;
 const FRAME_WIDTH = 280;
+const FRAME_WIDTH_TABLE = 440;  // wider frame when the note contains a table
 const FRAME_MAX_HEIGHT = 420;
 // Reference device pixel ratio at extension load. Browser page zoom
 // (Ctrl + wheel / Ctrl + +/-) changes devicePixelRatio, while ComfyUI's canvas
@@ -60,7 +63,8 @@ const DEFAULT_COLOR = "red";
 let drawPatched = false;
 let syncStarted = false;
 let activeDrag = null;
-const items = new Map();        // node.id -> item
+const items = new Map();        // `${graphId}::${node.id}` -> item
+let lastGraphId = null;
 
 const T = {
   zh: {
@@ -72,13 +76,13 @@ const T = {
     dotSize: "圆点大小",
     fontSize: "字体大小",
     snap: "吸附到节点",
-    snapTip: "开启后，小红点与节点重合时会被吸附：只能在节点内移动，并跟随节点一起移动。",
+    snapTip: "开启后，小红点与节点重合时会被吸附：只能在节点内移动，并跟随节点一起移动。双击小红点可快速启用/解除吸附。",
     attached: "已吸附",
     notAttached: "未吸附",
     detach: "解除吸附",
     collapse: "收起为红点",
     delete: "删除注释",
-    tip: "拖动小红点移动 · 点击展开 / 收起",
+    tip: "拖动小红点移动 · 点击展开 / 收起 · 双击启用/解除吸附",
   },
   en: {
     note: "Note",
@@ -89,13 +93,13 @@ const T = {
     dotSize: "Dot size",
     fontSize: "Font size",
     snap: "Snap to node",
-    snapTip: "When on, a dot overlapping a node attaches to it: movement stays inside the node and follows it.",
+    snapTip: "When on, a dot overlapping a node attaches to it: movement stays inside the node and follows it. Double-click the dot to toggle snap.",
     attached: "Attached",
     notAttached: "Not attached",
     detach: "Detach",
     collapse: "Collapse to dot",
     delete: "Delete note",
-    tip: "Drag the red dot to move · Click to expand / collapse",
+    tip: "Drag the red dot to move · Click to expand / collapse · Double-click to toggle snap",
   },
 };
 
@@ -107,6 +111,23 @@ function locale() {
   } catch (_) {
     return "zh";
   }
+}
+
+// ComfyUI 1.6x's `app.graph` getter always returns the ROOT graph, even when
+// the canvas is currently displaying a Subgraph (a "组"). Using app.graph for
+// pin notes makes root dots project into the subgraph's viewport and appear
+// inside it (and makes dragging/deleting them affect root notes). Always scope
+// pin notes to the graph actually shown on the canvas.
+function activeGraph() {
+  return app.canvas?.getCurrentGraph?.() || app.canvas?.graph || app.graph || null;
+}
+
+function graphIdOf(graph) {
+  return graph?.id || "root";
+}
+
+function keyOf(node) {
+  return `${graphIdOf(node.graph || activeGraph())}::${node.id}`;
 }
 
 function isPinNote(node) {
@@ -157,7 +178,7 @@ function fontSizeOf(node) {
 
 function markDirty(node) {
   node.setDirtyCanvas?.(true, true);
-  app.graph?.setDirtyCanvas?.(true, true);
+  activeGraph()?.setDirtyCanvas?.(true, true);
 }
 
 function getZoom() {
@@ -264,7 +285,7 @@ function hostMargin(node) {
 function findHost(node) {
   const id = propsOf(node).pinNoteHostId;
   if (id === null || id === undefined) return null;
-  const host = app.graph?._nodes?.find((n) => n && n.id === id && !n.flags?.removed);
+  const host = activeGraph()?._nodes?.find((n) => n && n.id === id && !n.flags?.removed);
   if (!host) {
     propsOf(node).pinNoteHostId = null;
     return null;
@@ -273,7 +294,7 @@ function findHost(node) {
 }
 
 function findOverlappingHost(node, canvasPoint) {
-  const nodes = app.graph?._nodes ?? [];
+  const nodes = activeGraph()?._nodes ?? [];
   const r = dotSizeOf(node) / 2;
   for (let i = nodes.length - 1; i >= 0; i -= 1) {
     const other = nodes[i];
@@ -312,6 +333,24 @@ function tryAttachCurrent(node) {
   if (host) return;
   const hit = findOverlappingHost(node, [node.pos[0], node.pos[1]]);
   if (hit) attachTo(node, hit, [node.pos[0], node.pos[1]]);
+}
+
+// Single place to enable/disable snap, shared by the settings checkbox and
+// double-clicking the dot: keep the checkbox, status line and host attachment
+// in sync.
+function setSnap(node, enabled, item) {
+  const p = propsOf(node);
+  p.pinNoteSnap = !!enabled;
+  if (p.pinNoteSnap) tryAttachCurrent(node);
+  else p.pinNoteHostId = null;
+  const cur = item || itemFor(node);
+  if (cur?.settings) {
+    const check = cur.settings.querySelector(".tpn-snap-check");
+    if (check) check.checked = !!p.pinNoteSnap;
+    updateSettingsStatus(cur);
+  }
+  markDirty(node);
+  syncItems(true);
 }
 
 function constrainPosition(node, proposed) {
@@ -397,6 +436,41 @@ function installStyles() {
     #time-pin-note-layer .tpn-gear:hover,
     #time-pin-note-layer .tpn-gear.tpn-active { background: rgba(255,255,255,.12); color: #fff; }
     #time-pin-note-layer button:hover { filter: brightness(1.15); }
+    #time-pin-note-layer .tpn-table-wrap {
+      overflow-x: auto;
+      margin: 6px 0;
+      white-space: normal;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 6px;
+    }
+    #time-pin-note-layer .tpn-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: inherit;
+      line-height: 1.45;
+      white-space: normal;
+    }
+    #time-pin-note-layer .tpn-table th,
+    #time-pin-note-layer .tpn-table td {
+      padding: 5px 7px;
+      vertical-align: top;
+      white-space: normal;
+      word-break: normal;
+      overflow-wrap: break-word;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    #time-pin-note-layer .tpn-table th:first-child,
+    #time-pin-note-layer .tpn-table td:first-child { white-space: nowrap; }
+    #time-pin-note-layer .tpn-table th {
+      font-weight: 600;
+      color: var(--tpn-accent, #ffaba0);
+      background: rgba(255,255,255,.06);
+      border-bottom: 1px solid rgba(255,255,255,.16);
+    }
+    #time-pin-note-layer .tpn-table tbody tr:nth-child(even) td {
+      background: rgba(255,255,255,.025);
+    }
+    #time-pin-note-layer .tpn-table tbody tr:last-child td { border-bottom: 0; }
   `;
   document.head.appendChild(style);
   stylesInstalled = true;
@@ -423,7 +497,7 @@ function getLayer() {
 }
 
 function itemFor(node) {
-  return items.get(node.id);
+  return items.get(keyOf(node));
 }
 
 function applyColorStyle(item) {
@@ -441,13 +515,159 @@ function applyColorStyle(item) {
   updateSettingsStatus(item);
 }
 
+// Lightweight table rendering for pin-note text:
+//   - Markdown pipe tables (header + --- delimiter row, optional :align:)
+//   - Tab-separated tables copied from Excel / spreadsheets / web pages
+// Everything else stays as plain pre-wrapped text; editing always uses the
+// original raw text from the text widget.
+function splitTableRow(line, sep) {
+  let s = line.trim();
+  if (sep === "|") {
+    if (s.startsWith("|")) s = s.slice(1);
+    if (s.endsWith("|") && !s.endsWith("\\|")) s = s.slice(0, -1);
+    return s.split("|").map((c) => c.trim().replace(/\\\|/g, "|"));
+  }
+  return s.split("\t").map((c) => c.trim());
+}
+
+function isDelimiterRow(cells) {
+  return cells.length >= 2 && cells.every((c) => /^:?-{1,}:?$/.test(c.replace(/\s+/g, "")));
+}
+
+function normalizeCells(cells, width) {
+  const out = cells.slice(0, width);
+  while (out.length < width) out.push("");
+  return out;
+}
+
+function parseNoteParts(text) {
+  const lines = text.replace(/\r\n?/g, "\n").split("\n");
+  const parts = [];
+  let buf = [];
+  const flush = () => {
+    if (buf.length) { parts.push({ type: "text", text: buf.join("\n") }); buf = []; }
+  };
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    let table = null;
+    let next = i + 1;
+
+    // Markdown pipe table: header line followed by a --- delimiter line.
+    if (line.includes("|") && i + 1 < lines.length && lines[i + 1].includes("-")) {
+      const header = splitTableRow(line, "|");
+      const delim = splitTableRow(lines[i + 1], "|");
+      if (header.length >= 2 && header.length === delim.length && isDelimiterRow(delim)) {
+        const align = delim.map((c) => {
+          const s = c.replace(/\s+/g, "");
+          if (s.startsWith(":") && s.endsWith(":")) return "center";
+          if (s.endsWith(":")) return "right";
+          if (s.startsWith(":")) return "left";
+          return "";
+        });
+        const rows = [];
+        let j = i + 2;
+        while (j < lines.length && lines[j].includes("|") && lines[j].trim()) {
+          const cells = splitTableRow(lines[j], "|");
+          if (cells.length < 2) break;
+          rows.push(normalizeCells(cells, header.length));
+          j += 1;
+        }
+        if (rows.length) {
+          table = { header, rows, align };
+          next = j;
+        }
+      }
+    }
+
+    // TSV table pasted from Excel / sheets / web pages.
+    if (!table && line.includes("\t")) {
+      const first = splitTableRow(line, "\t");
+      if (first.length >= 2) {
+        const rows = [];
+        let j = i;
+        while (j < lines.length && lines[j].includes("\t")) {
+          const cells = splitTableRow(lines[j], "\t");
+          if (cells.length !== first.length) break;
+          rows.push(cells);
+          j += 1;
+        }
+        if (rows.length >= 2) {
+          table = { header: rows[0], rows: rows.slice(1), align: [] };
+          next = j;
+        }
+      }
+    }
+
+    if (table) {
+      flush();
+      parts.push({ type: "table", ...table });
+      i = next;
+    } else {
+      buf.push(line);
+      i += 1;
+    }
+  }
+  flush();
+  return parts;
+}
+
+function buildTableElement(header, rows, align) {
+  const wrap = el("div", "", "tpn-table-wrap");
+  const table = el("table", "", "tpn-table");
+  const thead = el("thead");
+  const hr = el("tr");
+  header.forEach((h, idx) => {
+    const th = el("th", `text-align:${align[idx] || "left"}`);
+    th.textContent = h;
+    hr.append(th);
+  });
+  thead.append(hr);
+  const tbody = el("tbody");
+  rows.forEach((r) => {
+    const tr = el("tr");
+    r.forEach((c, idx) => {
+      const td = el("td", `text-align:${align[idx] || "left"}`);
+      td.textContent = c;
+      tr.append(td);
+    });
+    tbody.append(tr);
+  });
+  table.append(thead, tbody);
+  wrap.append(table);
+  return wrap;
+}
+
 function renderBody(item) {
   const { node, body, hint } = item;
   const text = getNoteText(node);
-  body.textContent = text.trim() ? text : T[locale()].placeholder;
+  const fontPx = `${fontSizeOf(node)}px`;
   body.style.color = text.trim() ? "#eef0f3" : "#8d949e";
-  body.style.fontSize = `${fontSizeOf(node)}px`;
+  body.style.fontSize = fontPx;
   if (hint) hint.textContent = T[locale()].editHint;
+  if (item.renderedText === text && item.renderedFont === fontPx) return;
+  item.renderedText = text;
+  item.renderedFont = fontPx;
+  body.replaceChildren();
+  const parts = text.trim() ? parseNoteParts(text) : [];
+  item.hasTable = parts.some((p) => p.type === "table");
+  if (!text.trim()) {
+    body.textContent = T[locale()].placeholder;
+  } else {
+    if (parts.length === 1 && parts[0].type === "text") {
+      body.textContent = text;
+    } else {
+      for (const part of parts) {
+        if (part.type === "text") {
+          const div = el("div", "white-space:pre-wrap;word-break:break-word");
+          div.textContent = part.text;
+          body.append(div);
+        } else {
+          body.append(buildTableElement(part.header, part.rows, part.align));
+        }
+      }
+    }
+  }
 }
 
 function closeSettings(item) {
@@ -598,18 +818,14 @@ function openSettings(item) {
   deleteBtn.textContent = T[txt].delete;
   deleteBtn.addEventListener("click", () => {
     closeSettings(item);
-    app.graph?.remove?.(node);
+    activeGraph()?.remove?.(node);
     markDirty(node);
   });
   foot.append(collapseBtn, deleteBtn);
   panel.append(foot);
 
   snapCheck.addEventListener("change", () => {
-    p.pinNoteSnap = snapCheck.checked;
-    if (p.pinNoteSnap) tryAttachCurrent(node);
-    else p.pinNoteHostId = null;
-    updateSettingsStatus(item);
-    markDirty(node);
+    setSnap(node, snapCheck.checked, item);
   });
 
   item.root.append(panel);
@@ -686,8 +902,11 @@ function setExpanded(node, expanded) {
   markDirty(node);
 }
 
-function ensureItem(node) {
-  let item = items.get(node.id);
+function ensureItem(node, graph) {
+  const g = graph || node.graph || activeGraph();
+  const gid = graphIdOf(g);
+  const key = `${gid}::${node.id}`;
+  let item = items.get(key);
   if (item && item.root.isConnected) return item;
 
   const layer = getLayer();
@@ -711,17 +930,16 @@ function ensureItem(node) {
   frame.append(head, frameContent);
 
   const dot = el("div", `position:fixed;box-sizing:border-box;width:${DEFAULT_DOT}px;height:${DEFAULT_DOT}px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#ff9689,#e63b2e 58%,#9e1a12);border:1px solid rgba(255,150,137,.45);box-shadow:0 2px 8px rgba(0,0,0,.5),0 0 0 3px rgba(236,74,58,.32);cursor:grab;pointer-events:auto;z-index:3;--tpn-zoom:1`, "tpn-dot");
-  dot.title = "点击展开 / 拖动移动 · Click to expand / drag to move";
+  dot.title = T[locale()].tip;
 
-  item = { node, root, frame, head, title, gear, frameContent, body, hint, dot, editor: null, settings: null, colorId: null };
-  items.set(node.id, item);
+  item = { node, graphId: gid, root, frame, head, title, gear, frameContent, body, hint, dot, editor: null, settings: null, colorId: null };
+  items.set(key, item);
   applyColorStyle(item);
 
   dot.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
     e.stopPropagation();
     e.preventDefault();
-    try { app.canvas?.selectNode?.(node); } catch (_) {}
     activeDrag = {
       item,
       startClient: [e.clientX, e.clientY],
@@ -729,6 +947,10 @@ function ensureItem(node) {
       moved: false,
     };
     dot.style.cursor = "grabbing";
+  });
+  dot.addEventListener("dblclick", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
   });
   dot.addEventListener("contextmenu", (e) => {
     e.preventDefault();
@@ -756,19 +978,33 @@ function ensureItem(node) {
 }
 
 function removeStaleItems() {
-  const graphNodes = app.graph?._nodes ?? [];
-  const alive = new Set(graphNodes.filter(isPinNote).map((n) => n.id));
-  for (const [id, item] of items) {
-    if (!alive.has(id)) {
-      item.settings?.remove();
+  const graph = activeGraph();
+  const gid = graphIdOf(graph);
+  const graphNodes = graph?._nodes ?? [];
+  const alive = new Set(graphNodes.filter(isPinNote).map((n) => `${gid}::${n.id}`));
+  for (const [key, item] of items) {
+    if (!alive.has(key)) {
+      closeSettings(item);
+      if (item.clickTimer) { clearTimeout(item.clickTimer); item.clickTimer = null; }
       item.root.remove();
-      items.delete(id);
+      items.delete(key);
     }
   }
 }
 
 function syncItems(force = false) {
-  const graphNodes = app.graph?._nodes ?? [];
+  const graph = activeGraph();
+  const gid = graphIdOf(graph);
+  if (lastGraphId !== gid) {
+    // The canvas switched between root graph and a subgraph (or to a different
+    // subgraph). Drop the previous graph's overlay items so its dots never
+    // bleed into the newly opened graph.
+    lastGraphId = gid;
+    activeDrag = null;
+    for (const item of items.values()) closeSettings(item);
+    force = true;
+  }
+  const graphNodes = graph?._nodes ?? [];
   const zoom = getZoom();
   const invPage = 1 / pageZoom();
   // Visual scale = canvas zoom / page zoom. Both the dot and the note frame
@@ -780,7 +1016,8 @@ function syncItems(force = false) {
   for (const node of graphNodes) {
     if (!isPinNote(node)) continue;
     applyHostFollow(node);
-    const item = ensureItem(node);
+    const item = ensureItem(node, graph);
+    if (item.renderedText !== getNoteText(node)) renderBody(item);
     const p = propsOf(node);
     const colorId = colorStyleOf(node).id;
     if (item.colorId !== colorId) {
@@ -804,8 +1041,8 @@ function syncItems(force = false) {
     const expanded = !!p.pinNoteExpanded;
     item.frame.style.display = expanded ? "flex" : "none";
     if (expanded) {
-      item.frame.style.width = `${FRAME_WIDTH}px`;
-      item.frame.style.maxWidth = `${Math.max(FRAME_WIDTH, (window.innerWidth - 24) / visualScale)}px`;
+      item.frame.style.width = `${item.hasTable ? FRAME_WIDTH_TABLE : FRAME_WIDTH}px`;
+      item.frame.style.maxWidth = `${Math.max(FRAME_WIDTH_TABLE, (window.innerWidth - 24) / visualScale)}px`;
       const h = Math.min(FRAME_MAX_HEIGHT, item.frame.offsetHeight || 140);
       // Anchor scales with the dot so the frame keeps a fixed proportion.
       const anchor = Math.max(2, Math.round(base * 0.27 * visualScale));
@@ -822,7 +1059,8 @@ function syncItems(force = false) {
     for (const node of graphNodes) {
       if (!isPinNote(node)) continue;
       for (const dom of document.querySelectorAll(`[data-node-id="${node.id}"]`)) {
-        if (dom.style.display !== "none") dom.style.display = "none";
+        dom.style.setProperty("display", "none", "important");
+        dom.style.setProperty("visibility", "hidden", "important");
       }
     }
   }
@@ -833,6 +1071,10 @@ function startSyncLoop() {
   if (syncStarted) return;
   syncStarted = true;
   const tick = () => {
+    // LGraphCanvas is exposed as a global only after GraphView mounts, which
+    // can be later than beforeRegisterNodeDef. Retry until patched so the
+    // invisible TimePinNote node is never also drawn on the canvas.
+    patchDrawNode();
     try { syncItems(); } catch (_) {}
     requestAnimationFrame(tick);
   };
@@ -866,7 +1108,20 @@ function installGlobalPointerHandlers() {
     activeDrag = null;
     item.dot.style.cursor = "grab";
     if (!moved && e.type === "pointerup" && e.button === 0) {
-      setExpanded(item.node, !propsOf(item.node).pinNoteExpanded);
+      const now = performance.now();
+      if (now - (item.lastClickAt || 0) < DOUBLE_CLICK_MS) {
+        // Second click of a double-click: cancel the pending expand and
+        // toggle snap instead, so double-clicking the dot only toggles snap.
+        if (item.clickTimer) { clearTimeout(item.clickTimer); item.clickTimer = null; }
+        item.lastClickAt = 0;
+        setSnap(item.node, !propsOf(item.node).pinNoteSnap, item);
+      } else {
+        item.lastClickAt = now;
+        item.clickTimer = setTimeout(() => {
+          item.clickTimer = null;
+          setExpanded(item.node, !propsOf(item.node).pinNoteExpanded);
+        }, DOUBLE_CLICK_MS);
+      }
     }
   };
   window.addEventListener("pointerup", finish, true);
@@ -902,7 +1157,11 @@ function hideTextWidget(widget) {
 
 function prepare(node) {
   if (!isPinNote(node)) return;
-  propsOf(node);
+  const p = propsOf(node);
+  // Migrate notes that still used the previous defaults (22 / 14) to 12 / 12;
+  // custom sizes chosen by the user are left untouched.
+  if (p.pinNoteDotSize === 22) p.pinNoteDotSize = DEFAULT_DOT;
+  if (p.pinNoteFontSize === 14) p.pinNoteFontSize = DEFAULT_FONT;
   // ComfyUI 1.61 defines title_mode as a getter-only property; assigning it
   // would abort node creation. Set it on the nodeType instead, and guard the
   // remaining cosmetic assignments defensively.
@@ -918,16 +1177,34 @@ function prepare(node) {
   if (!globalThis.LiteGraph?.vueNodesMode) {
     try { node.setSize?.([dotSizeOf(node), dotSizeOf(node)]); } catch (_) {}
   }
+  // The graph node is only a data carrier for the DOM-overlay pin. Keep it
+  // out of canvas hit-testing and marquee selection so it never shows up as a
+  // selectable/movable/deletable "second copy" inside the workflow.
+  node.isPointInside = () => false;
+  try {
+    Object.defineProperty(node, "boundingRect", {
+      configurable: true,
+      get: () => [-1e9, -1e9, 0, 0],
+    });
+  } catch (_) {}
   hideTextWidget(getTextWidget(node));
-  ensureItem(node);
+  const graph = activeGraph();
+  if (node.graph === graph || graph?._nodes?.includes(node)) {
+    ensureItem(node, graph);
+  }
   syncItems();
   markDirty(node);
 }
 
 function patchDrawNode() {
-  if (drawPatched) return;
-  const Canvas = globalThis.LGraphCanvas;
-  if (!Canvas?.prototype?.drawNode) return;
+  if (drawPatched) return true;
+  // Depending on frontend version, the canvas class is exposed on window,
+  // on the LiteGraph singleton, or only via the internal instance early on.
+  const Canvas =
+    globalThis.LGraphCanvas ||
+    globalThis.LiteGraph?.LGraphCanvas ||
+    globalThis.__COMFY_LITEGRAPH_INSTANCE__?.LGraphCanvas;
+  if (!Canvas?.prototype?.drawNode) return false;
   const originalDrawNode = Canvas.prototype.drawNode;
   Canvas.prototype.drawNode = function (node) {
     // The dot and frame are drawn in the top-most DOM overlay; skip the
@@ -944,7 +1221,18 @@ function patchDrawNode() {
       return result;
     };
   }
+  // Entering/leaving a subgraph calls canvas.setGraph(); resync immediately so
+  // pins from the previous graph disappear before the next paint.
+  if (Canvas.prototype.setGraph) {
+    const originalSetGraph = Canvas.prototype.setGraph;
+    Canvas.prototype.setGraph = function () {
+      const result = originalSetGraph.apply(this, arguments);
+      try { syncItems(true); } catch (_) {}
+      return result;
+    };
+  }
   drawPatched = true;
+  return true;
 }
 
 app.registerExtension({
@@ -974,10 +1262,17 @@ app.registerExtension({
   nodeCreated(node) { prepare(node); },
   loadedGraphNode(node) { prepare(node); },
   afterConfigureGraph() {
-    for (const node of app.graph?._nodes ?? []) prepare(node);
+    for (const node of activeGraph()?._nodes ?? []) prepare(node);
+    // Initialize pin notes stored inside subgraphs too, so their properties
+    // are migrated when the user opens that subgraph later.
+    for (const sub of (app.rootGraph?.subgraphs?.values?.() ?? [])) {
+      for (const node of sub?._nodes ?? []) {
+        if (isPinNote(node)) prepare(node);
+      }
+    }
     // Host node ids may resolve on a later tick if serialization order differs.
     requestAnimationFrame(() => {
-      for (const node of app.graph?._nodes ?? []) {
+      for (const node of activeGraph()?._nodes ?? []) {
         if (isPinNote(node) && propsOf(node).pinNoteSnap) tryAttachCurrent(node);
       }
       syncItems(true);

@@ -396,7 +396,7 @@
     }
   },
   "TimeImageCompare": {
-    "display_name": "Time・图像对比",
+    "display_name": "Time・简易对比",
     "description": "在节点上对比两张图像：经典画布可拖动分割线或并排显示，连接后无需运行；Nodes 2.0 下显示简版提示。",
     "inputs": {
       "image_a": {
@@ -408,8 +408,8 @@
     }
   },
   "TimeMultiImageLayout": {
-    "display_name": "Time・多图排版",
-    "description": "把已连接图像横向排列。每张图有独立说明文字；可统一设置字体、字号、图像间距、背景颜色和图片对齐方式（默认高度对齐）。图像接口会在连接后逐个出现。",
+    "display_name": "Time・图像排版",
+    "description": "把已连接的图像或视频帧序列横向排列。每张图有独立说明文字；可统一设置字体、字号、图像间距、背景颜色、对齐方式（默认高度对齐）和视频帧速率 fps。图像接口既接静图，也接 VHS_LoadVideo 等多帧 IMAGE 视频；视频会逐帧排版，并输出合成视频供「Time・视频对比」做横向/竖向/中线/交换 A/B 对比。fps 按源视频帧率填写（如 24/25/30/60）。开启「是否保存」后，右侧排版结果会保存到本地 output 目录（静图 PNG，视频 MP4）。",
     "inputs": {
       "font": {
         "name": "文字字体",
@@ -438,6 +438,10 @@
           "宽度对齐": "宽度对齐",
           "原始尺寸": "原始尺寸"
         }
+      },
+      "fps": {
+        "name": "帧速率",
+        "tooltip": "视频帧速率（fps）：按源视频帧率填写（如 24/25/30/60），决定预览与导出 MP4 的播放速度；仅对多帧视频生效。"
       },
       "caption_1": {
         "name": "说明文字 1"
@@ -476,54 +480,80 @@
         "name": "说明文字 12"
       },
       "image_1": {
-        "name": "图像 1"
+        "name": "图像 1",
+        "tooltip": "输入图像或视频帧序列（IMAGE，多帧自动按视频逐帧排版）。"
       },
       "image_2": {
-        "name": "图像 2"
+        "name": "图像 2",
+        "tooltip": "输入图像或视频帧序列（IMAGE，多帧自动按视频逐帧排版）。"
       },
       "image_3": {
-        "name": "图像 3"
+        "name": "图像 3",
+        "tooltip": "输入图像或视频帧序列（IMAGE，多帧自动按视频逐帧排版）。"
       },
       "image_4": {
-        "name": "图像 4"
+        "name": "图像 4",
+        "tooltip": "输入图像或视频帧序列（IMAGE，多帧自动按视频逐帧排版）。"
       },
       "image_5": {
-        "name": "图像 5"
+        "name": "图像 5",
+        "tooltip": "输入图像或视频帧序列（IMAGE，多帧自动按视频逐帧排版）。"
       },
       "image_6": {
-        "name": "图像 6"
+        "name": "图像 6",
+        "tooltip": "输入图像或视频帧序列（IMAGE，多帧自动按视频逐帧排版）。"
       },
       "image_7": {
-        "name": "图像 7"
+        "name": "图像 7",
+        "tooltip": "输入图像或视频帧序列（IMAGE，多帧自动按视频逐帧排版）。"
       },
       "image_8": {
-        "name": "图像 8"
+        "name": "图像 8",
+        "tooltip": "输入图像或视频帧序列（IMAGE，多帧自动按视频逐帧排版）。"
       },
       "image_9": {
-        "name": "图像 9"
+        "name": "图像 9",
+        "tooltip": "输入图像或视频帧序列（IMAGE，多帧自动按视频逐帧排版）。"
       },
       "image_10": {
-        "name": "图像 10"
+        "name": "图像 10",
+        "tooltip": "输入图像或视频帧序列（IMAGE，多帧自动按视频逐帧排版）。"
       },
       "image_11": {
-        "name": "图像 11"
+        "name": "图像 11",
+        "tooltip": "输入图像或视频帧序列（IMAGE，多帧自动按视频逐帧排版）。"
       },
       "image_12": {
-        "name": "图像 12"
+        "name": "图像 12",
+        "tooltip": "输入图像或视频帧序列（IMAGE，多帧自动按视频逐帧排版）。"
+      },
+      "save_result": {
+        "name": "是否保存",
+        "tooltip": "开启后把右侧排版结果保存到本地 output 目录：静图 PNG，视频 MP4（H.264，帧速率由 fps 决定）。"
       }
     },
     "outputs": {
       "0": {
-        "name": "横向对比图"
+        "name": "横向对比图/视频"
       }
     }
   },
   "TimeMultiImageCompare": {
-    "display_name": "Time・多图对比",
-    "description": "只显示结果：把 Time・多图排版 输出的 IMAGE 接进来即可。没有多余参数和图像输入，经典画布与 Nodes 2.0 都使用 ComfyUI 原生图像预览。",
+    "display_name": "Time・图像对比",
+    "description": "只显示结果：把 Time・图像排版 输出的 IMAGE 接进来即可，静图显示图像、视频帧序列显示可播放视频。没有多余参数，经典画布与 Nodes 2.0 都使用 ComfyUI 原生预览。",
     "inputs": {
       "image": {
         "name": "对比图"
+      }
+    }
+  },
+  "TimeVideoCompare": {
+    "display_name": "Time・视频对比",
+    "description": "仅对比：把 Time・图像排版 的 IMAGE 输出接进来即可（排版节点的图像接口可接静图或视频帧序列，例如 VHS_LoadVideo）。节点内支持横向并排、竖向上下、中线拖动分割、交换 A/B，以及同步播放/暂停/进度条、循环和声音开关；无需额外参数。",
+    "inputs": {
+      "image": {
+        "name": "排版结果",
+        "tooltip": "连接 Time・图像排版 的 IMAGE 输出；自动取前两路图像/视频源做交互对比。"
       }
     }
   },
@@ -585,6 +615,88 @@
     "inputs": {
       "text": {
         "name": "注释内容"
+      }
+    }
+  },
+  "TimeDrawMaskOnImage": {
+    "display_name": "Time・图像上绘制遮罩",
+    "description": "参考遮罩在图像上叠加直观选择的颜色：支持颜色不透明度、遮罩扩展（负数收缩）与高斯羽化，并输出处理后的遮罩。节点右下角色块可打开取色面板。",
+    "inputs": {
+      "image": {
+        "name": "图像"
+      },
+      "mask": {
+        "name": "遮罩"
+      },
+      "color": {
+        "name": "颜色"
+      },
+      "color_opacity": {
+        "name": "颜色不透明度"
+      },
+      "mask_expand": {
+        "name": "遮罩扩展"
+      },
+      "mask_feather": {
+        "name": "遮罩羽化"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像"
+      },
+      "1": {
+        "name": "遮罩"
+      }
+    }
+  },
+  "TimeMaskProcessor": {
+    "display_name": "Time・遮罩处理",
+    "description": "常用遮罩清理：扩张、收缩、高斯羽化、清理孤儿点、填充小孔、二值化与反转，所有数值默认 0（不启用）。按「二值化→扩张→收缩→清理孤儿点→填充小孔→羽化→反转」顺序执行。输出图像为原图 RGB 加处理后遮罩作为透明通道；节点上直接显示原图叠加半透明红色遮罩的预览。鼠标悬停参数可查看说明。",
+    "inputs": {
+      "mask": {
+        "name": "遮罩"
+      },
+      "image": {
+        "name": "图像"
+      },
+      "expand": {
+        "name": "扩张",
+        "tooltip": "扩张遮罩（像素），正值扩大白区，0 = 不启用"
+      },
+      "shrink": {
+        "name": "收缩",
+        "tooltip": "收缩遮罩（像素），正值缩小白区，0 = 不启用；在扩张之后执行"
+      },
+      "feather": {
+        "name": "羽化",
+        "tooltip": "高斯羽化半径（像素），越大边缘越柔和，0 = 不启用；在所有清理之后执行"
+      },
+      "orphan_area": {
+        "name": "清理孤儿点",
+        "tooltip": "清除面积小于该值的孤立亮斑（平方像素），0 = 不启用；数值越大，过滤掉的碎点越大"
+      },
+      "hole_area": {
+        "name": "填充小孔",
+        "tooltip": "填平面积小于该值的封闭暗洞（平方像素），0 = 不启用"
+      },
+      "threshold": {
+        "name": "二值化阈值",
+        "tooltip": "0~1，高于阈值的置白、其余置黑；0 = 保留原遮罩灰度"
+      },
+      "invert": {
+        "name": "反转",
+        "tooltip": "0 = 不反转，1 = 反转遮罩黑白；最后执行"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "图像",
+        "tooltip": "原图 RGB + 处理后遮罩作为 Alpha 透明通道"
+      },
+      "1": {
+        "name": "遮罩",
+        "tooltip": "处理后的遮罩"
       }
     }
   }

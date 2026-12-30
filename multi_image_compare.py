@@ -4,20 +4,23 @@
 # without prior written permission is prohibited.
 # https://github.com/shiguanggougouo/Time-image
 
-"""Result-only viewer for the horizontal multi-image comparison sheet.
+"""Result-only viewer for the horizontal comparison sheet.
 
-All image inputs and settings live in Time・多图排版. This node just takes the
-finished IMAGE and shows it through ComfyUI's native image preview, which works
-in both the classic canvas and Nodes 2.0 without custom DOM/canvas painting.
+All image and video inputs and settings live in Time・图像排版. This node just
+takes the finished IMAGE (still or video frame batch) and shows it through
+ComfyUI's native preview, which works in both the classic canvas and Nodes 2.0.
 """
 
+import numpy as np
 import torch
 
 import nodes
 
+from .multi_image_layout import save_frames_video
+
 
 class TimeMultiImageCompare:
-    """Display the finished comparison image; no inputs beyond the image."""
+    """Display the finished comparison image or video; no inputs beyond the result."""
 
     @classmethod
     def INPUT_TYPES(cls):
@@ -32,12 +35,13 @@ class TimeMultiImageCompare:
     FUNCTION = "show"
     CATEGORY = "Time image/图像"
     DESCRIPTION = (
-        "Result-only viewer. Connect the IMAGE from Time・多图排版 to show the "
-        "horizontal comparison. Uses ComfyUI's native preview in both canvases."
+        "Result-only viewer. Connect the IMAGE from Time・图像排版 to show the "
+        "horizontal comparison (stills or composed video frame batches). Uses "
+        "ComfyUI's native preview in both canvases."
     )
     SEARCH_ALIASES = [
-        "time 多图对比", "多图对比", "结果预览", "显示结果",
-        "multi image compare", "image result viewer", "compare result",
+        "time 图像对比", "图像对比", "多图对比", "结果预览", "显示结果",
+        "image compare", "image result viewer", "compare result",
     ]
 
     def show(self, image):
@@ -52,5 +56,16 @@ class TimeMultiImageCompare:
             preview = preview.repeat(1, 1, 1, 3)
         elif preview.shape[-1] == 4:
             preview = preview[..., :3]
+
+        if preview.shape[0] > 1:
+            from PIL import Image
+
+            frames = [
+                Image.fromarray(np.round(frame.numpy() * 255).astype(np.uint8), mode="RGB")
+                for frame in preview
+            ]
+            video = save_frames_video(frames, "TimeImageCompare")
+            return {"ui": {"videos": [video]}, "result": ()}
+
         saved = nodes.PreviewImage().save_images(preview.contiguous())
         return {"ui": {"images": saved["ui"]["images"]}, "result": ()}

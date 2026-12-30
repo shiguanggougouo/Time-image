@@ -396,7 +396,7 @@
     }
   },
   "TimeImageCompare": {
-    "display_name": "Time・Image Compare",
+    "display_name": "Time・Simple Compare",
     "description": "Compare two connected images. Classic canvas: drag the slider or view side by side without running. Nodes 2.0 shows a compact notice.",
     "inputs": {
       "image_a": {
@@ -408,8 +408,8 @@
     }
   },
   "TimeMultiImageLayout": {
-    "display_name": "Time・Multi Image Layout",
-    "description": "Arrange connected images horizontally. Each image has its own caption; choose one shared font, font size, image gap, background colour and alignment (height by default). Image sockets appear as you connect them.",
+    "display_name": "Time・Image Layout",
+    "description": "Arrange connected images or video frame batches horizontally. Each input has its own caption; choose shared font, font size, gap, background, alignment (height by default) and video fps. IMAGE sockets accept stills as well as multi-frame IMAGE videos (e.g. VHS_LoadVideo); videos are composed frame by frame and exposed to Time・Video Compare for horizontal / vertical / centre-line / swap A-B comparison. Set fps to the source video rate (e.g. 24/25/30/60). Enable Save result to write the composed result to the local output folder (PNG for stills, MP4 for videos).",
     "inputs": {
       "font": {
         "name": "Font",
@@ -438,6 +438,10 @@
           "宽度对齐": "Align width",
           "原始尺寸": "Original size"
         }
+      },
+      "fps": {
+        "name": "Frame rate",
+        "tooltip": "Video frame rate (fps): match the source video rate (e.g. 24/25/30/60); controls preview and exported MP4 playback speed. Only affects multi-frame videos."
       },
       "caption_1": {
         "name": "Caption 1"
@@ -476,54 +480,80 @@
         "name": "Caption 12"
       },
       "image_1": {
-        "name": "Image 1"
+        "name": "Image 1",
+        "tooltip": "Image or video frame batch (IMAGE; multi-frame inputs are composed as video)."
       },
       "image_2": {
-        "name": "Image 2"
+        "name": "Image 2",
+        "tooltip": "Image or video frame batch (IMAGE; multi-frame inputs are composed as video)."
       },
       "image_3": {
-        "name": "Image 3"
+        "name": "Image 3",
+        "tooltip": "Image or video frame batch (IMAGE; multi-frame inputs are composed as video)."
       },
       "image_4": {
-        "name": "Image 4"
+        "name": "Image 4",
+        "tooltip": "Image or video frame batch (IMAGE; multi-frame inputs are composed as video)."
       },
       "image_5": {
-        "name": "Image 5"
+        "name": "Image 5",
+        "tooltip": "Image or video frame batch (IMAGE; multi-frame inputs are composed as video)."
       },
       "image_6": {
-        "name": "Image 6"
+        "name": "Image 6",
+        "tooltip": "Image or video frame batch (IMAGE; multi-frame inputs are composed as video)."
       },
       "image_7": {
-        "name": "Image 7"
+        "name": "Image 7",
+        "tooltip": "Image or video frame batch (IMAGE; multi-frame inputs are composed as video)."
       },
       "image_8": {
-        "name": "Image 8"
+        "name": "Image 8",
+        "tooltip": "Image or video frame batch (IMAGE; multi-frame inputs are composed as video)."
       },
       "image_9": {
-        "name": "Image 9"
+        "name": "Image 9",
+        "tooltip": "Image or video frame batch (IMAGE; multi-frame inputs are composed as video)."
       },
       "image_10": {
-        "name": "Image 10"
+        "name": "Image 10",
+        "tooltip": "Image or video frame batch (IMAGE; multi-frame inputs are composed as video)."
       },
       "image_11": {
-        "name": "Image 11"
+        "name": "Image 11",
+        "tooltip": "Image or video frame batch (IMAGE; multi-frame inputs are composed as video)."
       },
       "image_12": {
-        "name": "Image 12"
+        "name": "Image 12",
+        "tooltip": "Image or video frame batch (IMAGE; multi-frame inputs are composed as video)."
+      },
+      "save_result": {
+        "name": "Save result",
+        "tooltip": "Save the composed result to the local output folder: PNG for stills, MP4 (H.264, fps from the Frame rate widget) for videos."
       }
     },
     "outputs": {
       "0": {
-        "name": "Comparison image"
+        "name": "Comparison image / video"
       }
     }
   },
   "TimeMultiImageCompare": {
-    "display_name": "Time・Multi Image Compare",
-    "description": "Result-only viewer: connect the IMAGE from Time・Multi Image Layout. No extra inputs or widgets; uses ComfyUI's native image preview in both canvases.",
+    "display_name": "Time・Image Compare",
+    "description": "Result-only viewer: connect the IMAGE from Time・Image Layout. Stills show as an image and video frame batches play as a video. Uses ComfyUI native preview in both canvases.",
     "inputs": {
       "image": {
         "name": "Comparison image"
+      }
+    }
+  },
+  "TimeVideoCompare": {
+    "display_name": "Time・Video Compare",
+    "description": "Result-only video comparison: connect the IMAGE output of Time・Image Layout (its IMAGE sockets accept stills or video frame batches such as VHS_LoadVideo). Interactive horizontal, vertical, draggable centre-line split, swap A/B, synced playback, loop and audio toggle.",
+    "inputs": {
+      "image": {
+        "name": "Layout result",
+        "tooltip": "Connect the IMAGE output of Time・Image Layout; the first two connected sources are compared interactively."
       }
     }
   },
@@ -585,6 +615,88 @@
     "inputs": {
       "text": {
         "name": "Note"
+      }
+    }
+  },
+  "TimeDrawMaskOnImage": {
+    "display_name": "Time・Draw Mask On Image",
+    "description": "Blend a picked color onto an image where the mask is white, with color opacity, mask expansion (negative to shrink) and Gaussian feather. Returns the processed mask too; click the swatch at the node bottom-right to pick a color.",
+    "inputs": {
+      "image": {
+        "name": "Image"
+      },
+      "mask": {
+        "name": "Mask"
+      },
+      "color": {
+        "name": "Color"
+      },
+      "color_opacity": {
+        "name": "Color Opacity"
+      },
+      "mask_expand": {
+        "name": "Mask Expand"
+      },
+      "mask_feather": {
+        "name": "Mask Feather"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image"
+      },
+      "1": {
+        "name": "Mask"
+      }
+    }
+  },
+  "TimeMaskProcessor": {
+    "display_name": "Time・Mask Processor",
+    "description": "Common mask cleanup: expand, shrink, Gaussian feather, orphan removal, hole filling, threshold and invert. All numeric parameters default to 0 (off). Order: threshold -> expand -> shrink -> orphan cleanup -> hole fill -> feather -> invert. Outputs an RGBA image (original RGB with the processed mask as alpha) plus the mask, with an in-node preview showing the image and a translucent red mask overlay. Hover any parameter for its explanation.",
+    "inputs": {
+      "mask": {
+        "name": "Mask"
+      },
+      "image": {
+        "name": "Image"
+      },
+      "expand": {
+        "name": "Expand",
+        "tooltip": "Dilate the mask in pixels; 0 = off"
+      },
+      "shrink": {
+        "name": "Shrink",
+        "tooltip": "Erode the mask in pixels; 0 = off; applied after expand"
+      },
+      "feather": {
+        "name": "Feather",
+        "tooltip": "Gaussian feather radius in pixels; 0 = off; applied after cleanup"
+      },
+      "orphan_area": {
+        "name": "Clean Orphans",
+        "tooltip": "Remove isolated white blobs smaller than this area (px²); 0 = off"
+      },
+      "hole_area": {
+        "name": "Fill Holes",
+        "tooltip": "Fill enclosed dark holes smaller than this area (px²); 0 = off"
+      },
+      "threshold": {
+        "name": "Threshold",
+        "tooltip": "0-1; values above it become white, others black; 0 = keep soft mask"
+      },
+      "invert": {
+        "name": "Invert",
+        "tooltip": "0 = no, 1 = invert the final mask; applied last"
+      }
+    },
+    "outputs": {
+      "0": {
+        "name": "Image",
+        "tooltip": "Original RGB with the processed mask as alpha"
+      },
+      "1": {
+        "name": "Mask",
+        "tooltip": "Processed mask"
       }
     }
   }

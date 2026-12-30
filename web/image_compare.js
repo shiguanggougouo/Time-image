@@ -5,7 +5,7 @@
  * without prior written permission is prohibited.
  * https://github.com/shiguanggougouo/Time-image
  *
- * Time・图像对比
+ * Time・简易对比
  * ---------------------------------------------------------------------------
  * Classic canvas: draw the comparison inside LGraphCanvas.drawNode (the only
  * reliable way to get more than the hard-coded 18px widget height).
@@ -47,18 +47,18 @@ function styleSearchPreview() {
   const style = document.createElement("style");
   style.dataset.timeImageComparePreview = "1";
   style.textContent = `
-    ._sb_node_preview:has(.node_header[title*="图像对比"]),
-    ._sb_node_preview:has(.node_header[title*="Image Compare"]) {
+    ._sb_node_preview:has(.node_header[title*="简易对比"]),
+    ._sb_node_preview:has(.node_header[title*="Simple Compare"]) {
       min-width: 560px !important;
       width: 560px !important;
     }
-    ._sb_node_preview:has(.node_header[title*="图像对比"]) .node_header,
-    ._sb_node_preview:has(.node_header[title*="Image Compare"]) .node_header {
+    ._sb_node_preview:has(.node_header[title*="简易对比"]) .node_header,
+    ._sb_node_preview:has(.node_header[title*="Simple Compare"]) .node_header {
       background-color: #223322 !important;
       color: #e8f0e8 !important;
     }
-    ._sb_node_preview:has(.node_header[title*="图像对比"]) ._sb_table,
-    ._sb_node_preview:has(.node_header[title*="Image Compare"]) ._sb_table {
+    ._sb_node_preview:has(.node_header[title*="简易对比"]) ._sb_table,
+    ._sb_node_preview:has(.node_header[title*="Simple Compare"]) ._sb_table {
       background-color: #335533 !important;
     }
   `;

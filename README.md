@@ -2,7 +2,7 @@
 
 > **授权声明 / License**：本项目采用[专有个人使用许可](LICENSE)——**允许自由安装和使用，用本节点创作的图像可用于商业用途；但未经作者书面许可，不得修改源码 / 前端资源 / 目录数据后重新分发，不得打包进其他节点或插件，也不得以其他名称发布衍生版本。** 唯一官方渠道为 ComfyUI Manager / Registry（`time-image`、`time-charstudio`）及作者 GitHub 仓库。
 
-Time image 是一个包含 **二十个 ComfyUI 节点** 的小套装（当前版本 **2.10.14**）。整套节点默认使用统一的深绿色系，也可以在画布上单独调整某个节点的颜色。下面按顺序介绍：
+Time image 是一个包含 **二十三个 ComfyUI 节点** 的小套装（当前版本 **2.10.15**）。整套节点默认使用统一的深绿色系，也可以在画布上单独调整某个节点的颜色。下面按顺序介绍：
 
 <details open>
 <summary>📑 快速导航 · 点击直达（可收起）</summary>
@@ -28,9 +28,9 @@ Time image 是一个包含 **二十个 ComfyUI 节点** 的小套装（当前版
 - [12. Time・播放声音](#zh-node-12)
 - [13. Time・随机种](#zh-node-13)
 - [14. Time・显示任意](#zh-node-14)
-- [15. Time・图像对比](#zh-node-15)
-- [16. Time・多图排版](#zh-node-16)
-- [17. Time・多图对比](#zh-node-17)
+- [15. Time・简易对比](#zh-node-15)
+- [16. Time・图像排版](#zh-node-16)
+- [17. Time・图像对比](#zh-node-17)
 - [18. Time・图像缩放](#zh-node-18)
 - [19. Time・图像传输](#zh-node-19)
 - [20. Time・小红点注释](#zh-node-20)
@@ -54,9 +54,9 @@ Time image 是一个包含 **二十个 ComfyUI 节点** 的小套装（当前版
 | 12 | **Time・播放声音** | 任意类型连线均可触发，播放 6 种可选提示音（默认水滴音），音量可调大。 |
 | 13 | **Time・随机种** | 输出一个可复用的随机种子。用「生成控制」下拉设置固定 / 递增 / 递减 / 随机，或点 `🎲 Manual Random Seed` 按钮立即摇一个新种子。 |
 | 14 | **Time・显示任意** | 把接入的任意类型数据显示为节点上的文字，方便调试连线。 |
-| 15 | **Time・图像对比** | 连接两张图像即对比，可拖动分割线或并排显示；经典画布连接后无需运行工作流，Nodes 2.0 下显示简版提示。 |
-| 16 | **Time・多图排版** | 图像横向排列，默认高度对齐，也可选宽度对齐或原始尺寸；接口逐个出现，每张图独立说明文字，统一字体/字号/背景色/图像间距。 |
-| 17 | **Time・多图对比** | 只看结果：接收多图排版输出的 IMAGE，用 ComfyUI 原生预览显示，不堆叠输入和参数。 |
+| 15 | **Time・简易对比** | 连接两张图像即对比，可拖动分割线或并排显示；经典画布连接后无需运行工作流，Nodes 2.0 下显示简版提示。 |
+| 16 | **Time・图像排版** | 图像或视频帧序列横向排列，默认高度对齐，也可选宽度对齐或原始尺寸；接口逐个出现，每张图独立说明文字，统一字体/字号/背景色/图像间距/帧速率，并可开启保存到本地。 |
+| 17 | **Time・图像对比** | 只看结果：接收图像排版输出的 IMAGE，用 ComfyUI 原生预览显示，不堆叠输入和参数；配套「Time・视频对比」可交互对比前两路视频。 |
 | 18 | **Time・图像缩放** | 按图片自身宽高比缩放图像与可选遮罩：按最短边 / 最长边像素或百万像素定尺寸，可对齐倍数；空输入保持为空。 |
 | 19 | **Time・图像传输** | IMAGE / MASK 透传；图像为空时输出一张极小的空白图，让下游节点照常运行、工作流不中断。 |
 | 20 | **Time・小红点注释** | 画布上平时只显示一个渐变小红点，点击展开注释框、双击框内编辑；支持字号、红点大小、颜色风格与吸附到其它节点。 |
@@ -423,7 +423,7 @@ v4 用**一次有界的全局相似变换**做对齐（ORB 特征 + RANSAC，不
 
 <a name="zh-node-15"></a>
 
-## 15. Time・图像对比
+## 15. Time・简易对比
 
 把两张图像接到节点上直接对比，**不需要运行工作流**——只要上游节点已经有图像预览（如「加载图像」节点选好图，或已经跑过的预览节点），连上后立刻就能看到对比。
 
@@ -438,38 +438,48 @@ v4 用**一次有界的全局相似变换**做对齐（ORB 特征 + RANSAC，不
 
 <a name="zh-node-16"></a>
 
-## 16. Time・多图排版
+## 16. Time・图像排版
 
-这是「中间节点」：所有图像连接和文字参数都放在这里。它把已连接图像**横向排成一张图**，并在每张图下方显示独立说明。默认**高度对齐**：各图等比缩放到同一高度；也可以切换为宽度对齐，或选原始尺寸保持每张图的原宽高。图像接口不会一次全部出现：节点初始只有一个图像口，连上一张后自动出现下一个。
+这是「中间节点」：所有图像连接和文字参数都放在这里。它把已连接的**图像或视频帧序列**横向排成一张图 / 一段视频，并在每路下方显示独立说明。默认**高度对齐**：各图等比缩放到同一高度；也可以切换为宽度对齐，或选原始尺寸保持每张图的原宽高。图像接口不会一次全部出现：节点初始只有一个图像口，连上一张后自动出现下一个。
 
 ### 输入与设置
 
-- **图像 1 … 图像 12**：`IMAGE` 输入，按顺序横向排列；未连接的空位自动跳过。界面只显示“已用到的最后一个 + 1 个”图像口。
-- **说明文字 1 … 12**：每张图各有一个说明框，与对应图像口一起显示；留空时显示 `#1`、`#2`……。过长文字会自动加省略号。
+- **图像 1 … 图像 12**：`IMAGE` 输入，既接静图 `[1,H,W,C]`，也接 `VHS_LoadVideo` 等输出的多帧视频帧序列 `[T,H,W,C]`；按顺序横向排列，未连接的空位自动跳过。界面只显示“已用到的最后一个 + 1 个”图像口。
+- **说明文字 1 … 12**：每路各有一个说明框，与对应图像口一起显示；留空时显示 `#1`、`#2`……。过长文字会自动加省略号；接到「Time・视频对比」后，这些文字会同步显示在对比画面下方。
 - **文字字体**：统一字体，默认 **微软雅黑**，可选 `自动`、`Arial`、`微软雅黑`、`黑体`、`宋体`、`DejaVuSans`。
 - **文字大小**：统一字号，默认 28，范围 12–96。
 - **背景颜色**：整张对比图统一背景，默认纯白 `#FFFFFF`；支持 `#RRGGBB`、`#RGB` 和 `white/black/gray` 等写法。文字颜色会按背景明暗自动切换，保证可读。
-- **图像间距**：相邻两张图之间的空白宽度，默认 16 像素，范围 0–256。
+- **图像间距**：相邻两路之间的空白宽度，默认 16 像素，范围 0–256。
 - **对齐方式**：默认**高度对齐**，所有图等比缩放到同一高度；**宽度对齐**则等比缩放到同一宽度；**原始尺寸**保持每张图原宽高并垂直居中。
+- **帧速率**：视频帧速率（fps），默认 24，范围 1–120；按源视频帧率填写（如 24/25/30/60），决定预览与导出 MP4 的播放速度，仅对多帧视频生效。
+- **是否保存**：默认关闭；开启后把右侧排版结果正式保存到本地 `output` 目录——静图保存为 PNG，视频保存为 H.264 MP4（帧速率由「帧速率」决定）。
 
 ### 输出
 
 | 输出 | 类型 | 内容 |
 | --- | --- | --- |
-| `横向对比图` | `IMAGE` | 拼好的横向对比图，可接到多图对比、保存图像或其他节点。 |
+| `横向对比图` | `IMAGE` | 拼好的横向对比图（多帧输入时为合成视频帧序列），可接到「Time・图像对比」「Time・视频对比」、保存图像或其他节点。 |
+
+### 配套：Time・视频对比
+
+把「Time・图像排版」的 `IMAGE` 输出接到 **Time・视频对比**，即可在节点内交互对比前两路画面：支持横向、竖向、可拖动中线与交换 A/B，同步播放/暂停与进度条、循环与声音开关；声音跟随当前位于左侧/上侧的画面，交换 A/B 时一起切换。排版节点里设置的说明文字会显示在各自画面下方。
+
+画布示例：两个「加载视频」接入「Time・图像排版」，输出接到「Time・视频对比」，横向对比两段视频并显示各自说明文字。
+
+![图像排版与视频对比：横向对比两段视频，画面下方显示排版节点设置的说明文字](docs/video-compare-layout.jpg)
 
 > 默认会为对齐而等比缩放图片；如需完全不缩放，请选择「原始尺寸」。拼图需要工作流运行一次；输出是普通 `IMAGE`，节点不会无限长高。
 
 <a name="zh-node-17"></a>
 
-## 17. Time・多图对比
+## 17. Time・图像对比
 
-这是「只看结果」的末端节点。它不再提供十二路图像输入和一堆参数，只接一张来自 **Time・多图排版** 的 `IMAGE`，然后用 ComfyUI 原生图像预览显示。
+这是「只看结果」的末端节点。它不再提供十二路图像输入和一堆参数，只接一张来自 **Time・图像排版** 的 `IMAGE`：静图直接用 ComfyUI 原生图像预览显示，多帧视频帧序列则编码为可播放的 MP4 预览。
 
-- 只有一个必需输入 **对比图**（`IMAGE`）。
+- 只有一个必需输入 **对比图**（`IMAGE`），可接静图或多帧视频帧序列。
 - 没有任何 widget、右键参数或自定义画布绘制。
-- 经典画布与 Nodes 2.0 都使用 ComfyUI 原生图像预览，行为一致。
-- 没有计算输出，只负责显示。
+- 经典画布与 Nodes 2.0 都使用 ComfyUI 原生预览，行为一致。
+- 没有计算输出，只负责显示。若要横向/竖向/中线拖动与交换 A/B 的交互对比，请接「Time・视频对比」。
 
 <a name="zh-node-18"></a>
 
@@ -518,7 +528,7 @@ IMAGE / MASK 的透传节点，兼作空值保护：
 
 # English
 
-Time image is a small pack of **twenty ComfyUI nodes** (current version **2.10.14**). All nodes share a default green palette, which can still be changed per node on the canvas. The nodes are introduced below in order:
+Time image is a small pack of **twenty-three ComfyUI nodes** (current version **2.10.15**). All nodes share a default green palette, which can still be changed per node on the canvas. The nodes are introduced below in order:
 
 <details open>
 <summary>📑 Quick navigation · jump to a section (click to collapse)</summary>
@@ -544,9 +554,9 @@ Time image is a small pack of **twenty ComfyUI nodes** (current version **2.10.1
 - [12. Time・Play Sound](#en-node-12)
 - [13. Time・Random Seed](#en-node-13)
 - [14. Time・Display Any](#en-node-14)
-- [15. Time・Image Compare](#en-node-15)
-- [16. Time・Multi Image Layout](#en-node-16)
-- [17. Time・Multi Image Compare](#en-node-17)
+- [15. Time・Simple Compare](#en-node-15)
+- [16. Time・Image Layout](#en-node-16)
+- [17. Time・Image Compare](#en-node-17)
 - [18. Time・Image Scale](#en-node-18)
 - [19. Time・Image Gate](#en-node-19)
 - [20. Time・Pin Note](#en-node-20)
@@ -570,9 +580,9 @@ Time image is a small pack of **twenty ComfyUI nodes** (current version **2.10.1
 | 12 | **Time・Play Sound** | Accepts any connection and plays one of 6 selectable sounds (Water Drop by default) with adjustable, louder volume. |
 | 13 | **Time・Random Seed** | Output one reusable seed. Use the generation-control dropdown for fixed/increment/decrement/randomize, or press `🎲 Manual Random Seed` to roll a new one. |
 | 14 | **Time・Display Any** | Show any connected value as text on the node, handy for debugging wires. |
-| 15 | **Time・Image Compare** | Compare two connected images with a draggable slider or side by side in the classic canvas; Nodes 2.0 shows a compact notice. |
-| 16 | **Time・Multi Image Layout** | Arrange images horizontally with height alignment by default; width alignment and original size are also available. Sockets appear one by one, with per-image captions and shared font/size/background/gap. |
-| 17 | **Time・Multi Image Compare** | Result-only viewer: takes the IMAGE from Multi Image Layout and shows it with ComfyUI's native preview. |
+| 15 | **Time・Simple Compare** | Compare two connected images with a draggable slider or side by side in the classic canvas; Nodes 2.0 shows a compact notice. |
+| 16 | **Time・Image Layout** | Arrange images or video frame batches horizontally with height alignment by default; width alignment and original size are also available. Sockets appear one by one, with per-source captions and shared font/size/background/gap/fps, plus optional local saving. |
+| 17 | **Time・Image Compare** | Result-only viewer: takes the IMAGE from Image Layout and shows it with ComfyUI's native preview; pair it with Time・Video Compare for interactive A/B video comparison. |
 | 18 | **Time・Image Scale** | Scale an image (and optional mask) by its own aspect ratio: pin the shortest / longest edge in pixels or pick a megapixel target, with optional multiple alignment. Empty input stays empty. |
 | 19 | **Time・Image Gate** | Pass IMAGE / MASK through; when the image is empty, output a tiny blank image so downstream nodes keep running and the workflow does not break. |
 | 20 | **Time・Pin Note** | A gradient red pin on the canvas; click to expand the note box, double-click to edit. Settings offer font size, dot size, colour styles and snap-to-node. |
@@ -937,7 +947,7 @@ Show the value on any wire as text on the node, useful for debugging.
 
 <a name="en-node-15"></a>
 
-## 15. Time・Image Compare
+## 15. Time・Simple Compare
 
 Compare two images directly on the node, **without running the workflow** — as soon as the upstream node has a preview (for example a loaded image, or an already-executed preview node), connecting it shows the comparison immediately.
 
@@ -952,38 +962,48 @@ Compare two images directly on the node, **without running the workflow** — as
 
 <a name="en-node-16"></a>
 
-## 16. Time・Multi Image Layout
+## 16. Time・Image Layout
 
-This is the "middle" node: all image connections and typography settings live here. It arranges connected images in a **single horizontal row**, with a separate caption under each image. **Align height** (default) scales every image proportionally to one height; choose **Align width** to scale to one width, or **Original size** to keep every image untouched. Image sockets are revealed one by one — the node starts with one socket, and connecting it shows the next.
+This is the "middle" node: all image connections and typography settings live here. It arranges connected **images or video frame batches** in a **single horizontal row** (or frame-by-frame strip), with a separate caption under each source. **Align height** (default) scales every image proportionally to one height; choose **Align width** to scale to one width, or **Original size** to keep every image untouched. Image sockets are revealed one by one — the node starts with one socket, and connecting it shows the next.
 
 ### Inputs and settings
 
-- **Image 1 … Image 12**: `IMAGE` inputs, filled left to right; gaps are skipped. Only “the last connected socket + 1” is visible.
-- **Caption 1 … 12**: one caption field per image, revealed with its socket. Blank captions fall back to `#1`, `#2`… Long captions get an ellipsis.
+- **Image 1 … Image 12**: `IMAGE` inputs, accepting stills `[1,H,W,C]` as well as multi-frame video tensors `[T,H,W,C]` from loaders such as `VHS_LoadVideo`; filled left to right, gaps are skipped. Only “the last connected socket + 1” is visible.
+- **Caption 1 … 12**: one caption field per source, revealed with its socket. Blank captions fall back to `#1`, `#2`… Long captions get an ellipsis. Captions also appear under the videos in **Time・Video Compare**.
 - **Font**: one shared font, default **Microsoft YaHei**; options are `Auto`, `Arial`, `Microsoft YaHei`, `SimHei`, `SimSun` and `DejaVuSans`.
 - **Font size**: one shared size, default 28, range 12–96.
 - **Background colour**: one colour for the whole strip, default pure white `#FFFFFF`. Accepts `#RRGGBB`, `#RGB` and names such as `white`, `black`, `gray`. Text colour flips automatically for readability.
-- **Image gap**: blank space between neighbouring images, default 16 px, range 0–256.
+- **Image gap**: blank space between neighbouring sources, default 16 px, range 0–256.
 - **Alignment**: **Align height** (default) scales all images proportionally to one height; **Align width** scales them to one width; **Original size** keeps each image's original width and height and centres it vertically.
+- **Frame rate**: video fps, default 24, range 1–120. Match the source video rate (e.g. 24/25/30/60); controls preview and exported MP4 playback speed, and only affects multi-frame videos.
+- **Save result**: off by default; when enabled, writes the composed result to the local `output` folder — PNG for stills, H.264 MP4 for videos (at the Frame rate above).
 
 ### Output
 
 | Output | Type | Content |
 | --- | --- | --- |
-| `Comparison image` | `IMAGE` | The finished horizontal strip; connect it to Multi Image Compare, Save Image, or any other image node. |
+| `Comparison image` | `IMAGE` | The finished horizontal strip (or composite video frame batch for multi-frame inputs); connect it to Time・Image Compare, Time・Video Compare, Save Image, or any other image node. |
+
+### Companion: Time・Video Compare
+
+Connect the `IMAGE` output of **Time・Image Layout** to **Time・Video Compare** for interactive A/B comparison of the first two sources: horizontal, vertical, draggable centre-line and swap A/B, with synchronised play/pause, scrubber, loop and sound toggle. Audio follows the source currently shown on the left/top and switches with swap A/B. Captions set in Image Layout appear beneath their respective videos.
+
+Canvas example: two Load Video nodes feed Time・Image Layout, whose output goes to Time・Video Compare for a side-by-side comparison of two videos with their layout captions underneath.
+
+![Image Layout and Video Compare: two videos shown side by side with their layout captions underneath](docs/video-compare-layout.jpg)
 
 > Images are resized only when an alignment mode requires it; select **Original size** for no scaling at all. Building the strip needs one workflow run. The result is an ordinary `IMAGE` and the node never grows endlessly.
 
 <a name="en-node-17"></a>
 
-## 17. Time・Multi Image Compare
+## 17. Time・Image Compare
 
-This is the result-only terminal node. It no longer exposes twelve image inputs or a pile of widgets. Connect one `IMAGE` from **Time・Multi Image Layout** and ComfyUI's native image preview shows the result.
+This is the result-only terminal node. It no longer exposes twelve image inputs or a pile of widgets. Connect one `IMAGE` from **Time・Image Layout**: stills are shown with ComfyUI's native image preview, while multi-frame video batches are encoded to a playable MP4 preview.
 
-- One required input: **Comparison image** (`IMAGE`).
+- One required input: **Comparison image** (`IMAGE`), stills or video frame batches.
 - No widgets, no right-click parameters, no custom canvas painting.
-- Uses ComfyUI's native image preview in both the classic canvas and Nodes 2.0, with identical behaviour.
-- No computation output; display only.
+- Uses ComfyUI's native preview in both the classic canvas and Nodes 2.0, with identical behaviour.
+- No computation output; display only. For interactive horizontal / vertical / centre-line / swap A/B video comparison, connect **Time・Video Compare** instead.
 
 <a name="en-node-18"></a>
 

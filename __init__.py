@@ -25,6 +25,8 @@ from .edit_composite_v4 import EditCompositeV4
 from .play_sound import PlaySound
 from .text_label import TimeTextLabel
 from .time_pin_note import TimePinNote
+from .time_draw_mask_on_image import TimeDrawMaskOnImage
+from .time_mask_processor import TimeMaskProcessor
 from .image_exists import TimeImageExists
 from .image_batch import TimeCharStudioImageBatch
 from .image_scale import TimeImageScale
@@ -33,6 +35,7 @@ from .random_seed import TimeRandomSeed
 from .display_any import TimeDisplayAny
 from .image_compare import TimeImageCompare
 from .multi_image_compare import TimeMultiImageCompare
+from .time_video_compare import TimeVideoCompare
 from .multi_image_layout import TimeMultiImageLayout
 
 # Floating image-gallery UI backend: disk-backed records + thumbnails under
@@ -630,6 +633,8 @@ NODE_CLASS_MAPPINGS = {
     "PlaySound": PlaySound,
     "TimeTextLabel": TimeTextLabel,
     "TimePinNote": TimePinNote,
+    "TimeDrawMaskOnImage": TimeDrawMaskOnImage,
+    "TimeMaskProcessor": TimeMaskProcessor,
     "TimeImageExists": TimeImageExists,
     "TimeCharStudioImageBatch": TimeCharStudioImageBatch,
     "TimeImageScale": TimeImageScale,
@@ -638,6 +643,7 @@ NODE_CLASS_MAPPINGS = {
     "TimeDisplayAny": TimeDisplayAny,
     "TimeImageCompare": TimeImageCompare,
     "TimeMultiImageCompare": TimeMultiImageCompare,
+    "TimeVideoCompare": TimeVideoCompare,
     "TimeMultiImageLayout": TimeMultiImageLayout,
 }
 
@@ -653,15 +659,18 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "PlaySound": "Time・Play Sound",
     "TimeTextLabel": "Time・文字标签",
     "TimePinNote": "Time・小红点注释",
+    "TimeDrawMaskOnImage": "Time・图像上绘制遮罩",
+    "TimeMaskProcessor": "Time・遮罩处理",
     "TimeImageExists": "Time・存在布尔",
     "TimeCharStudioImageBatch": "Time・空值安全批量图像",
     "TimeImageScale": "Time・图像缩放",
     "TimeImageGate": "Time・图像传输",
     "TimeRandomSeed": "Time・随机种",
     "TimeDisplayAny": "Time・显示任意",
-    "TimeImageCompare": "Time・图像对比",
-    "TimeMultiImageCompare": "Time・多图对比",
-    "TimeMultiImageLayout": "Time・多图排版",
+    "TimeImageCompare": "Time・简易对比",
+    "TimeMultiImageCompare": "Time・图像对比",
+    "TimeVideoCompare": "Time・视频对比",
+    "TimeMultiImageLayout": "Time・图像排版",
 }
 
 WEB_DIRECTORY = "./web"

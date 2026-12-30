@@ -3816,13 +3816,24 @@ function ensureStyles() {
       font-size:11px;background:var(--tig-glass-2);border:1px solid var(--tig-line-str);color:var(--tig-pri);
       max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .tig-runbody{display:flex;align-items:stretch;gap:12px;padding:10px 12px}
-    .tig-runbody>.tig-grid{padding:0;flex:0 0 auto;max-width:min(364px,42%);align-items:center;justify-content:center;align-content:center}
+    .tig-runbody>.tig-grid,.tig-runmedia{padding:0;flex:0 0 auto;max-width:min(364px,42%);align-items:center;justify-content:center;align-content:center}
+    .tig-runmedia{display:flex;flex-direction:column;gap:8px;min-width:0}
+    .tig-filestrip{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+    .tig-filechip{width:34px;height:34px;flex:0 0 auto;padding:0;position:relative;border-radius:6px;overflow:hidden;
+      cursor:pointer;background:var(--tig-card);border:2px solid var(--tig-bd);
+      display:flex;align-items:center;justify-content:center;transition:border-color .14s,transform .14s}
+    .tig-filechip:hover{border-color:var(--tig-sage);transform:translateY(-1px)}
+    .tig-filechip.on{border-color:var(--tig-sage-soft);box-shadow:0 0 0 2px var(--tig-sage-glow)}
+    .tig-filechip img{width:100%;height:100%;object-fit:cover;display:block}
+    .tig-filemiss{font-size:13px;color:var(--tig-dim)}
+    .tig-filev{position:absolute;right:1px;bottom:0;font-size:9px;line-height:1;padding:1px 2px;
+      border-radius:3px;background:rgba(0,0,0,.7);color:#fff}
     .tig-run-ph{flex:1;min-width:0;border-left:1px solid var(--tig-div);padding:0 0 0 12px;
       display:flex;flex-direction:column;gap:7px;justify-content:flex-start}
     .tig-ph-drawer-wrap{border-top:1px solid var(--tig-div);background:var(--tig-glass-3);padding:10px 12px}
     @media (max-width:780px){
       .tig-runbody{flex-direction:column}
-      .tig-runbody>.tig-grid{max-width:100%}
+      .tig-runbody>.tig-grid,.tig-runmedia{max-width:100%}
       .tig-run-ph{border-left:none;border-top:1px solid var(--tig-div);padding:8px 0 0}
     }
     .tig-ph-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
@@ -4709,7 +4720,7 @@ function makeMedia(image, muted, emptyText) {
     return el("div", { class: "tig-cmpempty", text: emptyText || "" });
   }
   if (isVideoItem(image)) {
-    const v = el("video", { src: image.full || image.thumb, title: image.name || image.filename });
+    const v = el("video", { src: image.full || image.thumb, title: image.name || image.filename, preload: "auto" });
     // loop=false：短视频播完停在最后一帧等待长视频，不循环回开头。
     v.controls = true; v.loop = false; v.playsInline = true; v.muted = !!muted;
     return v;
@@ -4813,13 +4824,13 @@ function openCompareView(state, allowEmpty) {
   let syncMaster = vids[0] || null;   // 主时钟
   let syncing = false;               // 程序镜像操作期间为 true，忽略由此触发的事件
   let syncTimer = 0;                 // 延迟复位 syncing，覆盖异步派发的媒体事件
-  let syncRaf = 0;
+  const SYNC_TOLERANCE = 0.2;        // 200ms 以内不强 seek，避免逐帧重新解码导致卡顿
 
   const other = (v) => vids.find((x) => x !== v) || null;
-  const holdSync = () => {           // 标记"接下来是程序操作"，稍后复位
+  const holdSync = (ms = 40) => {    // 标记"接下来是程序操作"，短暂屏蔽反馈事件
     syncing = true;
     clearTimeout(syncTimer);
-    syncTimer = setTimeout(() => { syncing = false; }, 120);
+    syncTimer = setTimeout(() => { syncing = false; }, ms);
   };
   const pickMaster = () => {
     if (vids.length < 2) { syncMaster = vids[0] || null; return; }
@@ -4828,29 +4839,29 @@ function openCompareView(state, allowEmpty) {
   vids.forEach((v) => v.addEventListener("loadedmetadata", pickMaster));
   pickMaster();
 
+  // 事件驱动的低频纠偏：timeupdate 约 4Hz（而非 60fps rAF 逐帧 seek）。
   // 主时钟继续前进时，把从时钟对齐；越过从时钟时长则停在末帧（不循环）。
   // 不在这里改 syncMaster——避免"谁短谁长"判断抖动；主时钟仅在用户操作时切换。
   const applySync = () => {
     if (!syncMaster || syncMaster.paused) return;
     const t = syncMaster.currentTime;
+    let seeked = false;
     for (const v of vids) {
       if (v === syncMaster) continue;
       const d = dur(v);
       const atEnd = !!d && t >= d - 0.02;
       const target = atEnd ? Math.max(0, d - 0.03) : t;
-      if (Math.abs(v.currentTime - target) > 0.06) {
-        holdSync(); try { v.currentTime = target; } catch (_) {}
+      if (Math.abs(v.currentTime - target) > SYNC_TOLERANCE) {
+        try { v.currentTime = target; } catch (_) {}
+        seeked = true;
       }
-      if (atEnd && !v.paused) { holdSync(); v.pause(); }
+      if (atEnd && !v.paused) { holdSync(); v.pause(); seeked = true; }
       else if (!atEnd && v.paused) { holdSync(); v.play().catch(() => {}); }
     }
+    if (seeked) holdSync(40);        // 仅在真正 seek/暂停时短暂屏蔽，不吞用户操作
   };
-  const tick = () => {
-    if (!cmp.isConnected) return;   // 对比窗口关闭即停止循环
-    applySync();
-    syncRaf = requestAnimationFrame(tick);
-  };
-  if (vids.length >= 2) syncRaf = requestAnimationFrame(tick);
+  vids.forEach((v) => v.addEventListener("timeupdate", applySync));
+  vids.forEach((v) => v.addEventListener("playing", () => { if (!syncing) applySync(); }));
 
   // 用户点任一视频的原生控件：以被点者为主时钟，镜像播放/暂停/进度到另一个。
   vids.forEach((v) => {
@@ -5066,7 +5077,6 @@ function openCompareView(state, allowEmpty) {
 
   const move = (d) => { pos += d; applyPos(); };
   function close() {
-    if (syncRaf) cancelAnimationFrame(syncRaf);   // 停止视频同步循环
     if (syncTimer) clearTimeout(syncTimer);
     vids.forEach((v) => { try { v.pause(); } catch (_) {} });
     if (cmpCtl && cmpCtl.cmp === cmp) cmpCtl = null;
@@ -5408,7 +5418,6 @@ function renderGallery(resetPage, scrollTop) {
     // image; hovering a thumbnail switches the active image.
     const resEl = el("span", { text: "…" });
     const sizeEl = el("span", { text: "—" });
-    const lastVidItem = [...imgs].reverse().find((im) => isVideoItem(im)) || null;
     const nameEl = el("span", { class: "tig-rname tig-iedit", title: t.inlineEditHint });
     const noteEl = el("span", { class: "tig-rnote tig-iedit", title: t.inlineEditHint });
     const thumbs = [];
@@ -5429,8 +5438,8 @@ function renderGallery(resetPage, scrollTop) {
         }
         return szTxt || "—";
       };
-      const isVidMode = isVideoItem(image) || Boolean(lastVidItem);
-      const target = isVidMode ? (isVideoItem(image) ? image : lastVidItem) : image;
+      const isVidMode = isVideoItem(image);
+      const target = image;
       const curBytes = Number(target.sizeBytes || target._probedSize || 0);
       const curDur = Number(target.durationSec || target._probedDur || 0);
       sizeEl.textContent = renderSizeText(curBytes, curDur, isVidMode);
@@ -5444,10 +5453,7 @@ function renderGallery(resetPage, scrollTop) {
           jobs.push(probeVideoDur(probeUrl).then((d) => { if (d > 0) target._probedDur = d; }));
         }
         Promise.all(jobs).then(() => {
-          const curTarget = (isVideoItem(activeImage) || lastVidItem)
-            ? (isVideoItem(activeImage) ? activeImage : lastVidItem)
-            : activeImage;
-          if (curTarget === target) {
+          if (activeImage === target) {
             sizeEl.textContent = renderSizeText(
               Number(target.sizeBytes || target._probedSize || 0),
               Number(target.durationSec || target._probedDur || 0),
@@ -5521,10 +5527,19 @@ function renderGallery(resetPage, scrollTop) {
     nameEl.addEventListener("click", () => inlineEdit(nameEl, "name", t.namePlaceholder));
     noteEl.addEventListener("click", () => inlineEdit(noteEl, "note", t.notePlaceholder));
 
+    const fileChips = [];
+    let btnRowA = null, btnRowB = null;
     const setActive = (image, activeThumb) => {
       activeImage = image;
       if (!editing) applyInfo(image);
       thumbs.forEach((th) => th.classList.toggle("active", th === activeThumb));
+      fileChips.forEach((c) => c.classList.toggle("on", c._image === image));
+      if (image && btnRowA && btnRowB) {
+        const k = compareSlotKey(image, original);
+        btnRowA.dataset.tigSlotKey = k;
+        btnRowB.dataset.tigSlotKey = k;
+        syncAllCompareSlotUI();
+      }
     };
 
     const head = el("div", { class: "tig-runhead" });
@@ -5594,10 +5609,15 @@ function renderGallery(resetPage, scrollTop) {
     head.appendChild(actions);
 
     const grid = el("div", { class: "tig-grid" });
-    // 列表模式按 PromptHistory 缩略图策略仅显示 1 个代表输出，全部输出可在详情中查看
+    // 列表模式按 PromptHistory 缩略图策略仅显示 1 个代表输出；当同一次生成
+    // 保存了多个文件时，缩略图上方提供一排小缩略图，单击即可切换代表文件，
+    // 头部信息、设为 A/B 与复制等操作都跟着当前选中的文件走。
     const primaryIdx = imgs.length ? Math.max(0, Math.min(imgs.length - 1, pickPrimaryImage(imgs))) : -1;
-    const displayImgs = primaryIdx >= 0 ? [imgs[primaryIdx]] : [];
-    for (const image of displayImgs) {
+
+    const renderPrimary = (image) => {
+      thumbs.length = 0;
+      grid.replaceChildren();
+      if (!image) return;
       let inner;
       if (image.thumb) {
         const img = el("img", { src: image.thumb + "&t=" + run.time, alt: image.filename });
@@ -5651,11 +5671,37 @@ function renderGallery(resetPage, scrollTop) {
       thumb.addEventListener("mouseenter", () => setActive(image, thumb));
       thumbs.push(thumb);
       grid.appendChild(thumb);
+    };
+
+    // 多文件小缩略图选择条
+    const strip = el("div", { class: "tig-filestrip" });
+    if (imgs.length > 1) {
+      for (const image of imgs) {
+        if (!isDisplayable(image)) continue;
+        const chip = el("button", { type: "button", class: "tig-filechip", title: image.name || image.filename });
+        chip._image = image;
+        if (image.thumb) {
+          const img = el("img", { src: image.thumb + "&t=" + run.time, alt: image.filename });
+          img.addEventListener("error", () => img.replaceWith(el("span", { class: "tig-filemiss", text: "?" })));
+          chip.appendChild(img);
+        } else {
+          chip.appendChild(el("span", { class: "tig-filemiss", text: "▶" }));
+        }
+        if (isVideoItem(image)) chip.appendChild(el("span", { class: "tig-filev", text: "▶" }));
+        chip.addEventListener("click", (e) => {
+          e.stopPropagation();
+          renderPrimary(image);
+          setActive(image, thumbs[0]);
+        });
+        fileChips.push(chip);
+        strip.appendChild(chip);
+      }
     }
+    if (primaryIdx >= 0) renderPrimary(imgs[primaryIdx]);
 
     // 选中列表显示的代表主图
-    if (thumbs.length && displayImgs.length) {
-      setActive(displayImgs[0], thumbs[0]);
+    if (primaryIdx >= 0) {
+      setActive(imgs[primaryIdx], thumbs[0]);
     }
 
     // 历史记录PRO：单条记录内联 PromptHistory 详情与常用复制功能
@@ -5676,9 +5722,9 @@ function renderGallery(resetPage, scrollTop) {
     const phMeta = el("div", { class: "tig-ph-meta" });
     const nodeCount = Number(original.nodeCount) || (Array.isArray(original.nodes) ? original.nodes.length : 0);
     if (imgs.length) {
-      const btnRowA = el("button", { type: "button", class: "tig-ph-btn tig-ph-slot-a", text: t.setA, title: t.setA });
-      const btnRowB = el("button", { type: "button", class: "tig-ph-btn tig-ph-slot-b", text: t.setB, title: t.setB });
-      const rowPrimaryImg = isUploadRun ? imgs[0] : (imgs[Math.max(0, pickPrimaryImage(imgs))] || imgs[0]);
+      btnRowA = el("button", { type: "button", class: "tig-ph-btn tig-ph-slot-a", text: t.setA, title: t.setA });
+      btnRowB = el("button", { type: "button", class: "tig-ph-btn tig-ph-slot-b", text: t.setB, title: t.setB });
+      const rowPrimaryImg = isUploadRun ? imgs[0] : (activeImage || imgs[Math.max(0, pickPrimaryImage(imgs))] || imgs[0]);
       const rowSlotKey = compareSlotKey(rowPrimaryImg, original);
       btnRowA.dataset.tigSlotKey = rowSlotKey;
       btnRowB.dataset.tigSlotKey = rowSlotKey;
@@ -5785,7 +5831,8 @@ function renderGallery(resetPage, scrollTop) {
     phBox.appendChild(phBar);
     if (previewEl.childNodes.length) phBox.appendChild(previewEl);
 
-    const runBody = el("div", { class: "tig-runbody" }, [grid, phBox]);
+    const mediaCol = fileChips.length ? el("div", { class: "tig-runmedia" }, [strip, grid]) : grid;
+    const runBody = el("div", { class: "tig-runbody" }, [mediaCol, phBox]);
     const cardParts = [head, runBody];
     if (hasDetails) cardParts.push(drawerWrap);
     modalBody.appendChild(el("div", { class: "tig-run" }, cardParts));
